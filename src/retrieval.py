@@ -35,11 +35,11 @@ class Dense:
     """Offline 'vector' search: TF-IDF followed by SVD (LSA) gives dense embeddings with no downloads.
     Swap in sentence-transformers later by replacing encode() (see README)."""
 
-    def __init__(self, chunks, dims=64):
+    def __init__(self, chunks, dims=64, seed=0):
         self.vec = TfidfVectorizer(analyzer=lambda s: terms(s) + [a + "_" + b for a, b in zip(terms(s), terms(s)[1:])])
         X = self.vec.fit_transform([c.text for c in chunks])
         k = max(2, min(dims, X.shape[0] - 1, X.shape[1] - 1))
-        self.svd = TruncatedSVD(k, random_state=0).fit(X)
+        self.svd = TruncatedSVD(k, random_state=seed).fit(X)
         self.M = self._norm(self.svd.transform(X))
 
     @staticmethod

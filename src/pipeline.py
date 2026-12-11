@@ -4,6 +4,7 @@ Combines document loading, BM25 + Dense + RRF retrieval, heuristic reranking,
 coverage/score-based abstention, and offline extractive (or optional LLM) generation.
 """
 import os
+import re
 import time
 import uuid
 
@@ -19,7 +20,27 @@ DEFAULT = dict(
     top_k=3,
     min_coverage=0.5,
     min_score=0.2,
+    seed=0,
+    query_rewrite=False,
 )
+
+QUERY_SYNONYMS = {
+    "exam": "examination",
+    "exams": "examinations",
+    "cgpa": "cumulative grade point average",
+    "sgpa": "semester grade point average",
+    "coe": "controller of examinations",
+    "mca": "master of computer applications",
+    "arrear": "supplementary",
+    "re-evaluation": "revaluation",
+}
+
+
+def rewrite_query(query):
+    """Expand common SRMIST academic abbreviations/synonyms for retrieval."""
+    tokens = re.findall(r"[A-Za-z0-9-]+", query.lower())
+    extras = [QUERY_SYNONYMS[t] for t in tokens if t in QUERY_SYNONYMS and QUERY_SYNONYMS[t] not in query.lower()]
+    return f"{query} {' '.join(extras)}".strip() if extras else query
 
 
 class RAG:
@@ -34,14 +55,19 @@ class RAG:
         """Rebuild chunks and retrieval indices from disk."""
         if docs_dir is not None:
             self.docs_dir = docs_dir
+        chunk_kw = {}
+        for key in ("size", "overlap", "window", "max_words"):
+            if key in self.cfg and self.cfg[key] is not None:
+                chunk_kw[key] = self.cfg[key]
         self.chunks = build_chunks(
             self.docs_dir,
             self.cfg["chunking"],
             include_samples=self.include_samples,
             sample_folder=self.sample_dir,
+            **chunk_kw,
         )
         self.bm25 = BM25(self.chunks) if self.chunks else None
-        self.dense = Dense(self.chunks) if self.chunks else None
+        self.dense = Dense(self.chunks, seed=self.cfg.get("seed", 0)) if self.chunks else None
 
     def topics(self):
         """Return ordered unique topics present in indexed chunks."""
@@ -52,23 +78,24 @@ class RAG:
         return ["All"] + ordered + extras
 
     # ---------- retrieval ----------
-    def retrieve(self, query, k=None, topic=None):
+    def retrieve(self, query, k=None, topic=None, return_pool=False):
         if not self.chunks:
-            return []
+            return ([], []) if return_pool else []
         k = k or self.cfg["top_k"]
         mode = self.cfg["retriever"]
         pool = 10
+        eff_query = rewrite_query(query) if self.cfg.get("query_rewrite") else query
 
         if topic and topic.strip().lower() != "all":
             want = topic.strip().lower()
             allowed = [i for i, c in enumerate(self.chunks) if c.topic.lower() == want]
             if not allowed:
-                return []
+                return ([], []) if return_pool else []
         else:
             allowed = list(range(len(self.chunks)))
 
-        b = self.bm25.scores(query)
-        d = self.dense.scores(query)
+        b = self.bm25.scores(eff_query)
+        d = self.dense.scores(eff_query)
         rank = lambda s: sorted(allowed, key=lambda i: -s[i])[:pool]
         if mode == "bm25":
             ids = rank(b)
@@ -77,8 +104,11 @@ class RAG:
         else:
             ids = [i for i, _ in rrf([rank(b), rank(d)]).most_common(pool)]
         if self.cfg["rerank"]:
-            ids = rerank_chunks(query, ids, self.chunks)
-        return [self.chunks[i] for i in ids[:k]]
+            ids = rerank_chunks(eff_query, ids, self.chunks)
+        top_k_chunks = [self.chunks[i] for i in ids[:k]]
+        if return_pool:
+            return top_k_chunks, [self.chunks[i] for i in ids]
+        return top_k_chunks
 
     # ---------- generation helpers ----------
     def _extractive(self, query, ctx):
