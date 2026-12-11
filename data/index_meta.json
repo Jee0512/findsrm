@@ -1,5 +1,5 @@
 {
-  "indexed_at": "2026-12-11 13:37:15 UTC",
+  "indexed_at": "2026-12-11 14:49:30 UTC",
   "docs_dir": "data/docs",
   "strategy": "paragraph",
   "allowed_extensions": [
@@ -8,17 +8,18 @@
     ".htm",
     ".txt"
   ],
-  "source_files_seen": 2,
+  "source_files_seen": 3,
   "ignored_files": [],
-  "documents_indexed": 2,
-  "total_pages": 33,
-  "total_chunks": 33,
+  "documents_indexed": 3,
+  "total_pages": 84,
+  "total_chunks": 84,
   "empty_chunks": [],
   "suspicious_chunks": [],
   "scanned_pdfs": [],
   "topics": [
     "All",
-    "Academics"
+    "Academics",
+    "Exams"
   ],
   "docs": [
     {
@@ -26,6 +27,13 @@
       "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
       "url": "https://webstor.srmist.edu.in/web_assets/downloads/2025/academic-calendar-2025-2026-fsh.pdf",
       "topic": "Academics",
+      "updated": "2026-12-11"
+    },
+    {
+      "doc": "examination-policy.md",
+      "title": "SRMIST Ordinance for Examinations",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2023/examination-policy.pdf",
+      "topic": "Exams",
       "updated": "2026-12-11"
     },
     {
