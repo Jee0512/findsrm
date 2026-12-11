@@ -1,14 +1,14 @@
 # Golden Draft Automatic Triage Report
 
-- **Total drafted rows:** 85
-- **A. AUTO-PASS:** 81
+- **Total drafted rows:** 86
+- **A. AUTO-PASS:** 82
 - **B. MUST REVIEW:** 4
 - **C. SPOT-CHECK (seed=42):** 15
 - **Near-duplicate threshold:** Jaccard >= `0.75`
 
 ## Coverage Report
 - **Per document:** {'academic-calendar-2025-2026-fsh.md': 6, 'examination-policy.md': 57, 'mca_pg_regulations.md': 9}
-- **Per category:** {'single-fact': 11, 'numeric': 24, 'procedural': 26, 'multi-fact': 10, 'unanswerable': 14}
+- **Per category:** {'single-fact': 11, 'numeric': 24, 'procedural': 26, 'multi-fact': 10, 'unanswerable': 15}
 - **Under-represented docs (<5 questions):** []
 - **Under-represented categories (<10 questions):** []
 
@@ -97,6 +97,7 @@
 | 83 | numeric | academic-calendar-2025-2026-fsh.md | 1 | According to the FSH Academic Calendar 2025-2026, when does Even Semester (Semester 2 and 4) commence for PG programmes? | Even Semester classes commence on 01/12/2025 (enrolment 26/11/2025). |
 | 84 | numeric | academic-calendar-2025-2026-fsh.md | 1 | According to the FSH Academic Calendar 2025-2026, what is the Last Working Day and Theory Exam date for Semester 4 PG? | Last Working Day is 02/04/2026 and University Theory Exam commences on 22/04/2026. |
 | 85 | multi-fact | mca_pg_regulations.md | 18 | According to SRMIST MCA Academic Regulations 2020, what is the minimum attendance required to write the end semester exam, and what is the maximum condonation percentage allowed? | A student must maintain an attendance record of at least 75% in all courses added together, and in rare and genuine cases the Vice Chancellor may grant condonation of not more than 10%. |
+| 86 | unanswerable | - | - | Which route numbers do SRM shuttle buses take between Potheri railway station and campus? | I don't know. The public documents do not cover this. |
 
 ## B. MUST REVIEW
 
@@ -132,6 +133,7 @@
 
 | # | Category | Doc | Page | Question | Expected Answer | Evidence |
 |---|---|---|---|---|---|---|
+| 86 | unanswerable | - | - | Which route numbers do SRM shuttle buses take between Potheri railway station and campus? | I don't know. The public documents do not cover this. |  |
 | 15 | numeric | examination-policy.md | 15 | In SRMIST Ordinance for Examinations (page 15), what exact number, percentage, or duration applies to supplementary examinations conducted within months date? | The supplementary examinations shall be conducted within two months from the date of declaration of final semester results. | The supplementary examinations shall be conducted within two months from the date of declaration of final semester results. |
 | 4 | procedural | examination-policy.md | 4 | In SRMIST Ordinance for Examinations (page 4), what is the official rule or procedure regarding candidate issue hall ticket appearance examination? | If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations. | If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations. |
 | 36 | single-fact | examination-policy.md | 38 | According to SRMIST Ordinance for Examinations (page 38), what is specified about lavender blue facings lavender blue facings? | UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood | UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood |
@@ -146,4 +148,3 @@
 | 84 | numeric | academic-calendar-2025-2026-fsh.md | 1 | According to the FSH Academic Calendar 2025-2026, what is the Last Working Day and Theory Exam date for Semester 4 PG? | Last Working Day is 02/04/2026 and University Theory Exam commences on 22/04/2026. | II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 |
 | 76 | unanswerable | - | - | Which banks provide education loans inside the campus? | I don't know. The public documents do not cover this. |  |
 | 28 | numeric | examination-policy.md | 29 | In SRMIST Ordinance for Examinations (page 29), what exact number, percentage, or duration applies to grievances students express dissatisfaction grievances regarding? | GRIEVANCES Students can express their dissatisfaction or grievances regarding their evaluation under three categories: "Review, Revaluation, and Retotaling” within 7 days from the date of declaration of results. | GRIEVANCES Students can express their dissatisfaction or grievances regarding their evaluation under three categories: "Review, Revaluation, and Retotaling” within 7 days from the date of declaration of results. |
-| 30 | numeric | examination-policy.md | 31 | In SRMIST Ordinance for Examinations (page 31), what exact number, percentage, or duration applies to normal time printing distributing grade cards? | Normal time for printing and distributing the grade cards is one month from the date of declaration review/ revaluation/ retotaling results. | Normal time for printing and distributing the grade cards is one month from the date of declaration review/ revaluation/ retotaling results. |

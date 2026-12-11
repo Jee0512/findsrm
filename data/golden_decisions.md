@@ -14,6 +14,7 @@ Decisions applied to `data/golden_draft.jsonl` from `data/golden_triage.md` (not
 ## Other Flagged Rows in Section B (Confirmed Kept)
 - `#69` (*hostel curfew in-time*), `#73` (*current Vice Chancellor by name*), `#74` (*student visa to study abroad*), `#82` (*Milan cultural fest date*): confirmed kept as unanswerable rows.
 
-## Replacements Drafted
-- **Replacement for dropped `#67` (`multi-fact`)**: Added new `multi-fact` draft on `mca_pg_regulations.md` (p.18) asking for minimum attendance (`75%`) and maximum condonation (`10%`) — awaiting user confirmation.
-- **Replacement for `#78` (`unanswerable`)**: Pending user selection among Candidate 1, 2, or 3.
+## Replacements Drafted & Confirmed
+- **Replacement for dropped `#67` (`multi-fact`)**: Added `multi-fact` question on `mca_pg_regulations.md` (p.18) asking for minimum attendance (`75%`) and maximum condonation (`10%`) — confirmed.
+- **Replacement for `#78` (`unanswerable`)**: Selected **Candidate 2** (*"Which route numbers do SRM shuttle buses take between Potheri railway station and campus?"*) — confirmed.
+- **Section C (15 spot-check rows)**: Reviewer confirmed **none found** (0 errors in random sample).
