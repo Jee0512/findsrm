@@ -1,0 +1,73 @@
+"""Load documents, parse front-matter metadata, and build chunks."""
+import glob
+import os
+import re
+
+from .chunking import (
+    Chunk,
+    STRATEGIES,
+    chunk_fixed,
+    chunk_heading_aware,
+    chunk_paragraph,
+    chunk_sentence_window,
+    strip_markdown_noise,
+)
+
+FRONT_MATTER_RE = re.compile(r"\A---\s*\r?\n(.*?)\r?\n---\s*(?:\r?\n|\Z)", re.DOTALL)
+
+
+def parse_front_matter(text):
+    """Extract YAML-style key: value front-matter and return (metadata, body)."""
+    m = FRONT_MATTER_RE.match(text)
+    if not m:
+        return {}, text
+    meta = {}
+    for line in m.group(1).splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        val = v.strip().strip('"').strip("'")
+        meta[k.strip().lower()] = val
+    return meta, text[m.end():]
+
+
+def load_docs_with_meta(folder):
+    """Load .md and .txt files as {filename: (meta_dict, body_text)}."""
+    docs = {}
+    for path in sorted(glob.glob(os.path.join(folder, "*.md")) + glob.glob(os.path.join(folder, "*.txt"))):
+        with open(path, encoding="utf-8") as f:
+            raw = f.read()
+        meta, body = parse_front_matter(raw)
+        docs[os.path.basename(path)] = (meta, body)
+    return docs
+
+
+def load_docs(folder):
+    """Backward-compatible loader returning {filename: body_text}."""
+    return {doc: body for doc, (_, body) in load_docs_with_meta(folder).items()}
+
+
+def build_chunks(folder, strategy="paragraph", **kw):
+    """Load all docs from folder and split with the selected chunking strategy."""
+    if strategy not in STRATEGIES:
+        raise ValueError(f"Unknown chunking strategy {strategy!r}; choose from {list(STRATEGIES)}")
+    chunks = []
+    for doc, (meta, body) in load_docs_with_meta(folder).items():
+        chunks.extend(STRATEGIES[strategy](doc, body, meta=meta, **kw))
+    return chunks
+
+
+__all__ = [
+    "Chunk",
+    "STRATEGIES",
+    "build_chunks",
+    "chunk_fixed",
+    "chunk_heading_aware",
+    "chunk_paragraph",
+    "chunk_sentence_window",
+    "load_docs",
+    "load_docs_with_meta",
+    "parse_front_matter",
+    "strip_markdown_noise",
+]

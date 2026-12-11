@@ -1,0 +1,224 @@
+"""FastAPI backend for FindSRM: serves API endpoints and the /static SPA UI.
+
+Run: uvicorn app.api:app --reload
+"""
+from collections import defaultdict, deque
+import json
+import logging
+import os
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+from typing import Literal, Optional
+
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from src.pipeline import RAG
+
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s %(levelname)s %(name)s - %(message)s",
+)
+logger = logging.getLogger("findsrm.api")
+
+FEEDBACK_PATH = os.getenv("FEEDBACK_PATH", "data/feedback.jsonl")
+RATE_LIMIT_MAX = int(os.getenv("RATE_LIMIT_MAX", "20"))
+RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))
+STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static")
+
+
+class SlidingWindowRateLimiter:
+    """Thread-safe per-IP sliding window rate limiter."""
+
+    def __init__(self, max_requests: int = 20, window_seconds: int = 60):
+        self.max_requests = max_requests
+        self.window_seconds = window_seconds
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def check(self, client_ip: str) -> None:
+        now = time.monotonic()
+        cutoff = now - self.window_seconds
+        with self._lock:
+            q = self._hits[client_ip]
+            while q and q[0] <= cutoff:
+                q.popleft()
+            if len(q) >= self.max_requests:
+                retry_after = max(1, int(self.window_seconds - (now - q[0])))
+                raise HTTPException(
+                    status_code=429,
+                    detail="Rate limit exceeded (max 20 requests per minute). Please wait a moment.",
+                    headers={"Retry-After": str(retry_after)},
+                )
+            q.append(now)
+
+
+rate_limiter = SlidingWindowRateLimiter(RATE_LIMIT_MAX, RATE_LIMIT_WINDOW)
+
+
+def _client_ip(request: Request) -> str:
+    fwd = request.headers.get("x-forwarded-for")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def enforce_rate_limit(request: Request) -> None:
+    rate_limiter.check(_client_ip(request))
+
+
+app = FastAPI(
+    title="FindSRM API",
+    description="Unofficial student-built RAG assistant for SRMIST public documents.",
+    version="1.0.0",
+)
+
+cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
+
+rag = RAG()
+
+
+class AskRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=500)
+    topic: Optional[str] = Field(default=None, max_length=64)
+
+
+class SourceOut(BaseModel):
+    title: str
+    url: str = ""
+    updated: str = ""
+    topic: str = ""
+    id: str = ""
+
+
+class ContextChunkOut(BaseModel):
+    id: str
+    title: str = ""
+    topic: str = ""
+    url: str = ""
+    updated: str = ""
+    text: str
+
+
+class AskResponse(BaseModel):
+    answer: str
+    abstained: bool
+    sources: list[SourceOut]
+    context: list[ContextChunkOut]
+    latency_ms: float
+    request_id: str
+
+
+class FeedbackRequest(BaseModel):
+    request_id: str = Field(..., min_length=1, max_length=100)
+    rating: Literal["up", "down"]
+    comment: Optional[str] = Field(default=None, max_length=1000)
+
+
+@app.post("/ask", response_model=AskResponse, dependencies=[Depends(enforce_rate_limit)])
+def ask(payload: AskRequest):
+    question = payload.question.strip()
+    if not question:
+        raise HTTPException(status_code=422, detail="Question must not be empty.")
+
+    request_id = uuid.uuid4().hex[:12]
+    t0 = time.perf_counter()
+    out = rag.ask(question, topic=payload.topic)
+    latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+
+    sources = [
+        SourceOut(
+            title=s["title"],
+            url=s.get("url", ""),
+            updated=s.get("updated", ""),
+            topic=s.get("topic", ""),
+            id=s.get("id", ""),
+        )
+        for s in out["source_docs"]
+    ]
+    context = [
+        ContextChunkOut(
+            id=c.id,
+            title=c.title or c.doc,
+            topic=c.topic,
+            url=c.url,
+            updated=c.updated,
+            text=c.text,
+        )
+        for c in out["context"]
+    ]
+
+    logger.info(
+        "request_id=%s topic=%s abstained=%s latency_ms=%.1f question=%r",
+        request_id,
+        payload.topic or "All",
+        out["abstained"],
+        latency_ms,
+        question[:120],
+    )
+
+    return AskResponse(
+        answer=out["answer"],
+        abstained=out["abstained"],
+        sources=sources,
+        context=context,
+        latency_ms=latency_ms,
+        request_id=request_id,
+    )
+
+
+@app.post("/feedback", dependencies=[Depends(enforce_rate_limit)])
+def feedback(payload: FeedbackRequest):
+    record = {
+        "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "request_id": payload.request_id,
+        "rating": payload.rating,
+        "comment": (payload.comment or "").strip() or None,
+    }
+    os.makedirs(os.path.dirname(FEEDBACK_PATH) or ".", exist_ok=True)
+    with open(FEEDBACK_PATH, "a", encoding="utf-8") as f:
+        f.write(json.dumps(record) + "\n")
+    logger.info("feedback request_id=%s rating=%s", payload.request_id, payload.rating)
+    return {"status": "ok", "request_id": payload.request_id}
+
+
+@app.get("/health")
+def health():
+    docs = {c.doc for c in rag.chunks}
+    offline = not bool(os.getenv("ANTHROPIC_API_KEY") and not os.getenv("RAG_OFFLINE"))
+    return {
+        "status": "ok",
+        "chunks": len(rag.chunks),
+        "docs": len(docs),
+        "topics": rag.topics(),
+        "offline": offline,
+    }
+
+
+@app.get("/topics")
+def topics():
+    return {"topics": rag.topics()}
+
+
+if os.path.isdir(STATIC_DIR):
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/")
+def index():
+    index_path = os.path.join(STATIC_DIR, "index.html")
+    if not os.path.isfile(index_path):
+        raise HTTPException(status_code=404, detail="Frontend not found.")
+    return FileResponse(index_path)

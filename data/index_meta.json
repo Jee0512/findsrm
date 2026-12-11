@@ -1,0 +1,93 @@
+{
+  "indexed_at": "2026-12-11 12:03:28 UTC",
+  "docs_dir": "data/docs",
+  "strategy": "paragraph",
+  "source_files_seen": 2,
+  "documents_indexed": 10,
+  "total_pages": 32,
+  "total_chunks": 69,
+  "empty_chunks": [],
+  "suspicious_chunks": [],
+  "scanned_pdfs": [],
+  "topics": [
+    "All",
+    "Academics",
+    "Exams",
+    "Fees",
+    "Hostel",
+    "Placements",
+    "General"
+  ],
+  "docs": [
+    {
+      "doc": "README.md",
+      "title": "Raw Public SRMIST Documents (`data/raw_docs/`)",
+      "url": "",
+      "topic": "General",
+      "updated": "2026-12-11"
+    },
+    {
+      "doc": "academic_calendar_leave.md",
+      "title": "Academic Calendar, Leave & Credit Transfer",
+      "url": "https://www.srmist.edu.in/academics/",
+      "topic": "Academics",
+      "updated": "2025-07-15"
+    },
+    {
+      "doc": "attendance.md",
+      "title": "SRMIST Attendance & Condonation Policy",
+      "url": "https://www.srmist.edu.in/academics/",
+      "topic": "Academics",
+      "updated": "2025-07-15"
+    },
+    {
+      "doc": "examinations.md",
+      "title": "Examination, Arrear & Revaluation Regulations",
+      "url": "https://www.srmist.edu.in/controller-of-examinations/",
+      "topic": "Exams",
+      "updated": "2025-08-01"
+    },
+    {
+      "doc": "fees_scholarships.md",
+      "title": "Tuition Fees, Late Fine & Merit Scholarships",
+      "url": "https://www.srmist.edu.in/admission-india/",
+      "topic": "Fees",
+      "updated": "2025-06-20"
+    },
+    {
+      "doc": "grading.md",
+      "title": "SRMIST Grading System, SGPA & CGPA",
+      "url": "https://www.srmist.edu.in/academics/regulations/",
+      "topic": "Academics",
+      "updated": "2025-07-15"
+    },
+    {
+      "doc": "hostel.md",
+      "title": "SRMIST Hostel Rules, Timings & Refunds",
+      "url": "https://www.srmist.edu.in/hostels/",
+      "topic": "Hostel",
+      "updated": "2025-06-20"
+    },
+    {
+      "doc": "mca_pg_regulations.pdf.md",
+      "title": "SRMIST MCA Academic Regulations 2020",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2023/mca-regulation-2020.pdf",
+      "topic": "Academics",
+      "updated": "2026-12-11"
+    },
+    {
+      "doc": "placements.md",
+      "title": "SRMIST Career Centre & Campus Placements",
+      "url": "https://www.srmist.edu.in/placements/",
+      "topic": "Placements",
+      "updated": "2025-08-10"
+    },
+    {
+      "doc": "project_internship.md",
+      "title": "Final Year Project & Mandatory Internship Guidelines",
+      "url": "https://www.srmist.edu.in/academics/",
+      "topic": "Placements",
+      "updated": "2025-07-10"
+    }
+  ]
+}

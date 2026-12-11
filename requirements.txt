@@ -1,0 +1,11 @@
+numpy==2.5.5
+scikit-learn==1.10.0
+fastapi==0.167.0
+uvicorn==0.56.0
+pydantic==2.14.4
+pypdf==7.3.1
+beautifulsoup4==4.15.0
+pytest==9.2.0
+# Optional upgrades (Stages 5+):
+# sentence-transformers
+# anthropic

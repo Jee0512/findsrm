@@ -1,0 +1,74 @@
+{
+  "updated_at": "2026-12-11 06:27:29 UTC",
+  "golden_counts": {
+    "total": 65,
+    "answerable": 50,
+    "multi_fact": 10,
+    "unanswerable": 15
+  },
+  "experiments": [
+    [
+      "default config",
+      {
+        "recall_at_k": 0.98,
+        "mrr": 0.9566666666666667,
+        "answer_acc": 0.92,
+        "citation_acc": 0.94,
+        "faithfulness": 0.96,
+        "abstain_acc": 1.0,
+        "hallucination": 0.0,
+        "ms_per_q": 3.4024862142709584
+      }
+    ]
+  ],
+  "final_failures": [
+    {
+      "question": "Until when can a student withdraw from an elective course?",
+      "type": "single-fact",
+      "reason": "False abstention (abstained on answerable question)",
+      "retrieved_chunks": [
+        "academic_calendar_leave.md#2",
+        "examinations.md#2",
+        "attendance.md#0"
+      ],
+      "top_chunk_preview": "Academic Calendar, Leave & Credit Transfer: Course withdrawal from registered elective courses is permitted only within the first 2 weeks af...",
+      "answer": "I don't know. The public documents do not cover this."
+    },
+    {
+      "question": "What is the penalty for using a mobile phone in the exam hall?",
+      "type": "single-fact",
+      "reason": "False abstention (abstained on answerable question)",
+      "retrieved_chunks": [
+        "examinations.md#4",
+        "examinations.md#1",
+        "project_internship.md#2"
+      ],
+      "top_chunk_preview": "Examination & Revaluation Regulations: Use of mobile phones, smart watches, or any unauthorized electronic device inside the examination hal...",
+      "answer": "I don't know. The public documents do not cover this."
+    },
+    {
+      "question": "What are the three offer categories in SRMIST campus placements?",
+      "type": "single-fact",
+      "reason": "Missing fact(s) in answer: dream, super dream",
+      "retrieved_chunks": [
+        "placements.md#3",
+        "placements.md#1",
+        "placements.md#0"
+      ],
+      "top_chunk_preview": "SRMIST Career Centre & Campus Placements: Students opting for higher studies or entrepreneurship instead of campus placements submit an opt-...",
+      "answer": "Campus recruitment and pre-placement training at SRMIST are coordinated centrally by the Directorate of Career Centre across Kattankulathur and sister campuses. Pre-placement offers converted from summer internships count toward a student's placement record according to Career Centre rules."
+    },
+    {
+      "question": "What is the weightage of continuous reviews versus the final viva for the project, and how long is the mandatory internship?",
+      "type": "multi-fact",
+      "reason": "Retrieval miss (expected evidence not in top-3)",
+      "retrieved_chunks": [
+        "project_internship.md#4",
+        "project_internship.md#1",
+        "project_internship.md#2"
+      ],
+      "top_chunk_preview": "Final Year Project & Mandatory Internship: The final project viva voce is conducted jointly by one internal examiner and one external examin...",
+      "answer": "Total project marks are weighted at 40 percent for continuous internal reviews and 60 percent for the final viva voce and thesis report. The final project viva voce is conducted jointly by one internal examiner and one external examiner."
+    }
+  ]
+}
