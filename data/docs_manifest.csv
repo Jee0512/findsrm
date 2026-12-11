@@ -1,28 +1,17 @@
-title,url,topic,date_downloaded,file
-"SRMIST Attendance & Condonation Policy (Baseline Summary)",https://www.srmist.edu.in/academics/,Academics,2025-07-15,attendance.md
-"Academic Calendar, Leave & Credit Transfer (Baseline Summary)",https://www.srmist.edu.in/academics/,Academics,2025-07-15,academic_calendar_leave.md
-"SRMIST Grading System, SGPA & CGPA (Baseline Summary)",https://www.srmist.edu.in/academics/regulations/,Academics,2025-07-15,grading.md
-"Examination & Revaluation Regulations (Baseline Summary)",https://www.srmist.edu.in/controller-of-examinations/,Exams,2025-08-01,examinations.md
-"Tuition Fees, Late Fine & Merit Scholarships (Baseline Summary)",https://www.srmist.edu.in/admission-india/,Fees,2025-06-20,fees_scholarships.md
-"SRMIST Hostel Rules, Timings & Refunds (Baseline Summary)",https://www.srmist.edu.in/hostels/,Hostel,2025-06-20,hostel.md
-"Final Year Project & Mandatory Internship Guidelines (Baseline Summary)",https://www.srmist.edu.in/academics/,Placements,2025-07-10,project_internship.md
-"SRMIST Career Centre & Campus Placements (Baseline Summary)",https://www.srmist.edu.in/placements/,Placements,2025-08-10,placements.md
-"SRMIST MCA Academic Regulations 2020",https://webstor.srmist.edu.in/web_assets/downloads/2023/mca-regulation-2020.pdf,Academics,2026-12-11,mca_pg_regulations.pdf"SRMIST Academic Calendar Odd & Even Semester (Official PDF - Download Manually)",https://www.srmist.edu.in/academics/,Academics,,academic_calendar_official.pdf
-"SRMIST Controller of Examinations Circulars & Revaluation Rules (Download Manually)",https://www.srmist.edu.in/controller-of-examinations/,Exams,,coe_circulars.pdf
-"SRMIST Tuition Fee & Scholarship Policy (Official PDF - Download Manually)",https://www.srmist.edu.in/admission-india/,Fees,,fee_scholarship_policy.pdf
-"SRMIST Hostel Rules & Fee Structure (Official PDF - Download Manually)",https://www.srmist.edu.in/hostels/,Hostel,,hostel_rules_official.pdf
-"SRMIST Career Centre Placement Policy (Official PDF - Download Manually)",https://www.srmist.edu.in/placements/,Placements,,placement_policy_official.pdf is it okay now??
-title,url,topic,date_downloaded,file
-"SRMIST Attendance & Condonation Policy (Baseline Summary)",https://www.srmist.edu.in/academics/,Academics,2025-07-15,attendance.md
-"Academic Calendar, Leave & Credit Transfer (Baseline Summary)",https://www.srmist.edu.in/academics/,Academics,2025-07-15,academic_calendar_leave.md
-"SRMIST Grading System, SGPA & CGPA (Baseline Summary)",https://www.srmist.edu.in/academics/regulations/,Academics,2025-07-15,grading.md
-"Examination & Revaluation Regulations (Baseline Summary)",https://www.srmist.edu.in/controller-of-examinations/,Exams,2025-08-01,examinations.md
-"Tuition Fees, Late Fine & Merit Scholarships (Baseline Summary)",https://www.srmist.edu.in/admission-india/,Fees,2025-06-20,fees_scholarships.md
-"SRMIST Hostel Rules, Timings & Refunds (Baseline Summary)",https://www.srmist.edu.in/hostels/,Hostel,2025-06-20,hostel.md
-"Final Year Project & Mandatory Internship Guidelines (Baseline Summary)",https://www.srmist.edu.in/academics/,Placements,2025-07-10,project_internship.md
-"SRMIST Career Centre & Campus Placements (Baseline Summary)",https://www.srmist.edu.in/placements/,Placements,2025-08-10,placements.md
-"SRMIST MCA Academic Regulations 2020",https://webstor.srmist.edu.in/web_assets/downloads/2023/mca-regulation-2020.pdf,Academics,2026-12-11,mca_pg_regulations.pdf"SRMIST Academic Calendar Odd & Even Semester (Official PDF - Download Manually)",https://www.srmist.edu.in/academics/,Academics,,academic_calendar_official.pdf
-"SRMIST Controller of Examinations Circulars & Revaluation Rules (Download Manually)",https://www.srmist.edu.in/controller-of-examinations/,Exams,,coe_circulars.pdf
-"SRMIST Tuition Fee & Scholarship Policy (Official PDF - Download Manually)",https://www.srmist.edu.in/admission-india/,Fees,,fee_scholarship_policy.pdf
-"SRMIST Hostel Rules & Fee Structure (Official PDF - Download Manually)",https://www.srmist.edu.in/hostels/,Hostel,,hostel_rules_official.pdf
-"SRMIST Career Centre Placement Policy (Official PDF - Download Manually)",https://www.srmist.edu.in/placements/,Placements,,placement_policy_official.pdf
+title,url,topic,date_downloaded,file,source_type
+"SRMIST Attendance & Condonation Policy (Sample Fixture)",https://www.srmist.edu.in/,Academics,,attendance.md,sample
+"Academic Calendar, Leave & Credit Transfer (Sample Fixture)",https://www.srmist.edu.in/,Academics,,academic_calendar_leave.md,sample
+"SRMIST Grading System, SGPA & CGPA (Sample Fixture)",https://www.srmist.edu.in/,Academics,,grading.md,sample
+"Examination & Revaluation Regulations (Sample Fixture)",https://www.srmist.edu.in/,Exams,,examinations.md,sample
+"Tuition Fees, Late Fine & Merit Scholarships (Sample Fixture)",https://www.srmist.edu.in/,Fees,,fees_scholarships.md,sample
+"SRMIST Hostel Rules, Timings & Refunds (Sample Fixture)",https://www.srmist.edu.in/,Hostel,,hostel.md,sample
+"Final Year Project & Mandatory Internship Guidelines (Sample Fixture)",https://www.srmist.edu.in/,Placements,,project_internship.md,sample
+"SRMIST Career Centre & Campus Placements (Sample Fixture)",https://www.srmist.edu.in/,Placements,,placements.md,sample
+"SRMIST MCA Academic Regulations 2020",https://webstor.srmist.edu.in/web_assets/downloads/2023/mca-regulation-2020.pdf,Academics,2026-12-11,mca_pg_regulations.pdf,official
+"SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",https://webstor.srmist.edu.in/web_assets/downloads/2025/academic-calendar-2025-2026-fsh.pdf,Academics,,academic_calendar_2025_2026_fsh.pdf,official
+"SRMIST Examination Policy",https://webstor.srmist.edu.in/web_assets/downloads/2023/examination-policy.pdf,Exams,,examination_policy.pdf,official
+"SRMIST Nature of Malpractice & Punishments",https://webstor.srmist.edu.in/web_assets/downloads/2024/malpractice-and-punishments.pdf,Exams,,malpractice_and_punishments.pdf,official
+"SRMIST Review, Revaluation & Retotalling of Answer Scripts",https://www.srmist.edu.in/controller-of-examinations/review-revaluation-retotalling-of-answer-scripts/,Exams,,revaluation_rules.html,official
+"SRMIST Scholarship Categories",https://webstor.srmist.edu.in/web_assets/downloads/2026/srmist-scholarship-categories.pdf,Fees,,srmist_scholarship_categories.pdf,official
+"SRMIST Hostel Policy",https://www.srmist.edu.in/policies/hostel-policy/,Hostel,,hostel_policy.html,official
+"SRMIST Career Centre (Placements)",https://www.srmist.edu.in/career-centre/,Placements,,career_centre.html,official
