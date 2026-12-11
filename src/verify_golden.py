@@ -104,8 +104,8 @@ def _jaccard(a_tokens, b_tokens):
 
 def _is_vague_question(question):
     q = question.strip()
-    if len(content_tokens(q)) < 4:
-        return True, "Question too short (<4 content tokens)"
+    if len(content_tokens(q)) < 3:
+        return True, "Question too short (<3 content tokens)"
     for pat in VAGUE_PATTERNS:
         if pat.search(q):
             return True, "Question is overly vague/generic"
