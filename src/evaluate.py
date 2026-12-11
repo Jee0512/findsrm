@@ -1,11 +1,13 @@
-"""Eval harness: runs experiments over the golden set, computes citation accuracy,
-and prints a results table plus a failure report.
+"""Eval harness: runs experiments over the golden set, computes retrieval, citation,
+faithfulness, abstention, latency, and token/cost metrics, and writes results.json & results.md.
 
-Usage:  python -m src.evaluate          (full experiment grid)
-        python -m src.evaluate --quick  (only the default config)"""
+Usage:  python -m src.evaluate                                  (full grid on data/golden.jsonl)
+        python -m src.evaluate --golden data/golden_draft.jsonl (eval on draft set)
+        python -m src.evaluate --quick                          (default config only)"""
 import argparse
 import json
 import os
+import re
 import time
 from datetime import datetime, timezone
 
@@ -23,6 +25,10 @@ EXPERIMENTS = [
 ]
 
 
+def _norm(text):
+    return re.sub(r"\s+", " ", str(text).lower()).strip()
+
+
 def load_golden(path="data/golden.jsonl"):
     with open(path, encoding="utf-8") as f:
         return [json.loads(line) for line in f if line.strip()]
@@ -37,9 +43,9 @@ def faithfulness(answer, ctx):
 
 def _required_evidences(g):
     if g.get("evidences"):
-        return [e.lower() for e in g["evidences"] if e]
+        return [_norm(e) for e in g["evidences"] if e]
     if g.get("evidence"):
-        return [g["evidence"].lower()]
+        return [_norm(g["evidence"])]
     return []
 
 
@@ -52,14 +58,14 @@ def _required_docs(g):
 
 
 def _citation_ok(g, out):
-    """Does the cited source list actually contain the required evidence(s)?"""
+    """Does the cited source list contain all required evidence(s) from the expected doc(s)?"""
     if out["abstained"] or not out["context"]:
         return False
     reqs = _required_evidences(g)
     req_docs = _required_docs(g)
     cited = out["context"]
     for ev in reqs:
-        if not any(ev in c.text.lower() and (not req_docs or c.doc in req_docs) for c in cited):
+        if not any(ev in _norm(c.text) and (not req_docs or c.doc in req_docs) for c in cited):
             return False
     return True
 
@@ -75,16 +81,16 @@ def _diagnose_failure(g, out, ctx_k, hit_all, cited_ok, facts_ok):
         elif not cited_ok:
             reason = "Citation miss (cited source does not contain evidence)"
         elif not facts_ok:
-            missing = [f for f in g["facts"] if f.lower() not in out["answer"].lower()]
+            missing = [f for f in g["facts"] if str(f).lower() not in out["answer"].lower()]
             reason = f"Missing fact(s) in answer: {', '.join(missing)}"
         else:
             return None
-        q_type = "multi-fact" if g.get("multi_fact") else "single-fact"
+        q_type = g.get("category") or ("multi-fact" if g.get("multi_fact") else "single-fact")
     else:
         if out["abstained"]:
             return None
         reason = "Hallucination (failed to abstain on unanswerable question)"
-        q_type = "unanswerable"
+        q_type = g.get("category") or "unanswerable"
 
     return {
         "question": g["question"],
@@ -96,43 +102,120 @@ def _diagnose_failure(g, out, ctx_k, hit_all, cited_ok, facts_ok):
     }
 
 
+def _percentile(sorted_vals, pct):
+    if not sorted_vals:
+        return 0.0
+    idx = min(len(sorted_vals) - 1, max(0, int(round((pct / 100.0) * (len(sorted_vals) - 1)))))
+    return sorted_vals[idx]
+
+
 def run(cfg, golden, include_samples=False):
     rag = RAG(include_samples=include_samples, **cfg)
     k = rag.cfg["top_k"]
     hits = rr = corr = cite_ok_cnt = faith = n_ans = 0
     abst_ok = halluc = n_un = 0
+    total_tokens = 0
+    total_cost_usd = 0.0
+    latencies = []
     failures = []
+    per_question = []
     t0 = time.time()
 
     for g in golden:
+        q_t0 = time.perf_counter()
         out = rag.ask(g["question"])
+        q_ms = round((time.perf_counter() - q_t0) * 1000, 2)
+        latencies.append(q_ms)
+
+        q_tokens = int(out.get("tokens", 0))
+        q_cost = float(out.get("cost_usd", 0.0))
+        total_tokens += q_tokens
+        total_cost_usd += q_cost
+
+        cited_ids = [s["chunk_id"] for s in out.get("sources", [])] if isinstance(out.get("sources"), list) and out.get("sources") and isinstance(out["sources"][0], dict) else list(out.get("sources", []))
+
         if g["answerable"]:
             n_ans += 1
             ctx = rag.retrieve(g["question"], k)
             reqs = _required_evidences(g)
-            hit_all = all(any(ev in c.text.lower() for c in ctx) for ev in reqs)
+            hit_all = all(any(ev in _norm(c.text) for c in ctx) for ev in reqs)
             primary = reqs[0] if reqs else ""
-            ranks = [i for i, c in enumerate(ctx) if primary in c.text.lower()]
+            ranks = [i for i, c in enumerate(ctx) if primary in _norm(c.text)]
+            rr_val = 1 / (ranks[0] + 1) if ranks else 0.0
             hits += int(hit_all)
-            rr += 1 / (ranks[0] + 1) if ranks else 0
+            rr += rr_val
 
-            facts_ok = all(f.lower() in out["answer"].lower() for f in g["facts"])
-            corr += int((not out["abstained"]) and facts_ok)
+            facts_ok = all(str(f).lower() in out["answer"].lower() for f in g["facts"])
+            ans_ok = (not out["abstained"]) and facts_ok
+            corr += int(ans_ok)
             cited_ok = _citation_ok(g, out)
             cite_ok_cnt += int(cited_ok)
-            faith += faithfulness(out["answer"], out["context"]) if not out["abstained"] else 0
+            faith_val = faithfulness(out["answer"], out["context"]) if not out["abstained"] else 0.0
+            faith += faith_val
 
             fail = _diagnose_failure(g, out, ctx, hit_all, cited_ok, facts_ok)
             if fail:
                 failures.append(fail)
+
+            per_question.append(
+                {
+                    "question": g["question"],
+                    "category": g.get("category", "single-fact"),
+                    "answerable": True,
+                    "expected_doc": g.get("doc"),
+                    "expected_page": g.get("page"),
+                    "expected_evidence": g.get("evidence", ""),
+                    "abstained": out["abstained"],
+                    "predicted_answer": out["answer"],
+                    "retrieved_chunks": [c.id for c in ctx],
+                    "cited_sources": cited_ids,
+                    "recall_hit": bool(hit_all),
+                    "reciprocal_rank": round(rr_val, 4),
+                    "answer_ok": bool(ans_ok),
+                    "citation_ok": bool(cited_ok),
+                    "faithfulness": round(faith_val, 4),
+                    "latency_ms": q_ms,
+                    "tokens": q_tokens,
+                    "cost_usd": round(q_cost, 6),
+                    "passed": fail is None,
+                    "failure_reason": fail["reason"] if fail else None,
+                }
+            )
         else:
             n_un += 1
-            abst_ok += int(out["abstained"])
-            halluc += int(not out["abstained"])
+            abst = bool(out["abstained"])
+            abst_ok += int(abst)
+            halluc += int(not abst)
             fail = _diagnose_failure(g, out, out["context"], True, True, True)
             if fail:
                 failures.append(fail)
 
+            per_question.append(
+                {
+                    "question": g["question"],
+                    "category": g.get("category", "unanswerable"),
+                    "answerable": False,
+                    "expected_doc": None,
+                    "expected_page": None,
+                    "expected_evidence": "",
+                    "abstained": abst,
+                    "predicted_answer": out["answer"],
+                    "retrieved_chunks": [c.id for c in out["context"]],
+                    "cited_sources": cited_ids,
+                    "recall_hit": None,
+                    "reciprocal_rank": None,
+                    "answer_ok": abst,
+                    "citation_ok": None,
+                    "faithfulness": None,
+                    "latency_ms": q_ms,
+                    "tokens": q_tokens,
+                    "cost_usd": round(q_cost, 6),
+                    "passed": fail is None,
+                    "failure_reason": fail["reason"] if fail else None,
+                }
+            )
+
+    sorted_lat = sorted(latencies)
     metrics = dict(
         recall_at_k=hits / n_ans if n_ans else 0.0,
         mrr=rr / n_ans if n_ans else 0.0,
@@ -142,20 +225,41 @@ def run(cfg, golden, include_samples=False):
         abstain_acc=abst_ok / n_un if n_un else 0.0,
         hallucination=halluc / n_un if n_un else 0.0,
         ms_per_q=1000 * (time.time() - t0) / len(golden) if golden else 0.0,
+        p50_ms=_percentile(sorted_lat, 50),
+        p95_ms=_percentile(sorted_lat, 95),
+        tokens=total_tokens,
+        cost_usd=round(total_cost_usd, 6),
     )
-    return metrics, failures
+    return metrics, failures, per_question
 
 
 def table(rows):
-    cols = ["recall_at_k", "mrr", "answer_acc", "citation_acc", "faithfulness", "abstain_acc", "hallucination", "ms_per_q"]
+    cols = [
+        "recall_at_k",
+        "mrr",
+        "answer_acc",
+        "citation_acc",
+        "faithfulness",
+        "abstain_acc",
+        "hallucination",
+        "ms_per_q",
+        "tokens",
+        "cost_usd",
+    ]
     head = "| experiment | " + " | ".join(cols) + " |\n|" + "---|" * (len(cols) + 1)
     lines = [head]
     for name, m in rows:
-        lines.append(
-            f"| {name} | "
-            + " | ".join(f"{m[c]:.2f}" if c != "ms_per_q" else f"{m[c]:.1f}" for c in cols)
-            + " |"
-        )
+        vals = []
+        for c in cols:
+            if c == "ms_per_q":
+                vals.append(f"{m[c]:.1f}")
+            elif c == "tokens":
+                vals.append(f"{int(m[c])}")
+            elif c == "cost_usd":
+                vals.append(f"${m[c]:.4f}")
+            else:
+                vals.append(f"{m[c]:.2f}")
+        lines.append(f"| {name} | " + " | ".join(vals) + " |")
     return "\n".join(lines)
 
 
@@ -179,18 +283,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--golden", default="data/golden.jsonl")
-    ap.add_argument("--include-samples", action="store_true", help="Include fictional data/sample_docs/ (for dev testing only)")
+    ap.add_argument("--include-samples", action="store_true", help="Include fictional data/sample_docs/ (dev testing only)")
     a = ap.parse_args()
     golden = load_golden(a.golden)
     exps = [("default config", {})] if a.quick else EXPERIMENTS
 
     rows = []
     last_failures = []
+    last_per_q = []
     last_name = ""
     for n, c in exps:
-        metrics, failures = run({**DEFAULT, **c}, golden, include_samples=a.include_samples)
+        metrics, failures, per_q = run({**DEFAULT, **c}, golden, include_samples=a.include_samples)
         rows.append((n, metrics))
         last_failures = failures
+        last_per_q = per_q
         last_name = n
 
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
@@ -198,9 +304,13 @@ def main():
     failure_md = format_failure_report(last_failures, last_name)
 
     n_ans = sum(1 for g in golden if g["answerable"])
-    n_multi = sum(1 for g in golden if g.get("multi_fact"))
+    n_multi = sum(1 for g in golden if g.get("multi_fact") or g.get("category") == "multi-fact")
     n_un = sum(1 for g in golden if not g["answerable"])
-    summary_line = f"_Last updated: {timestamp} | Golden set: {len(golden)} questions ({n_ans} answerable incl. {n_multi} multi-fact, {n_un} unanswerable)_"
+    summary_line = (
+        f"_Last updated: {timestamp} | Golden set: `{a.golden}` ({len(golden)} questions: "
+        f"{n_ans} answerable incl. {n_multi} multi-fact, {n_un} unanswerable) | "
+        f"include_samples={a.include_samples}_"
+    )
 
     full_md = f"# FindSRM Evaluation Results\n\n{summary_line}\n\n{md_table}\n\n{failure_md}\n"
     print(summary_line)
@@ -216,14 +326,23 @@ def main():
         json.dump(
             {
                 "updated_at": timestamp,
-                "golden_counts": {"total": len(golden), "answerable": n_ans, "multi_fact": n_multi, "unanswerable": n_un},
+                "golden_file": a.golden,
+                "include_samples": a.include_samples,
+                "golden_counts": {
+                    "total": len(golden),
+                    "answerable": n_ans,
+                    "multi_fact": n_multi,
+                    "unanswerable": n_un,
+                },
                 "experiments": rows,
+                "final_experiment": last_name,
                 "final_failures": last_failures,
+                "per_question": last_per_q,
             },
             f,
             indent=2,
         )
-    print("\nSaved to results/results.md")
+    print("\nSaved to results/results.md and results/results.json")
 
 
 if __name__ == "__main__":
