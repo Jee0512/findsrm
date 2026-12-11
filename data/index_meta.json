@@ -1,5 +1,5 @@
 {
-  "indexed_at": "2026-12-11 12:23:52 UTC",
+  "indexed_at": "2026-12-11 13:37:15 UTC",
   "docs_dir": "data/docs",
   "strategy": "paragraph",
   "allowed_extensions": [
@@ -8,11 +8,11 @@
     ".htm",
     ".txt"
   ],
-  "source_files_seen": 1,
+  "source_files_seen": 2,
   "ignored_files": [],
-  "documents_indexed": 1,
-  "total_pages": 31,
-  "total_chunks": 31,
+  "documents_indexed": 2,
+  "total_pages": 33,
+  "total_chunks": 33,
   "empty_chunks": [],
   "suspicious_chunks": [],
   "scanned_pdfs": [],
@@ -21,6 +21,13 @@
     "Academics"
   ],
   "docs": [
+    {
+      "doc": "academic-calendar-2025-2026-fsh.md",
+      "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2025/academic-calendar-2025-2026-fsh.pdf",
+      "topic": "Academics",
+      "updated": "2026-12-11"
+    },
     {
       "doc": "mca_pg_regulations.md",
       "title": "SRMIST MCA Academic Regulations 2020",
