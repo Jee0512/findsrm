@@ -1,12 +1,25 @@
+"""End-to-end RAG pipeline for FindSRM.
+
+Combines document loading, BM25 + Dense + RRF retrieval, heuristic reranking,
+coverage/score-based abstention, and offline extractive (or optional LLM) generation.
+"""
 import os
+import time
+import uuid
 
-import numpy as np
-
+from .generate import extractive_answer, llm_answer
 from .ingest import build_chunks
-from .retrieval import BM25, Dense, coverage, rerank_score, rrf
-from .text import sentences, terms
+from .rerank import rerank_chunks, rerank_score
+from .retrieval import BM25, Dense, coverage, rrf
 
-DEFAULT = dict(chunking="paragraph", retriever="hybrid", rerank=True, top_k=3, min_coverage=0.5)
+DEFAULT = dict(
+    chunking="paragraph",
+    retriever="hybrid",
+    rerank=True,
+    top_k=3,
+    min_coverage=0.5,
+    min_score=0.2,
+)
 
 
 class RAG:
@@ -64,73 +77,38 @@ class RAG:
         else:
             ids = [i for i, _ in rrf([rank(b), rank(d)]).most_common(pool)]
         if self.cfg["rerank"]:
-            ids = sorted(ids, key=lambda i: -rerank_score(query, self.chunks[i].text))
+            ids = rerank_chunks(query, ids, self.chunks)
         return [self.chunks[i] for i in ids[:k]]
 
-    # ---------- generation ----------
+    # ---------- generation helpers ----------
     def _extractive(self, query, ctx):
-        """Pick the most relevant sentences from retrieved chunks using greedy query coverage."""
-        cands = []
-        seen = set()
-        for c in ctx:
-            body = c.text.split(": ", 1)[-1] if self.cfg["chunking"] == "paragraph" else c.text
-            for s in sentences(body):
-                if s not in seen:
-                    seen.add(s)
-                    cands.append((rerank_score(query, s), s))
-        if not cands:
-            return ""
-        cands.sort(key=lambda x: -x[0])
-
-        q_terms = set(terms(query))
-        picked = []
-        uncovered = set(q_terms)
-        remaining = list(cands)
-
-        for _ in range(3):
-            if not remaining:
-                break
-            if not picked:
-                best_idx = 0
-            else:
-                # Prefer sentences that cover remaining uncovered query terms
-                best_idx = max(
-                    range(len(remaining)),
-                    key=lambda idx: (
-                        len(uncovered & set(terms(remaining[idx][1]))),
-                        remaining[idx][0],
-                    ),
-                )
-                gain = len(uncovered & set(terms(remaining[best_idx][1])))
-                if len(picked) >= 2 and gain == 0:
-                    break
-            _, sent = remaining.pop(best_idx)
-            picked.append(sent)
-            uncovered -= set(terms(sent))
-            if len(picked) >= 2 and not uncovered:
-                break
-
-        return " ".join(picked)
+        return extractive_answer(query, ctx, chunking=self.cfg["chunking"])
 
     def _llm(self, query, ctx):
-        """Optional: set ANTHROPIC_API_KEY (pip install anthropic) to use a real LLM."""
-        import anthropic
+        return llm_answer(query, ctx)
 
-        context = "\n\n".join(f"[{i + 1}] ({c.title or c.doc}) {c.text}" for i, c in enumerate(ctx))
-        msg = anthropic.Anthropic().messages.create(
-            model=os.getenv("RAG_MODEL", "claude-haiku-4-5"),
-            max_tokens=300,
-            system="Answer ONLY from the context about SRMIST public documents. Cite sources like [1]. If the answer is not in the context, say exactly: I don't know.",
-            messages=[{"role": "user", "content": f"Context:\n{context}\n\nQuestion: {query}"}],
-        )
-        return msg.content[0].text
+    @staticmethod
+    def _chunk_sources(ctx):
+        """Return per-chunk provenance dicts, excluding fictional sample fixtures."""
+        return [
+            {
+                "title": c.title or c.doc,
+                "url": c.url,
+                "updated": c.updated,
+                "chunk_id": c.id,
+                "page": getattr(c, "page", 1),
+                "doc": c.doc,
+                "topic": c.topic,
+            }
+            for c in ctx
+            if getattr(c, "source_type", "official") != "sample"
+        ]
 
     @staticmethod
     def _unique_source_docs(ctx):
         seen = set()
         docs = []
         for c in ctx:
-            # Never surface fictional sample fixtures to users as official sources
             if getattr(c, "source_type", "official") == "sample":
                 continue
             key = (c.doc, c.title, c.url)
@@ -151,22 +129,34 @@ class RAG:
         return docs
 
     def ask(self, query, topic=None):
+        """Retrieve relevant chunks, apply abstention gate, and generate an answer."""
+        t0 = time.perf_counter()
+        request_id = uuid.uuid4().hex[:12]
         ctx = self.retrieve(query, topic=topic)
         top_cov = max((coverage(query, c.text) for c in ctx), default=0.0)
-        if not ctx or top_cov < self.cfg["min_coverage"]:
+        top_rerank = max((rerank_score(query, c.text) for c in ctx), default=0.0)
+
+        if not ctx or top_cov < self.cfg["min_coverage"] or top_rerank < self.cfg.get("min_score", 0.0):
+            latency_ms = round((time.perf_counter() - t0) * 1000, 1)
             return dict(
                 answer="I don't know. The public documents do not cover this.",
                 abstained=True,
                 sources=[],
                 source_docs=[],
                 context=ctx,
+                latency=latency_ms,
+                request_id=request_id,
             )
+
         use_llm = bool(os.getenv("ANTHROPIC_API_KEY") and not os.getenv("RAG_OFFLINE"))
         answer = self._llm(query, ctx) if use_llm else self._extractive(query, ctx)
+        latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return dict(
             answer=answer,
             abstained=False,
-            sources=[c.id for c in ctx],
+            sources=self._chunk_sources(ctx),
             source_docs=self._unique_source_docs(ctx),
             context=ctx,
+            latency=latency_ms,
+            request_id=request_id,
         )

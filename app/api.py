@@ -101,6 +101,7 @@ class SourceOut(BaseModel):
     updated: str = ""
     topic: str = ""
     id: str = ""
+    page: int = 1
 
 
 class ContextChunkOut(BaseModel):
@@ -133,10 +134,9 @@ def ask(payload: AskRequest):
     if not question:
         raise HTTPException(status_code=422, detail="Question must not be empty.")
 
-    request_id = uuid.uuid4().hex[:12]
-    t0 = time.perf_counter()
     out = rag.ask(question, topic=payload.topic)
-    latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+    request_id = out["request_id"]
+    latency_ms = out["latency"]
 
     sources = [
         SourceOut(
@@ -145,6 +145,7 @@ def ask(payload: AskRequest):
             updated=s.get("updated", ""),
             topic=s.get("topic", ""),
             id=s.get("id", ""),
+            page=s.get("page", 1),
         )
         for s in out["source_docs"]
     ]

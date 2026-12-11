@@ -2,9 +2,18 @@
 from src.pipeline import RAG
 
 rag = RAG()
-print("Ask about attendance, exams, grading, project, fees, leave. Type 'quit' to exit.")
-while (q := input("\n? ").strip()) not in ("quit", "exit"):
+print("Ask about SRMIST MCA regulations or academic calendar. Type 'quit' to exit.")
+while True:
+    try:
+        q = input("\n? ").strip()
+    except EOFError:
+        break
+    if not q or q in ("quit", "exit"):
+        if q in ("quit", "exit"):
+            break
+        continue
     out = rag.ask(q)
     print("->", out["answer"])
     if out["sources"]:
-        print("   sources:", ", ".join(out["sources"]))
+        refs = [f"{s['title']} (p.{s['page']}, {s['chunk_id']})" for s in out["sources"]]
+        print("   sources:", "; ".join(refs))
