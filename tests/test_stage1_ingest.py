@@ -74,7 +74,8 @@ def test_ingest_pdf_html_txt_and_scanned_detection(tmp_path):
     assert len(report["scanned_pdfs"]) == 1
     assert report["scanned_pdfs"][0]["file"] == "scanned_scan.pdf"
     assert report["empty_chunks"] == []
-    assert warnings == []
+    assert any("attendance_sample.pdf" in w for w in warnings)
+    assert any("hostel_note.txt" in w for w in warnings)
 
     # Script/nav/footer stripped from HTML
     html_md = (docs_dir / "exam_notice.md").read_text(encoding="utf-8")

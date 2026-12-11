@@ -1,5 +1,6 @@
-"""Ingest PDFs, HTML pages, Markdown, and text files from a folder, clean them,
-attach front-matter metadata from data/docs_manifest.csv, and print an ingestion report.
+"""Ingest PDFs, HTML pages, and text files from a folder (e.g. data/raw_docs),
+clean them, attach front-matter metadata from data/docs_manifest.csv, and print
+an ingestion report.
 
 Usage:
     python -m src.add_docs data/raw_docs
@@ -23,12 +24,21 @@ from .pipeline import DEFAULT, RAG
 from .text import content_tokens
 
 REQUIRED_META = ("title", "url", "topic", "updated")
-SUPPORTED_EXTS = (".md", ".txt", ".html", ".htm", ".pdf")
+# Config: only ingest real document extensions from raw_docs (ignores README.md, images, etc.)
+INGEST_EXTENSIONS = (".pdf", ".html", ".htm", ".txt")
+DOUBLE_EXT_RE = re.compile(r"(?:\.(?:pdf|html|htm|txt|md))+$", re.IGNORECASE)
 
 PAGE_NUM_LINE_RE = re.compile(
     r"^(?:page\s+\d+(?:\s+of\s+\d+)?|-\s*\d+\s*-|\[\s*\d+\s*\]|\d+\s*/\s*\d+|\d{1,4})$",
     re.IGNORECASE,
 )
+
+
+def clean_stem(filename):
+    """Strip single or repeated document extensions (e.g. foo.pdf.pdf -> foo)."""
+    base = os.path.basename(filename)
+    stem = DOUBLE_EXT_RE.sub("", base)
+    return stem or os.path.splitext(base)[0]
 
 
 def clean_text(raw):
@@ -162,22 +172,25 @@ def _extract_text_or_md(path):
     return {**meta, "pages": page_count, "scanned": False}, clean_text(body)
 
 
-def _load_manifest_lookup(manifest_csv="data/docs_manifest.csv"):
-    """Index manifest rows by file name (and stem) and lowercase title."""
+def _load_manifest_rows(manifest_csv="data/docs_manifest.csv"):
+    """Load rows from docs_manifest.csv and build lookups by file, clean_stem, and title."""
+    rows = []
     by_file = {}
+    by_stem = {}
     by_title = {}
     if not os.path.isfile(manifest_csv):
-        return by_file, by_title
+        return rows, by_file, by_stem, by_title
     with open(manifest_csv, encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f):
+            rows.append(row)
             fval = (row.get("file") or "").strip().lower()
             if fval:
                 by_file[fval] = row
-                by_file[os.path.splitext(fval)[0]] = row
+                by_stem[clean_stem(fval)] = row
             tval = (row.get("title") or "").strip().lower()
             if tval:
                 by_title[tval] = row
-    return by_file, by_title
+    return rows, by_file, by_stem, by_title
 
 
 def _format_front_matter(meta):
@@ -196,8 +209,7 @@ def _infer_title(filename, meta, body):
         s = line.strip()
         if s.startswith("#"):
             return s.lstrip("# ").strip()
-    stem = os.path.splitext(os.path.basename(filename))[0]
-    return stem.replace("_", " ").replace("-", " ").title()
+    return clean_stem(filename).replace("_", " ").replace("-", " ").title()
 
 
 def add_and_reindex(
@@ -215,26 +227,33 @@ def add_and_reindex(
         raise FileNotFoundError(f"Source folder does not exist: {source_folder}")
 
     os.makedirs(docs_dir, exist_ok=True)
-    src_files = sorted(
-        p
-        for p in glob.glob(os.path.join(source_folder, "*"))
-        if os.path.isfile(p) and os.path.splitext(p)[1].lower() in SUPPORTED_EXTS
-    )
-    if not src_files:
-        raise ValueError(f"No supported files ({', '.join(SUPPORTED_EXTS)}) found in {source_folder}")
-
     same_dir = os.path.abspath(source_folder) == os.path.abspath(docs_dir)
-    by_file, by_title = _load_manifest_lookup(manifest_csv)
+    allowed_exts = INGEST_EXTENSIONS if not same_dir else INGEST_EXTENSIONS + (".md",)
+
+    all_files = sorted(p for p in glob.glob(os.path.join(source_folder, "*")) if os.path.isfile(p))
+    src_files = []
+    ignored_files = []
+    for p in all_files:
+        ext = os.path.splitext(p)[1].lower()
+        if ext in allowed_exts:
+            src_files.append(p)
+        else:
+            ignored_files.append(os.path.basename(p))
+
+    manifest_rows, by_file, by_stem, by_title = _load_manifest_rows(manifest_csv)
     today = default_updated or datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     ingested = []
     scanned_pdfs = []
+    warnings = []
+    seen_stems = set()
     total_pages = 0
 
     for path in src_files:
         ext = os.path.splitext(path)[1].lower()
         base_name = os.path.basename(path)
-        stem = os.path.splitext(base_name)[0]
+        stem = clean_stem(base_name)
+        seen_stems.add(stem.lower())
 
         if ext == ".pdf":
             extracted, body = _extract_pdf(path, use_ocr=use_ocr)
@@ -244,23 +263,26 @@ def add_and_reindex(
             out_name = f"{stem}.md"
         else:
             extracted, body = _extract_text_or_md(path)
-            out_name = base_name
+            out_name = f"{stem}.md" if ext == ".txt" else base_name
 
         total_pages += extracted.get("pages", 1)
         if extracted.get("scanned"):
             scanned_pdfs.append({"file": base_name, "pages": extracted.get("pages", 0)})
             continue
 
-        if same_dir and ext in (".md", ".txt") and all(extracted.get(k) for k in REQUIRED_META):
+        if same_dir and ext == ".md" and all(extracted.get(k) for k in REQUIRED_META):
             continue
 
         title = _infer_title(base_name, extracted, body)
         csv_row = (
             by_file.get(base_name.lower())
-            or by_file.get(stem.lower())
+            or by_stem.get(stem.lower())
             or by_title.get(title.lower())
             or {}
         )
+        if not csv_row and manifest_rows:
+            warnings.append(f"File has no matching row in {manifest_csv}: {base_name}")
+
         merged_meta = {
             "title": csv_row.get("title") or title,
             "url": extracted.get("url") or csv_row.get("url") or default_url,
@@ -273,8 +295,19 @@ def add_and_reindex(
             f.write(f"{_format_front_matter(merged_meta)}\n{body}\n")
         ingested.append({"source": base_name, "output": out_name, "pages": extracted.get("pages", 1), **merged_meta})
 
+    # Warn on official manifest rows that have no matching file in source_folder
+    for row in manifest_rows:
+        src_type = (row.get("source_type") or "official").strip().lower()
+        if src_type == "sample":
+            continue
+        m_file = (row.get("file") or "").strip()
+        if not m_file:
+            continue
+        m_stem = clean_stem(m_file).lower()
+        if m_stem not in seen_stems:
+            warnings.append(f"Manifest row missing file in {source_folder}: {m_file} ({row.get('title', '')})")
+
     docs_meta = load_docs_with_meta(docs_dir)
-    warnings = []
     doc_records = []
     for doc_name, (meta, _) in docs_meta.items():
         missing = [k for k in REQUIRED_META if not meta.get(k)]
@@ -303,7 +336,9 @@ def add_and_reindex(
         "indexed_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "docs_dir": docs_dir,
         "strategy": strategy,
+        "allowed_extensions": list(INGEST_EXTENSIONS),
         "source_files_seen": len(src_files),
+        "ignored_files": ignored_files,
         "documents_indexed": len(doc_records),
         "total_pages": total_pages,
         "total_chunks": len(chunks),
@@ -323,7 +358,10 @@ def add_and_reindex(
 def print_ingestion_report(report, ingested, warnings):
     print("=== FindSRM Ingestion Report ===")
     print(f"Strategy          : {report['strategy']}")
+    print(f"Allowed exts      : {', '.join(report['allowed_extensions'])}")
     print(f"Source files seen : {report['source_files_seen']}")
+    if report["ignored_files"]:
+        print(f"Ignored non-docs  : {', '.join(report['ignored_files'])}")
     print(f"Documents indexed : {report['documents_indexed']}")
     print(f"Total pages       : {report['total_pages']}")
     print(f"Total chunks      : {report['total_chunks']}")
@@ -349,8 +387,8 @@ def print_ingestion_report(report, ingested, warnings):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Ingest PDFs, HTML, Markdown, and text files and re-index FindSRM.")
-    ap.add_argument("folder", help="Folder containing .pdf, .html, .htm, .md, or .txt files")
+    ap = argparse.ArgumentParser(description="Ingest PDFs, HTML, and text files from a folder and re-index FindSRM.")
+    ap.add_argument("folder", help="Folder containing .pdf, .html, .htm, or .txt files")
     ap.add_argument("--docs-dir", default="data/docs", help="Target docs directory (default: data/docs)")
     ap.add_argument("--strategy", default=DEFAULT["chunking"], choices=list(STRATEGIES))
     ap.add_argument("--manifest", default="data/index_meta.json", help="Output index manifest path")
