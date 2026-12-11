@@ -10,8 +10,10 @@ DEFAULT = dict(chunking="paragraph", retriever="hybrid", rerank=True, top_k=3, m
 
 
 class RAG:
-    def __init__(self, docs_dir="data/docs", **cfg):
+    def __init__(self, docs_dir="data/docs", include_samples=False, sample_dir="data/sample_docs", **cfg):
         self.docs_dir = docs_dir
+        self.include_samples = include_samples
+        self.sample_dir = sample_dir
         self.cfg = {**DEFAULT, **cfg}
         self.reload(docs_dir)
 
@@ -19,7 +21,12 @@ class RAG:
         """Rebuild chunks and retrieval indices from disk."""
         if docs_dir is not None:
             self.docs_dir = docs_dir
-        self.chunks = build_chunks(self.docs_dir, self.cfg["chunking"])
+        self.chunks = build_chunks(
+            self.docs_dir,
+            self.cfg["chunking"],
+            include_samples=self.include_samples,
+            sample_folder=self.sample_dir,
+        )
         self.bm25 = BM25(self.chunks) if self.chunks else None
         self.dense = Dense(self.chunks) if self.chunks else None
 
@@ -123,6 +130,9 @@ class RAG:
         seen = set()
         docs = []
         for c in ctx:
+            # Never surface fictional sample fixtures to users as official sources
+            if getattr(c, "source_type", "official") == "sample":
+                continue
             key = (c.doc, c.title, c.url)
             if key in seen:
                 continue
@@ -135,6 +145,7 @@ class RAG:
                     "url": c.url,
                     "topic": c.topic,
                     "updated": c.updated,
+                    "page": getattr(c, "page", 1),
                 }
             )
         return docs

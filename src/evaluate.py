@@ -96,8 +96,8 @@ def _diagnose_failure(g, out, ctx_k, hit_all, cited_ok, facts_ok):
     }
 
 
-def run(cfg, golden):
-    rag = RAG(**cfg)
+def run(cfg, golden, include_samples=False):
+    rag = RAG(include_samples=include_samples, **cfg)
     k = rag.cfg["top_k"]
     hits = rr = corr = cite_ok_cnt = faith = n_ans = 0
     abst_ok = halluc = n_un = 0
@@ -134,14 +134,14 @@ def run(cfg, golden):
                 failures.append(fail)
 
     metrics = dict(
-        recall_at_k=hits / n_ans,
-        mrr=rr / n_ans,
-        answer_acc=corr / n_ans,
-        citation_acc=cite_ok_cnt / n_ans,
-        faithfulness=faith / n_ans,
-        abstain_acc=abst_ok / n_un,
-        hallucination=halluc / n_un,
-        ms_per_q=1000 * (time.time() - t0) / len(golden),
+        recall_at_k=hits / n_ans if n_ans else 0.0,
+        mrr=rr / n_ans if n_ans else 0.0,
+        answer_acc=corr / n_ans if n_ans else 0.0,
+        citation_acc=cite_ok_cnt / n_ans if n_ans else 0.0,
+        faithfulness=faith / n_ans if n_ans else 0.0,
+        abstain_acc=abst_ok / n_un if n_un else 0.0,
+        hallucination=halluc / n_un if n_un else 0.0,
+        ms_per_q=1000 * (time.time() - t0) / len(golden) if golden else 0.0,
     )
     return metrics, failures
 
@@ -179,6 +179,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
     ap.add_argument("--golden", default="data/golden.jsonl")
+    ap.add_argument("--include-samples", action="store_true", help="Include fictional data/sample_docs/ (for dev testing only)")
     a = ap.parse_args()
     golden = load_golden(a.golden)
     exps = [("default config", {})] if a.quick else EXPERIMENTS
@@ -187,7 +188,7 @@ def main():
     last_failures = []
     last_name = ""
     for n, c in exps:
-        metrics, failures = run({**DEFAULT, **c}, golden)
+        metrics, failures = run({**DEFAULT, **c}, golden, include_samples=a.include_samples)
         rows.append((n, metrics))
         last_failures = failures
         last_name = n

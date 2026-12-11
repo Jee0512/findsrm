@@ -219,6 +219,7 @@ def add_and_reindex(
     manifest_path="data/index_meta.json",
     manifest_csv="data/docs_manifest.csv",
     use_ocr=False,
+    include_samples=False,
     default_topic="",
     default_url="",
     default_updated="",
@@ -323,7 +324,7 @@ def add_and_reindex(
             }
         )
 
-    chunks = build_chunks(docs_dir, strategy=strategy)
+    chunks = build_chunks(docs_dir, strategy=strategy, include_samples=include_samples)
     empty_chunks = [c.id for c in chunks if not c.text.strip()]
     suspicious_chunks = [
         {"id": c.id, "len": len(c.text.strip()), "preview": c.text[:60]}
@@ -331,7 +332,7 @@ def add_and_reindex(
         if 0 < len(c.text.strip()) < 25 or not content_tokens(c.text)
     ]
 
-    rag = RAG(docs_dir=docs_dir, chunking=strategy)
+    rag = RAG(docs_dir=docs_dir, include_samples=include_samples, chunking=strategy)
     report = {
         "indexed_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "docs_dir": docs_dir,
@@ -394,6 +395,7 @@ def main():
     ap.add_argument("--manifest", default="data/index_meta.json", help="Output index manifest path")
     ap.add_argument("--manifest-csv", default="data/docs_manifest.csv", help="Manifest CSV with metadata")
     ap.add_argument("--ocr", action="store_true", help="Attempt OCR on scanned PDFs (requires pytesseract + pdf2image)")
+    ap.add_argument("--include-samples", action="store_true", help="Include data/sample_docs/ in index stats (dev only)")
     ap.add_argument("--topic", default="", help="Default topic if not in front-matter/manifest")
     ap.add_argument("--url", default="", help="Default source URL if not in front-matter/manifest")
     ap.add_argument("--updated", default="", help="Default updated date (YYYY-MM-DD)")
@@ -406,6 +408,7 @@ def main():
         manifest_path=args.manifest,
         manifest_csv=args.manifest_csv,
         use_ocr=args.ocr,
+        include_samples=args.include_samples,
         default_topic=args.topic,
         default_url=args.url,
         default_updated=args.updated,

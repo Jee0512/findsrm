@@ -23,6 +23,7 @@ class Chunk:
     updated: str = ""
     page: int = 1
     section_heading: str = ""
+    source_type: str = "official"
 
 
 def strip_markdown_noise(text):
@@ -47,6 +48,7 @@ def _meta_fields(doc, meta, fallback_title=""):
         url=m.get("url", ""),
         topic=m.get("topic", ""),
         updated=m.get("updated", ""),
+        source_type=m.get("source_type", "official"),
     )
 
 

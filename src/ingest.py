@@ -48,13 +48,18 @@ def load_docs(folder):
     return {doc: body for doc, (_, body) in load_docs_with_meta(folder).items()}
 
 
-def build_chunks(folder, strategy="paragraph", **kw):
-    """Load all docs from folder and split with the selected chunking strategy."""
+def build_chunks(folder, strategy="paragraph", include_samples=False, sample_folder="data/sample_docs", **kw):
+    """Load official docs from folder (and optional sample_folder) and split with strategy."""
     if strategy not in STRATEGIES:
         raise ValueError(f"Unknown chunking strategy {strategy!r}; choose from {list(STRATEGIES)}")
     chunks = []
     for doc, (meta, body) in load_docs_with_meta(folder).items():
-        chunks.extend(STRATEGIES[strategy](doc, body, meta=meta, **kw))
+        meta_with_type = {**meta, "source_type": meta.get("source_type", "official")}
+        chunks.extend(STRATEGIES[strategy](doc, body, meta=meta_with_type, **kw))
+    if include_samples and sample_folder and os.path.isdir(sample_folder):
+        for doc, (meta, body) in load_docs_with_meta(sample_folder).items():
+            meta_with_type = {**meta, "source_type": "sample"}
+            chunks.extend(STRATEGIES[strategy](doc, body, meta=meta_with_type, **kw))
     return chunks
 
 
