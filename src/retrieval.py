@@ -6,6 +6,7 @@ import numpy as np
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from .rerank import rerank_score
 from .text import terms
 
 
@@ -57,19 +58,6 @@ def rrf(rankings, k=60):
         for rank, idx in enumerate(ranking):
             fused[idx] += 1.0 / (k + rank + 1)
     return fused
-
-
-def rerank_score(query, text):
-    """Cheap reranker: query term coverage + bigram match. Replace with a cross-encoder later."""
-    q, t = terms(query), terms(text)
-    if not q:
-        return 0.0
-    tset = set(t)
-    cov = sum(1 for x in set(q) if x in tset) / len(set(q))
-    qb = set(zip(q, q[1:]))
-    tb = set(zip(t, t[1:]))
-    big = len(qb & tb) / len(qb) if qb else 0.0
-    return 0.7 * cov + 0.3 * big
 
 
 def coverage(query, text):
