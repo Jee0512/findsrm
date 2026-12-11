@@ -140,9 +140,10 @@ def test_all_four_chunking_strategies_and_metadata(tmp_path):
 def test_sample_docs_excluded_by_default():
     prod_chunks = build_chunks("data/docs", strategy="paragraph", include_samples=False)
     sample_included = build_chunks("data/docs", strategy="paragraph", include_samples=True)
+    sample_names = set(os.listdir("data/sample_docs"))
     assert len(prod_chunks) >= 20
     assert all(c.source_type == "official" for c in prod_chunks)
-    assert all(c.doc == "mca_pg_regulations.md" for c in prod_chunks)
+    assert all(c.doc not in sample_names for c in prod_chunks)
     assert len(sample_included) > len(prod_chunks)
 
     rag_with_samples = RAG(docs_dir="data/docs", include_samples=True)
