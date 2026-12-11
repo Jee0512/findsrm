@@ -1,0 +1,1362 @@
+{
+  "updated_at": "2026-12-11 15:20:51 UTC",
+  "golden_file": "data/golden.jsonl",
+  "num_questions": 86,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "factors": [
+    {
+      "id": "chunking_strategy",
+      "title": "Chunking Strategy",
+      "rows": [
+        {
+          "label": "fixed (60/15)",
+          "overrides": {
+            "chunking": "fixed",
+            "size": 60,
+            "overlap": 15
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.6901,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.662,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.1127,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.0986,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.1408,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.1333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 12.8887,
+              "std": 0.4215
+            }
+          }
+        },
+        {
+          "label": "paragraph",
+          "overrides": {
+            "chunking": "paragraph"
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 23.8831,
+              "std": 2.6544
+            }
+          }
+        },
+        {
+          "label": "sentence_window (3/1)",
+          "overrides": {
+            "chunking": "sentence_window",
+            "window": 3,
+            "overlap": 1
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.8991,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 18.571,
+              "std": 0.9014
+            }
+          }
+        },
+        {
+          "label": "heading_aware (120/20)",
+          "overrides": {
+            "chunking": "heading_aware",
+            "max_words": 120,
+            "overlap": 20
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.7887,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.7746,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 20.6553,
+              "std": 2.2569
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chunk_size_overlap",
+      "title": "Chunk Size & Overlap",
+      "rows": [
+        {
+          "label": "fixed 40/10",
+          "overrides": {
+            "chunking": "fixed",
+            "size": 40,
+            "overlap": 10
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.4789,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.4554,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.0563,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.0423,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.0704,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.1333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 34.5143,
+              "std": 9.9959
+            }
+          }
+        },
+        {
+          "label": "fixed 60/15",
+          "overrides": {
+            "chunking": "fixed",
+            "size": 60,
+            "overlap": 15
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.6901,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.662,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.1127,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.0986,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.1408,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.1333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 48.937,
+              "std": 7.8331
+            }
+          }
+        },
+        {
+          "label": "fixed 100/25",
+          "overrides": {
+            "chunking": "fixed",
+            "size": 100,
+            "overlap": 25
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.8967,
+              "std": 0.0066
+            },
+            "mrr": {
+              "mean": 0.8192,
+              "std": 0.0033
+            },
+            "answer_acc": {
+              "mean": 0.2113,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.2113,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.2254,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 35.1712,
+              "std": 10.4181
+            }
+          }
+        },
+        {
+          "label": "sentence 2/0",
+          "overrides": {
+            "chunking": "sentence_window",
+            "window": 2,
+            "overlap": 0
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9624,
+              "std": 0.0066
+            },
+            "mrr": {
+              "mean": 0.9006,
+              "std": 0.0022
+            },
+            "answer_acc": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.1333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 21.6511,
+              "std": 2.2254
+            }
+          }
+        },
+        {
+          "label": "sentence 3/1",
+          "overrides": {
+            "chunking": "sentence_window",
+            "window": 3,
+            "overlap": 1
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.8991,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 20.6573,
+              "std": 0.2207
+            }
+          }
+        },
+        {
+          "label": "sentence 5/2",
+          "overrides": {
+            "chunking": "sentence_window",
+            "window": 5,
+            "overlap": 2
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9718,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9272,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 19.4712,
+              "std": 0.3947
+            }
+          }
+        },
+        {
+          "label": "heading 80/15",
+          "overrides": {
+            "chunking": "heading_aware",
+            "max_words": 80,
+            "overlap": 15
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.7887,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.7418,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8028,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.7183,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 18.5343,
+              "std": 0.521
+            }
+          }
+        },
+        {
+          "label": "heading 120/20",
+          "overrides": {
+            "chunking": "heading_aware",
+            "max_words": 120,
+            "overlap": 20
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.7887,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.7746,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 18.0251,
+              "std": 0.5723
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "retriever",
+      "title": "Retriever",
+      "rows": [
+        {
+          "label": "bm25",
+          "overrides": {
+            "retriever": "bm25"
+          },
+          "num_seeds": 1,
+          "seeds": [
+            0
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9202,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 22.7517,
+              "std": 0.0
+            }
+          }
+        },
+        {
+          "label": "dense (TF-IDF+SVD)",
+          "overrides": {
+            "retriever": "dense"
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9718,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.928,
+              "std": 0.0029
+            },
+            "answer_acc": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9249,
+              "std": 0.0066
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 22.3991,
+              "std": 1.6027
+            }
+          }
+        },
+        {
+          "label": "hybrid (RRF)",
+          "overrides": {
+            "retriever": "hybrid"
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 25.0305,
+              "std": 4.409
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reranker",
+      "title": "Reranker",
+      "rows": [
+        {
+          "label": "rerank=False",
+          "overrides": {
+            "rerank": false
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.8991,
+              "std": 0.0033
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9061,
+              "std": 0.0066
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 21.3082,
+              "std": 2.0822
+            }
+          }
+        },
+        {
+          "label": "rerank=True",
+          "overrides": {
+            "rerank": true
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 24.3859,
+              "std": 1.8531
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "top_k",
+      "title": "Top-K Chunks",
+      "rows": [
+        {
+          "label": "top_k=1",
+          "overrides": {
+            "top_k": 1
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9155,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 18.8558,
+              "std": 0.4742
+            }
+          }
+        },
+        {
+          "label": "top_k=3",
+          "overrides": {
+            "top_k": 3
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 21.807,
+              "std": 1.1896
+            }
+          }
+        },
+        {
+          "label": "top_k=5",
+          "overrides": {
+            "top_k": 5
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9277,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 25.2723,
+              "std": 0.7045
+            }
+          }
+        },
+        {
+          "label": "top_k=8",
+          "overrides": {
+            "top_k": 8
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9277,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 29.5506,
+              "std": 0.6377
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "abstain_threshold",
+      "title": "Abstain Threshold (min_coverage)",
+      "rows": [
+        {
+          "label": "min_cov=0.3",
+          "overrides": {
+            "min_coverage": 0.3
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.9437,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 1.0,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.4667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.5333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 21.3541,
+              "std": 0.2693
+            }
+          }
+        },
+        {
+          "label": "min_cov=0.4",
+          "overrides": {
+            "min_coverage": 0.4
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9437,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9859,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.7333,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2667,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 25.4397,
+              "std": 2.8403
+            }
+          }
+        },
+        {
+          "label": "min_cov=0.5",
+          "overrides": {
+            "min_coverage": 0.5
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 22.8491,
+              "std": 1.1697
+            }
+          }
+        },
+        {
+          "label": "min_cov=0.6",
+          "overrides": {
+            "min_coverage": 0.6
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.6197,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.6338,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.6479,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 20.9097,
+              "std": 1.968
+            }
+          }
+        },
+        {
+          "label": "min_cov=0.7",
+          "overrides": {
+            "min_coverage": 0.7
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.1549,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.169,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.169,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.9333,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.0667,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 17.991,
+              "std": 0.4165
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "query_rewrite",
+      "title": "Query Rewriting",
+      "rows": [
+        {
+          "label": "rewrite=False",
+          "overrides": {
+            "query_rewrite": false
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9577,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9249,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 22.2639,
+              "std": 1.0884
+            }
+          }
+        },
+        {
+          "label": "rewrite=True",
+          "overrides": {
+            "query_rewrite": true
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.9108,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9296,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 22.3892,
+              "std": 1.9468
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
