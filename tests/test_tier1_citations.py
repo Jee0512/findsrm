@@ -111,3 +111,14 @@ def test_api_ask_includes_highlighted_citations_payload():
     assert cit["url"].startswith("https://")
     assert cit["passage_text"][cit["highlight_start"] : cit["highlight_end"]] == cit["evidence_sentence"]
 
+
+def test_ui_renders_highlighted_evidence_citations():
+    import app.api as api
+
+    client = TestClient(api.app)
+    js = client.get("/static/app.js").text
+    css = client.get("/static/styles.css").text
+    assert "evidence-highlight" in css
+    for token in ("data.citations", "highlight_start", "highlight_end", "evidence-highlight", "Cited evidence"):
+        assert token in js
+

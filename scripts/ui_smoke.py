@@ -171,11 +171,13 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
                     if (det) det.open = true;
                     return {
                         text: art ? art.innerText : "",
+                        highlights: art ? art.querySelectorAll(".evidence-highlight").length : 0,
                         overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
                     };
                 })()"""
             )
             assert "75%" in chat_checks["text"]
+            assert chat_checks["highlights"] >= 1, "Expected highlighted supporting evidence in UI"
             assert "Verify with the official office" in chat_checks["text"]
             assert not chat_checks["overflow"], "Desktop chat horizontal overflow"
             await cdp.screenshot(os.path.join(out_dir, "desktop_chat.png"))

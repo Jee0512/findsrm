@@ -137,6 +137,25 @@
       .replace(/'/g, "&#39;");
   }
 
+  function renderHighlightedPassage(cit) {
+    const passage = String(cit.passage_text || "");
+    const start = Math.max(0, Number(cit.highlight_start) || 0);
+    const end = Math.max(start, Math.min(passage.length, Number(cit.highlight_end) || 0));
+    if (end <= start) return escapeHtml(passage);
+    return (
+      escapeHtml(passage.slice(0, start)) +
+      `<mark class="evidence-highlight">${escapeHtml(passage.slice(start, end))}</mark>` +
+      escapeHtml(passage.slice(end))
+    );
+  }
+
+  function formatAnswerWithCitationBadges(text) {
+    return escapeHtml(text).replace(
+      /\[(\d+)\]/g,
+      '<sup class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 text-[10px] font-bold">[$1]</sup>'
+    );
+  }
+
   function showChatMode() {
     landingEl.classList.add("hidden");
     chatLogEl.classList.remove("hidden");
@@ -333,6 +352,44 @@
       detailsWrap.appendChild(metaRow);
     }
 
+    // Cited evidence passages with exact supporting sentence highlighted
+    if (data.citations && data.citations.length > 0) {
+      const citeBox = document.createElement("div");
+      citeBox.className = "space-y-2";
+      const citeHeader = document.createElement("div");
+      citeHeader.className = "text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400";
+      citeHeader.textContent = "Cited evidence";
+      citeBox.appendChild(citeHeader);
+
+      data.citations.forEach((cit) => {
+        const cardItem = document.createElement("div");
+        cardItem.className =
+          "rounded-xl border border-indigo-200/80 dark:border-indigo-900/70 bg-indigo-50/40 dark:bg-slate-950/70 p-3 text-xs space-y-1.5";
+        const metaTag = [
+          cit.page ? `p.${cit.page}` : "",
+          cit.regulation_year && cit.regulation_year !== "All" ? cit.regulation_year : "",
+          cit.programme && cit.programme !== "All" ? cit.programme : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        const linkHtml = cit.url
+          ? `<a href="${escapeHtml(cit.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 dark:text-indigo-300 underline hover:opacity-80 shrink-0">Source PDF</a>`
+          : "";
+        cardItem.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-slate-800 dark:text-slate-100">
+              <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] mr-1">[${cit.n}]</span>
+              ${escapeHtml(cit.title || cit.doc)}${metaTag ? ` <span class="text-slate-500 dark:text-slate-400 font-normal">(${escapeHtml(metaTag)})</span>` : ""}
+            </div>
+            ${linkHtml}
+          </div>
+          <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${renderHighlightedPassage(cit)}</p>
+        `;
+        citeBox.appendChild(cardItem);
+      });
+      detailsWrap.appendChild(citeBox);
+    }
+
     // Verify note
     const verifyNote = document.createElement("p");
     verifyNote.className = "text-xs text-amber-800 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-900/60 rounded-lg px-3 py-1.5";
@@ -443,6 +500,7 @@
     scrollToBottom();
 
     await streamReveal(answerP, data.answer);
+    answerP.innerHTML = formatAnswerWithCitationBadges(data.answer);
     detailsWrap.classList.remove("opacity-0");
     scrollToBottom();
   }
