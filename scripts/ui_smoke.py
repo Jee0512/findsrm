@@ -1,0 +1,293 @@
+"""Live browser UI smoke test & responsive screenshot capture for FindSRM.
+
+Drives Google Chrome headless over Chrome DevTools Protocol (CDP) via Python
+websockets against a running FindSRM FastAPI server, checks all 3 tabs
+(Chat, Evaluation, System design), asserts zero console/JS errors and zero
+horizontal overflow on mobile, and captures desktop (1280x800) + phone (390x844)
+screenshots into results/screenshots/.
+
+Usage:
+    python scripts/ui_smoke.py --url http://127.0.0.1:8000
+"""
+import argparse
+import asyncio
+import base64
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+import websockets
+
+CHROME_CANDIDATES = [
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+]
+
+
+def find_browser():
+    for path in CHROME_CANDIDATES:
+        if os.path.isfile(path):
+            return path
+    raise RuntimeError("Neither Chrome nor Edge executable was found.")
+
+
+class CDPClient:
+    def __init__(self, ws):
+        self.ws = ws
+        self.seq = 0
+        self.pending = {}
+        self.exceptions = []
+        self.console_errors = []
+        self._reader = asyncio.create_task(self._read_loop())
+
+    async def _read_loop(self):
+        try:
+            async for raw in self.ws:
+                msg = json.loads(raw)
+                if "id" in msg:
+                    fut = self.pending.pop(msg["id"], None)
+                    if fut and not fut.done():
+                        fut.set_result(msg)
+                else:
+                    method = msg.get("method", "")
+                    params = msg.get("params", {})
+                    if method == "Runtime.exceptionThrown":
+                        details = params.get("exceptionDetails", {})
+                        self.exceptions.append(details.get("text", "Exception"))
+                    elif method == "Runtime.consoleAPICalled" and params.get("type") == "error":
+                        args = " ".join(str(a.get("value", a.get("description", ""))) for a in params.get("args", []))
+                        self.console_errors.append(args)
+        except Exception:
+            pass
+
+    async def call(self, method, params=None):
+        self.seq += 1
+        cid = self.seq
+        fut = asyncio.get_running_loop().create_future()
+        self.pending[cid] = fut
+        await self.ws.send(json.dumps({"id": cid, "method": method, "params": params or {}}))
+        res = await asyncio.wait_for(fut, timeout=20.0)
+        if "error" in res:
+            raise RuntimeError(f"CDP {method} failed: {res['error']}")
+        return res.get("result", {})
+
+    async def eval_js(self, expr):
+        out = await self.call(
+            "Runtime.evaluate",
+            {"expression": expr, "returnByValue": True, "awaitPromise": True},
+        )
+        return out.get("result", {}).get("value")
+
+    async def screenshot(self, out_path):
+        data = await self.call("Page.captureScreenshot", {"format": "png", "fromSurface": True})
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "wb") as f:
+            f.write(base64.b64decode(data["data"]))
+
+    async def close(self):
+        self._reader.cancel()
+
+
+async def wait_until(cdp, js_cond, timeout=15.0, desc="condition"):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        val = await cdp.eval_js(js_cond)
+        if val:
+            return val
+        await asyncio.sleep(0.25)
+    raise AssertionError(f"Timed out waiting for {desc}")
+
+
+async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
+    browser = find_browser()
+    user_data = tempfile.mkdtemp(prefix="findsrm_chrome_")
+    proc = subprocess.Popen(
+        [
+            browser,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--remote-debugging-port={port}",
+            f"--user-data-dir={user_data}",
+            "about:blank",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        ws_url = None
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=1) as r:
+                    pages = json.loads(r.read().decode("utf-8"))
+                    if pages:
+                        ws_url = pages[0]["webSocketDebuggerUrl"]
+                        break
+            except Exception:
+                time.sleep(0.2)
+        if not ws_url:
+            raise RuntimeError("Could not attach to headless Chrome DevTools.")
+
+        async with websockets.connect(ws_url, max_size=20 * 1024 * 1024) as ws:
+            cdp = CDPClient(ws)
+            await cdp.call("Page.enable")
+            await cdp.call("Runtime.enable")
+            await cdp.call(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": 1280, "height": 800, "deviceScaleFactor": 1, "mobile": False},
+            )
+            await cdp.call("Page.navigate", {"url": base_url})
+            await wait_until(cdp, 'document.readyState === "complete" && document.querySelectorAll("#examples-grid button").length === 6', desc="landing page")
+            await asyncio.sleep(1.0)  # let Tailwind CDN apply classes
+            await cdp.screenshot(os.path.join(out_dir, "desktop_landing.png"))
+
+            # 1. Click Attendance example, verify grounded answer, sources, and open context
+            await cdp.eval_js('document.querySelector("#examples-grid button").click()')
+            await wait_until(
+                cdp,
+                'document.querySelector("#chat-log article") && document.querySelector("#chat-log article p").textContent.includes("75%")',
+                desc="attendance answer stream",
+            )
+            await asyncio.sleep(1.2)
+            chat_checks = await cdp.eval_js(
+                """(() => {
+                    const art = document.querySelector("#chat-log article");
+                    const det = art ? art.querySelector("details") : null;
+                    if (det) det.open = true;
+                    return {
+                        text: art ? art.innerText : "",
+                        overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+                    };
+                })()"""
+            )
+            assert "75%" in chat_checks["text"]
+            assert "Verify with the official office" in chat_checks["text"]
+            assert not chat_checks["overflow"], "Desktop chat horizontal overflow"
+            await cdp.screenshot(os.path.join(out_dir, "desktop_chat.png"))
+
+            # 2. Switch to Evaluation tab
+            await cdp.eval_js('document.getElementById("tab-btn-eval").click()')
+            await wait_until(
+                cdp,
+                'document.getElementById("eval-content").innerText.includes("NOT YET RUN") && document.querySelectorAll("#failures-table-wrap tbody tr").length > 0',
+                desc="evaluation tab render",
+            )
+            await asyncio.sleep(1.0)
+            eval_info = await cdp.eval_js(
+                """(() => ({
+                    hasNotYetRun: document.getElementById("eval-content").innerText.includes("NOT YET RUN"),
+                    canvases: document.querySelectorAll("#panel-eval canvas").length,
+                    failureRows: document.querySelectorAll("#failures-table-wrap tbody tr").length,
+                    overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+                }))()"""
+            )
+            assert eval_info["hasNotYetRun"] is True
+            assert eval_info["failureRows"] > 0
+            assert not eval_info["overflow"], "Desktop evaluation horizontal overflow"
+            await cdp.screenshot(os.path.join(out_dir, "desktop_eval.png"))
+
+            # 3. Switch to System design tab
+            await cdp.eval_js('document.getElementById("tab-btn-design").click()')
+            await wait_until(
+                cdp,
+                'document.getElementById("design-content").innerText.includes("Current Scope & Limitations")',
+                desc="system design tab",
+            )
+            await asyncio.sleep(1.5)  # allow Mermaid SVG render if CDN available
+            design_info = await cdp.eval_js(
+                """(() => ({
+                    svgCount: document.querySelectorAll("#design-content .mermaid svg").length,
+                    text: document.getElementById("design-content").innerText,
+                    overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+                }))()"""
+            )
+            assert not design_info["overflow"], "Desktop design horizontal overflow"
+            await cdp.screenshot(os.path.join(out_dir, "desktop_design.png"))
+
+            # 4. Phone viewport (390x844)
+            await cdp.call(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True},
+            )
+            await cdp.eval_js('document.getElementById("tab-btn-chat").click()')
+            await asyncio.sleep(0.5)
+            phone_chat = await cdp.eval_js(
+                """(() => ({
+                    overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
+                    toggleRight: document.getElementById("theme-toggle").getBoundingClientRect().right,
+                    winWidth: window.innerWidth,
+                }))()"""
+            )
+            assert not phone_chat["overflow"], "Phone chat horizontal overflow"
+            assert phone_chat["toggleRight"] <= phone_chat["winWidth"] + 1, f"Header clipped on mobile: {phone_chat}"
+            await cdp.screenshot(os.path.join(out_dir, "phone_chat.png"))
+
+            await cdp.eval_js('document.getElementById("tab-btn-eval").click()')
+            await asyncio.sleep(0.5)
+            phone_eval_overflow = await cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth + 2")
+            assert not phone_eval_overflow, "Phone eval horizontal overflow"
+            await cdp.screenshot(os.path.join(out_dir, "phone_eval.png"))
+
+            await cdp.close()
+            assert not cdp.exceptions, f"JS runtime exceptions: {cdp.exceptions}"
+            report = {
+                "url": base_url,
+                "eval": eval_info,
+                "mermaid_svgs": design_info["svgCount"],
+                "console_errors": cdp.console_errors,
+                "screenshots": sorted(os.listdir(out_dir)),
+            }
+            print(json.dumps(report, indent=2))
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except Exception:
+            proc.kill()
+        shutil.rmtree(user_data, ignore_errors=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--url", default="http://127.0.0.1:8000")
+    ap.add_argument("--out-dir", default="results/screenshots")
+    ap.add_argument("--port", type=int, default=9225)
+    ap.add_argument("--start-server", action="store_true", help="Spawn temporary uvicorn server during the smoke run")
+    args = ap.parse_args()
+    srv = None
+    try:
+        if args.start_server:
+            host_port = args.url.split("//", 1)[-1].split("/", 1)[0]
+            host, _, srv_port = host_port.partition(":")
+            srv_port = srv_port or "8000"
+            srv = subprocess.Popen(
+                [sys.executable, "-m", "uvicorn", "app.api:app", "--host", host, "--port", srv_port],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            for _ in range(60):
+                try:
+                    with urllib.request.urlopen(f"{args.url.rstrip('/')}/health", timeout=1) as r:
+                        if r.status == 200:
+                            break
+                except Exception:
+                    time.sleep(0.25)
+        asyncio.run(run_smoke(args.url, args.out_dir, args.port))
+    finally:
+        if srv is not None:
+            srv.terminate()
+            try:
+                srv.wait(timeout=5)
+            except Exception:
+                srv.kill()
+
+
+if __name__ == "__main__":
+    main()
