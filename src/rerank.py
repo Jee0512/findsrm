@@ -1,9 +1,12 @@
 """Reranking utilities for FindSRM.
 
-Offline heuristic reranker scores candidate chunks using query-term coverage
-and bigram overlap. Later stages add cross-encoder reranking as an option.
+Includes:
+- Offline heuristic reranker (query-term coverage + bigram overlap)
+- Lazy-loaded CrossEncoder reranker (cross-encoder/ms-marco-MiniLM-L-6-v2)
 """
 from .text import terms
+
+_CE_CACHE = {}
 
 
 def rerank_score(query, text):
@@ -20,5 +23,24 @@ def rerank_score(query, text):
 
 
 def rerank_chunks(query, candidate_indices, chunks):
-    """Return candidate indices sorted from highest to lowest rerank_score."""
+    """Return candidate indices sorted from highest to lowest heuristic rerank_score."""
     return sorted(candidate_indices, key=lambda i: -rerank_score(query, chunks[i].text))
+
+
+def _get_cross_encoder(model_name):
+    if model_name not in _CE_CACHE:
+        from sentence_transformers import CrossEncoder
+
+        _CE_CACHE[model_name] = CrossEncoder(model_name)
+    return _CE_CACHE[model_name]
+
+
+def cross_encoder_rerank(query, candidate_indices, chunks, model_name="cross-encoder/ms-marco-MiniLM-L-6-v2"):
+    """Rerank candidate indices using a lazy-loaded MS-MARCO CrossEncoder."""
+    if not candidate_indices:
+        return []
+    ce = _get_cross_encoder(model_name)
+    pairs = [(query, chunks[i].text) for i in candidate_indices]
+    scores = ce.predict(pairs)
+    scored = sorted(zip(candidate_indices, scores), key=lambda x: -float(x[1]))
+    return [idx for idx, _ in scored]

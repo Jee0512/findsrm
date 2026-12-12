@@ -4,4 +4,6 @@ __pycache__/
 .venv/
 .env
 data/raw_docs/
+data/cache/
 data/feedback.jsonl
+results/llm_usage.jsonl

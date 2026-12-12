@@ -10,8 +10,8 @@ import uuid
 
 from .generate import extractive_answer, llm_answer
 from .ingest import build_chunks
-from .rerank import rerank_chunks, rerank_score
-from .retrieval import BM25, Dense, coverage, rrf
+from .rerank import cross_encoder_rerank, rerank_chunks, rerank_score
+from .retrieval import BM25, Dense, MiniLMDense, coverage, rrf
 
 DEFAULT = dict(
     chunking="paragraph",
@@ -22,6 +22,7 @@ DEFAULT = dict(
     min_score=0.2,
     seed=0,
     query_rewrite=False,
+    cache_dir="data/cache",
 )
 
 QUERY_SYNONYMS = {
@@ -68,6 +69,11 @@ class RAG:
         )
         self.bm25 = BM25(self.chunks) if self.chunks else None
         self.dense = Dense(self.chunks, seed=self.cfg.get("seed", 0)) if self.chunks else None
+        self.minilm = (
+            MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
+            if self.chunks and self.cfg["retriever"] in ("minilm", "hybrid_minilm")
+            else None
+        )
 
     def topics(self):
         """Return ordered unique topics present in indexed chunks."""
@@ -101,9 +107,22 @@ class RAG:
             ids = rank(b)
         elif mode == "dense":
             ids = rank(d)
+        elif mode == "minilm":
+            if self.minilm is None:
+                self.minilm = MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
+            ids = rank(self.minilm.scores(eff_query))
+        elif mode == "hybrid_minilm":
+            if self.minilm is None:
+                self.minilm = MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
+            m = self.minilm.scores(eff_query)
+            ids = [i for i, _ in rrf([rank(b), rank(m)]).most_common(pool)]
         else:
             ids = [i for i, _ in rrf([rank(b), rank(d)]).most_common(pool)]
-        if self.cfg["rerank"]:
+
+        rerank_mode = self.cfg["rerank"]
+        if rerank_mode == "cross_encoder":
+            ids = cross_encoder_rerank(eff_query, ids, self.chunks)
+        elif rerank_mode:
             ids = rerank_chunks(eff_query, ids, self.chunks)
         top_k_chunks = [self.chunks[i] for i in ids[:k]]
         if return_pool:
