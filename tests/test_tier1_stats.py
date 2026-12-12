@@ -1,4 +1,6 @@
 """Tier 1 Item 6 tests: bootstrap 95% CIs, paired significance testing, and confidence calibration."""
+from fastapi.testclient import TestClient
+
 from src.ablation import build_abstain_curve, run_ablation
 from src.evaluate import load_golden, paired_suite_comparisons, run as eval_run
 from src.pipeline import DEFAULT, RAG
@@ -135,4 +137,28 @@ def test_ablation_outputs_ci_and_abstain_curve():
     assert len(curve) == 3
     assert curve[0]["answer_rate"] >= curve[-1]["answer_rate"]
     assert "hallucination_ci" in curve[0]
+
+
+def test_api_confidence_and_ui_statistical_views():
+    import app.api as api
+
+    client = TestClient(api.app)
+    r = client.post(
+        "/ask",
+        json={"question": "What is the minimum attendance required to write the end semester exam?", "batch": "2020"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["confidence"]["level"] in ("High", "Medium", "Low")
+    assert "coverage" in body["confidence"]
+
+    ev = client.get("/api/evaluation")
+    assert ev.status_code == 200
+    evb = ev.json()
+    assert evb.get("abstain_curve") and len(evb["abstain_curve"]["curve"]) >= 5
+    assert evb["results"].get("paired_comparisons")
+
+    js = client.get("/static/app.js").text
+    for token in ("confidence-badge", "Confidence:", "eval-chart-abstain", "Paired Bootstrap Significance", "ci_low"):
+        assert token in js
 

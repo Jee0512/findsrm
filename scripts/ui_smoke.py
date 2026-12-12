@@ -178,8 +178,11 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
             )
             assert "75%" in chat_checks["text"]
             assert chat_checks["highlights"] >= 1, "Expected highlighted supporting evidence in UI"
+            assert "Confidence:" in chat_checks["text"], "Expected calibrated Confidence badge in UI"
             assert "Verify with the official office" in chat_checks["text"]
             assert not chat_checks["overflow"], "Desktop chat horizontal overflow"
+            await cdp.eval_js('document.querySelector(".confidence-badge").scrollIntoView({ block: "center" })')
+            await asyncio.sleep(0.3)
             await cdp.screenshot(os.path.join(out_dir, "desktop_chat.png"))
 
             # 1b. Query triggering real cross-doc conflict (10 marks vs 10%)
@@ -220,6 +223,9 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
             assert eval_info["failureRows"] > 0
             assert not eval_info["overflow"], "Desktop evaluation horizontal overflow"
             await cdp.screenshot(os.path.join(out_dir, "desktop_eval.png"))
+            await cdp.eval_js('document.getElementById("eval-chart-abstain").scrollIntoView({ block: "center" })')
+            await asyncio.sleep(0.4)
+            await cdp.screenshot(os.path.join(out_dir, "desktop_abstain_curve.png"))
 
             # 3. Switch to System design tab
             await cdp.eval_js('document.getElementById("tab-btn-design").click()')

@@ -250,6 +250,14 @@ class FreshnessOut(BaseModel):
     warning: str = ""
 
 
+class ConfidenceOut(BaseModel):
+    level: Literal["High", "Medium", "Low"] = "Low"
+    score: float = 0.0
+    coverage: float = 0.0
+    rerank: float = 0.0
+    reason: str = ""
+
+
 class AskResponse(BaseModel):
     answer: str
     abstained: bool
@@ -261,6 +269,7 @@ class AskResponse(BaseModel):
     citations: list[CitationOut] = Field(default_factory=list)
     conflicts: list[ConflictOut] = Field(default_factory=list)
     freshness: FreshnessOut = Field(default_factory=FreshnessOut)
+    confidence: ConfidenceOut = Field(default_factory=ConfidenceOut)
     context: list[ContextChunkOut]
     latency_ms: float
     request_id: str
@@ -333,6 +342,7 @@ def ask(payload: AskRequest):
     citations = [CitationOut(**cit) for cit in out.get("citations", [])]
     conflicts = [ConflictOut(**cf) for cf in out.get("conflicts", [])]
     freshness = FreshnessOut(**(out.get("freshness") or {}))
+    confidence = ConfidenceOut(**(out.get("confidence") or {}))
 
     return AskResponse(
         answer=out["answer"],
@@ -345,6 +355,7 @@ def ask(payload: AskRequest):
         citations=citations,
         conflicts=conflicts,
         freshness=freshness,
+        confidence=confidence,
         context=context,
         latency_ms=latency_ms,
         request_id=request_id,
@@ -415,6 +426,7 @@ def evaluation():
         "headline": _read_json_if_exists("headline_results.json"),
         "results": _read_json_if_exists("results.json"),
         "ablation": _read_json_if_exists("ablation.json"),
+        "abstain_curve": _read_json_if_exists("abstain_curve.json"),
         "failures": _read_json_if_exists("failure_report.json"),
     }
 

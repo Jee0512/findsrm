@@ -43,6 +43,7 @@
   let evalCache = null;
   let chartMain = null;
   let chartNeural = null;
+  let chartAbstain = null;
   let designLoaded = false;
 
   const landingEl = document.getElementById("landing");
@@ -383,6 +384,20 @@
       const latestDate = dates.length ? dates[dates.length - 1] : null;
       const metaRow = document.createElement("div");
       metaRow.className = "flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400";
+      if (data.confidence && data.confidence.level) {
+        const lvl = data.confidence.level;
+        const confSpan = document.createElement("span");
+        const confCls =
+          lvl === "High"
+            ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800"
+            : lvl === "Medium"
+            ? "bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border-amber-200 dark:border-amber-800"
+            : "bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200 border-rose-200 dark:border-rose-800";
+        confSpan.className = `confidence-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold border ${confCls}`;
+        confSpan.textContent = `Confidence: ${lvl}`;
+        if (data.confidence.reason) confSpan.title = data.confidence.reason;
+        metaRow.appendChild(confSpan);
+      }
       const fresh = data.freshness || null;
       if (fresh && fresh.latest_updated) {
         const ageSpan = document.createElement("span");
@@ -658,7 +673,13 @@
     return Number(val).toFixed(digits);
   }
 
-  function renderChartOrFallback(canvasId, labels, datasets) {
+  function fmtWithCi(val, ciObj, digits = 2) {
+    const base = fmtMetric(val, digits);
+    if (!ciObj || ciObj.low === undefined || ciObj.high === undefined) return base;
+    return `${base} <span class="text-[10px] text-slate-400 dark:text-slate-500 whitespace-nowrap">[${Number(ciObj.low).toFixed(digits)},${Number(ciObj.high).toFixed(digits)}]</span>`;
+  }
+
+  function renderChartOrFallback(canvasId, labels, datasets, chartType = "bar", xLabel = "") {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return null;
     if (typeof Chart === "undefined") {
@@ -672,7 +693,7 @@
     const textColor = isDark ? "#cbd5e1" : "#334155";
     const gridColor = isDark ? "rgba(148,163,184,0.16)" : "rgba(15,23,42,0.08)";
     return new Chart(canvas.getContext("2d"), {
-      type: "bar",
+      type: chartType,
       data: { labels, datasets },
       options: {
         responsive: true,
@@ -681,7 +702,11 @@
           legend: { labels: { color: textColor, boxWidth: 12, font: { size: 11 } } },
         },
         scales: {
-          x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+          x: {
+            ticks: { color: textColor, font: { size: 10 } },
+            grid: { display: false },
+            title: xLabel ? { display: true, text: xLabel, color: textColor, font: { size: 11 } } : undefined,
+          },
           y: { min: 0, max: 1, ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
         },
       },
@@ -724,19 +749,44 @@
       })
       .join("");
 
+    const expCis = (res && res.experiment_cis) || {};
     const expRowsHtml = (res && res.experiments ? res.experiments : [])
-      .map(([name, m]) => `
+      .map(([name, m]) => {
+        const ci = expCis[name] || {};
+        return `
         <tr class="border-t border-slate-100 dark:border-slate-800">
           <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(name)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.recall_at_k)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.mrr)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.answer_acc)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.citation_acc)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.faithfulness)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.abstain_acc)}</td>
-          <td class="py-2 px-2 text-right">${fmtMetric(m.hallucination)}</td>
-          <td class="py-2 pl-2 text-right">${fmtMetric(m.p50_ms, 1)} / ${fmtMetric(m.p95_ms, 1)}</td>
-        </tr>`)
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.recall_at_k, ci.recall_at_k)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.mrr, ci.mrr)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.answer_acc, ci.answer_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.citation_acc, ci.citation_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.faithfulness, ci.faithfulness)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.abstain_acc, ci.abstain_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.hallucination, ci.hallucination)}</td>
+          <td class="py-2 pl-2 text-right whitespace-nowrap">${fmtMetric(m.p50_ms, 1)} / ${fmtMetric(m.p95_ms, 1)}</td>
+        </tr>`;
+      })
+      .join("");
+
+    const pairedRows = (ablation && ablation.paired_comparisons) || (res && res.paired_comparisons) || [];
+    const pairedHtml = pairedRows
+      .map((cp) => {
+        const sigBadge = cp.significant
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">Yes (p&lt;0.05)</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">No</span>';
+        const label = cp.factor ? `${cp.from} → ${cp.to}` : `${cp.from} → ${cp.to}`;
+        return `
+          <tr class="border-t border-slate-100 dark:border-slate-800">
+            <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(label)}</td>
+            <td class="py-2 px-2">${escapeHtml(cp.metric)}</td>
+            <td class="py-2 px-2 text-right">${cp.n_pairs}</td>
+            <td class="py-2 px-2 text-right font-mono">${cp.delta >= 0 ? "+" : ""}${Number(cp.delta).toFixed(3)}</td>
+            <td class="py-2 px-2 text-right font-mono whitespace-nowrap">[${cp.ci_low >= 0 ? "+" : ""}${Number(cp.ci_low).toFixed(3)}, ${cp.ci_high >= 0 ? "+" : ""}${Number(cp.ci_high).toFixed(3)}]</td>
+            <td class="py-2 px-2 text-right">${Number(cp.p_value).toFixed(4)}</td>
+            <td class="py-2 px-2 whitespace-nowrap">${sigBadge}</td>
+            <td class="py-2 pl-2 text-slate-500 dark:text-slate-400">${escapeHtml(cp.note || "")}</td>
+          </tr>`;
+      })
       .join("");
 
     const factors = ablation && ablation.factors ? ablation.factors : [];
@@ -812,8 +862,40 @@
       </section>
 
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Abstain-Threshold Curve (Answer Rate vs. Hallucination Rate)</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Calibrates High (&ge;0.70) / Medium (&ge;0.50) / Low (&lt;0.50) confidence</span>
+        </div>
+        <div class="h-64"><canvas id="eval-chart-abstain" aria-label="Abstain threshold tradeoff curve"></canvas></div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Paired Bootstrap Significance Tests (n=2,000 resamples)</h2>
+          <span class="text-xs text-amber-800 dark:text-amber-300">Small n=15 unanswerable sample limits power on subtle abstain diffs</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="text-left text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="pb-2 pr-3">Comparison</th>
+                <th class="pb-2 px-2">Metric</th>
+                <th class="pb-2 px-2 text-right">n</th>
+                <th class="pb-2 px-2 text-right">Delta</th>
+                <th class="pb-2 px-2 text-right">95% Paired CI</th>
+                <th class="pb-2 px-2 text-right">p-val</th>
+                <th class="pb-2 px-2">Significant?</th>
+                <th class="pb-2 pl-2">Note</th>
+              </tr>
+            </thead>
+            <tbody>${pairedHtml}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Ablation Factor Explorer (ablation.json)</h2>
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Ablation Factor Explorer with 95% CIs (ablation.json)</h2>
           <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
             <span>Factor:</span>
             <select id="ablation-factor-select" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
@@ -844,6 +926,7 @@
     // Render Chart.js charts
     if (chartMain) chartMain.destroy();
     if (chartNeural) chartNeural.destroy();
+    if (chartAbstain) chartAbstain.destroy();
 
     if (res && res.experiments) {
       const labels = res.experiments.map(([n]) => n);
@@ -866,11 +949,32 @@
       ]);
     }
 
+    const curvePts = (data.abstain_curve && data.abstain_curve.curve) || (ablation && ablation.abstain_curve) || [];
+    if (curvePts.length) {
+      chartAbstain = renderChartOrFallback(
+        "eval-chart-abstain",
+        curvePts.map((pt) => pt.threshold.toFixed(2)),
+        [
+          { label: "Answer Rate", data: curvePts.map((pt) => pt.answer_rate), borderColor: "#4f46e5", backgroundColor: "#4f46e5", tension: 0.25 },
+          { label: "Answer Acc", data: curvePts.map((pt) => pt.answer_acc), borderColor: "#10b981", backgroundColor: "#10b981", tension: 0.25 },
+          { label: "Hallucination Rate", data: curvePts.map((pt) => pt.hallucination), borderColor: "#f43f5e", backgroundColor: "#f43f5e", tension: 0.25 },
+        ],
+        "line",
+        "min_coverage threshold"
+      );
+    }
+
     const factorSelectEl = document.getElementById("ablation-factor-select");
     const renderFactorTable = () => {
       const f = factors.find((x) => x.id === factorSelectEl.value) || factors[0];
       const wrap = document.getElementById("ablation-table-wrap");
       if (!f || !wrap) return;
+      const cellCi = (entry) => {
+        if (!entry || entry.mean === undefined) return "—";
+        const b = fmtMetric(entry.mean);
+        if (entry.ci_low === undefined || entry.ci_high === undefined) return b;
+        return `${b} <span class="text-[10px] text-slate-400 dark:text-slate-500 whitespace-nowrap">[${Number(entry.ci_low).toFixed(2)},${Number(entry.ci_high).toFixed(2)}]</span>`;
+      };
       const body = f.rows
         .map((r) => {
           if (r.status === "NOT YET RUN") {
@@ -880,13 +984,13 @@
           return `<tr class="border-t border-slate-100 dark:border-slate-800">
             <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(r.label)}</td>
             <td class="py-2 px-2 text-right">${r.num_seeds}</td>
-            <td class="py-2 px-2 text-right">${fmtMetric(m.recall_at_k.mean)}</td>
-            <td class="py-2 px-2 text-right">${fmtMetric(m.mrr.mean)}</td>
-            <td class="py-2 px-2 text-right">${fmtMetric(m.answer_acc.mean)}</td>
-            <td class="py-2 px-2 text-right">${fmtMetric(m.citation_acc.mean)}</td>
-            <td class="py-2 px-2 text-right">${fmtMetric(m.abstain_acc.mean)}</td>
-            <td class="py-2 px-2 text-right">${fmtMetric(m.hallucination.mean)}</td>
-            <td class="py-2 pl-2 text-right">${fmtMetric(m.ms_per_q.mean, 1)}</td>
+            <td class="py-2 px-2 text-right">${cellCi(m.recall_at_k)}</td>
+            <td class="py-2 px-2 text-right">${cellCi(m.mrr)}</td>
+            <td class="py-2 px-2 text-right">${cellCi(m.answer_acc)}</td>
+            <td class="py-2 px-2 text-right">${cellCi(m.citation_acc)}</td>
+            <td class="py-2 px-2 text-right">${cellCi(m.abstain_acc)}</td>
+            <td class="py-2 px-2 text-right">${cellCi(m.hallucination)}</td>
+            <td class="py-2 pl-2 text-right whitespace-nowrap">${fmtMetric(m.ms_per_q.mean, 1)}</td>
           </tr>`;
         })
         .join("");
