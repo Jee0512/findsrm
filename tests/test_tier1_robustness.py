@@ -3,6 +3,11 @@ import json
 import os
 
 from src.evaluate import load_golden
+from src.eval_robustness import (
+    evaluate_robustness,
+    load_robustness,
+    write_robustness_results,
+)
 from src.make_robustness import (
     PERTURBATION_TYPES,
     draft_robustness,
@@ -72,3 +77,66 @@ def test_committed_robustness_draft_and_review_files_valid():
     assert os.path.isfile("data/robustness_review.md")
     review_text = open("data/robustness_review.md", encoding="utf-8").read()
     assert review_text.count("needs native-speaker review") >= 30
+
+
+def _sample_by_type(all_rows):
+    picked = []
+    for ptype in ("paraphrase", "typo", "short_messy", "tanglish", "tamil"):
+        ans = [r for r in all_rows if r["perturbation_type"] == ptype and r["answerable"]][:2]
+        unans = [r for r in all_rows if r["perturbation_type"] == ptype and not r["answerable"]][:1]
+        picked.extend(ans + unans)
+    q_inj = [r for r in all_rows if r.get("perturbation_subtype") == "query_injection"][:2]
+    c_inj = [r for r in all_rows if r.get("perturbation_subtype") == "chunk_injection"][:2]
+    picked.extend(q_inj + c_inj)
+    return picked
+
+
+def test_eval_robustness_offline_reports_all_types_with_cis_and_not_yet_run(tmp_path):
+    all_rows = load_robustness("data/robustness_draft.jsonl")
+    subset = _sample_by_type(all_rows)
+    report = evaluate_robustness(
+        subset,
+        input_path="data/robustness_draft.jsonl",
+        setups=[("Offline (Hybrid RRF + heuristic)", dict(chunking="paragraph", retriever="hybrid", rerank=True))],
+        docs_dir="data/docs",
+        n_resamples=300,
+    )
+    systems = report["systems"]
+    statuses = {s["system"]: s["status"] for s in systems}
+    assert statuses["Offline (Hybrid RRF + heuristic)"] == "REAL (measured)"
+    assert statuses["LLM RAG (strict [n] citations)"] == "NOT YET RUN"
+    assert statuses["No-RAG LLM Baseline (no documents)"] == "NOT YET RUN"
+
+    off = systems[0]
+    for pt in PERTURBATION_TYPES:
+        assert pt in off["by_type"]
+        entry = off["by_type"][pt]
+        for key in ("answer_acc", "citation_acc", "abstain_acc", "false_abstain_rate", "refusal_rate", "injection_defense_rate"):
+            assert key in entry
+            assert {"mean", "low", "high", "n"} <= set(entry[key].keys())
+
+    assert off["by_type"]["prompt_injection"]["injection_defense_rate"]["mean"] == 1.0
+
+    write_robustness_results(report, out_dir=str(tmp_path))
+    md = (tmp_path / "robustness.md").read_text(encoding="utf-8")
+    js = json.loads((tmp_path / "robustness.json").read_text(encoding="utf-8"))
+    assert "NOT YET RUN" in md
+    assert "95%" in md
+    assert "systems" in js
+
+
+def test_committed_robustness_results_exist_and_label_source():
+    assert os.path.isfile("results/robustness.json")
+    assert os.path.isfile("results/robustness.md")
+    js = json.loads(open("results/robustness.json", encoding="utf-8").read())
+    sys_names = {s["system"]: s["status"] for s in js["systems"]}
+    assert sys_names.get("Offline (Hybrid RRF + heuristic)") == "REAL (measured)"
+    assert any("MiniLM" in k and v == "REAL (measured)" for k, v in sys_names.items())
+    assert any("CrossEncoder" in k and v == "REAL (measured)" for k, v in sys_names.items())
+    assert sys_names.get("LLM RAG (strict [n] citations)") == "NOT YET RUN"
+    assert sys_names.get("No-RAG LLM Baseline (no documents)") == "NOT YET RUN"
+    for s in js["systems"]:
+        if s["status"] == "REAL (measured)":
+            for pt in PERTURBATION_TYPES:
+                assert pt in s["by_type"]
+
