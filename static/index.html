@@ -26,22 +26,16 @@
       },
     };
   </script>
-  <style>
-    @keyframes bounceDot {
-      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-      40% { transform: translateY(-4px); opacity: 1; }
-    }
-    .dot-1 { animation: bounceDot 1.2s infinite ease-in-out 0s; }
-    .dot-2 { animation: bounceDot 1.2s infinite ease-in-out 0.16s; }
-    .dot-3 { animation: bounceDot 1.2s infinite ease-in-out 0.32s; }
-  </style>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js" defer></script>
 </head>
 <body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-200 dark:selection:bg-indigo-900">
   <div class="min-h-full flex flex-col">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-20 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-        <a href="/" class="flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-20 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+        <a href="/" class="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg shrink-0">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm" aria-hidden="true">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="7"></circle>
@@ -50,16 +44,53 @@
             </svg>
           </span>
           <span class="font-semibold tracking-tight text-base sm:text-lg text-slate-900 dark:text-white">FindSRM</span>
-          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+          <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
             Unofficial
           </span>
         </a>
 
-        <div class="flex items-center gap-2">
+        <!-- Main Tabs -->
+        <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80" role="tablist" aria-label="Workspace sections">
+          <button
+            id="tab-btn-chat"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-chat"
+            data-tab="chat"
+            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+          >
+            Chat
+          </button>
+          <button
+            id="tab-btn-eval"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-eval"
+            data-tab="eval"
+            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+          >
+            Evaluation
+          </button>
+          <button
+            id="tab-btn-design"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-design"
+            data-tab="design"
+            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+          >
+            System design
+          </button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             id="new-chat-btn"
             type="button"
-            class="hidden text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+            class="hidden text-xs sm:text-sm font-medium px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
           >
             New chat
           </button>
@@ -80,48 +111,81 @@
         </div>
       </div>
 
-      <!-- Topic Filter Bar -->
-      <div class="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter by topic" id="topic-bar">
+      <!-- Topic Filter Bar (visible on Chat tab) -->
+      <div id="topic-bar-wrap" class="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter by topic" id="topic-bar">
           <!-- Populated dynamically via /topics with fallback -->
         </div>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col">
-      <!-- Landing State -->
-      <section id="landing" class="my-auto py-4 sm:py-8">
-        <div class="max-w-2xl mx-auto text-center mb-8">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800/70 mb-4">
-            Public Documents Only &middot; Zero Login Data
+    <!-- Main Content Panels -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex flex-col">
+      <!-- PANEL 1: CHAT -->
+      <div id="panel-chat" role="tabpanel" aria-labelledby="tab-btn-chat" class="flex-1 flex flex-col">
+        <section id="landing" class="my-auto py-4 sm:py-8">
+          <div class="max-w-2xl mx-auto text-center mb-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800/70 mb-4">
+              Public Official Documents Only &middot; Offline-First RAG
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-3">
+              FindSRM
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              An unofficial student-built assistant for SRMIST public academic regulations, calendars, and examination ordinances with verifiable page citations.
+            </p>
           </div>
-          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white mb-3">
-            FindSRM
-          </h1>
-          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            An unofficial student-built assistant for SRMIST public academic regulations, exams, fees, hostel rules, and placements.
+
+          <div class="max-w-3xl mx-auto">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 px-1">
+              Try an example question from indexed SRMIST documents
+            </h2>
+            <div id="examples-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <!-- Populated by app.js -->
+            </div>
+          </div>
+        </section>
+
+        <section id="chat-log" class="hidden flex-1 space-y-5 pb-4" aria-live="polite" aria-label="Conversation">
+        </section>
+      </div>
+
+      <!-- PANEL 2: EVALUATION -->
+      <div id="panel-eval" role="tabpanel" aria-labelledby="tab-btn-eval" class="hidden space-y-6 pb-8">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Evaluation &amp; Ablation Dashboard</h1>
+            <p id="eval-meta" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Loading benchmark results from results/*.json...
+            </p>
+          </div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-amber-50 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border border-amber-200 dark:border-amber-800/70">
+            LLM / No-RAG columns show NOT YET RUN until evaluated with an API key
+          </div>
+        </div>
+
+        <div id="eval-content" class="space-y-6">
+          <!-- Populated dynamically from /api/evaluation -->
+        </div>
+      </div>
+
+      <!-- PANEL 3: SYSTEM DESIGN -->
+      <div id="panel-design" role="tabpanel" aria-labelledby="tab-btn-design" class="hidden space-y-6 pb-8">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">System Design &amp; Architecture</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Offline-first hybrid retrieval, prompt-injection defense, abstention gating, and optional cited LLM generation.
           </p>
         </div>
-
-        <div class="max-w-3xl mx-auto">
-          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 px-1">
-            Try an example question
-          </h2>
-          <div id="examples-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <!-- Populated by app.js -->
-          </div>
+        <div id="design-content" class="space-y-6">
+          <!-- Populated dynamically with Mermaid architecture & sequence diagrams -->
         </div>
-      </section>
-
-      <!-- Chat Messages -->
-      <section id="chat-log" class="hidden flex-1 space-y-5 pb-4" aria-live="polite" aria-label="Conversation">
-      </section>
+      </div>
     </main>
 
-    <!-- Sticky Input Composer + Footer -->
+    <!-- Sticky Input Composer (Chat tab) + Shared Footer -->
     <div class="sticky bottom-0 z-20 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-3 pb-2.5">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-3 pb-2.5">
         <form id="ask-form" class="flex items-end gap-2">
           <div class="flex-1 relative">
             <label for="question-input" class="sr-only">Ask a question about SRMIST public documents</label>
@@ -130,7 +194,7 @@
               type="text"
               autocomplete="off"
               maxlength="500"
-              placeholder="Ask about attendance, exams, fees, hostel rules, grading, or projects..."
+              placeholder="Ask about attendance, internships, academic calendar dates, revaluation, or grace marks..."
               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-3 text-sm sm:text-base text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
             />
           </div>
@@ -147,7 +211,7 @@
         </form>
 
         <footer class="mt-2.5 text-center text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
-          Unofficial student project. Not affiliated with SRM. Always confirm with official sources.
+          Unofficial student project. Not affiliated with SRMIST. Confirm with official sources.
         </footer>
       </div>
     </div>

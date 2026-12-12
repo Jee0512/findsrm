@@ -129,3 +129,31 @@ def test_api_endpoints_metrics_evaluation_and_rate_limit(tmp_path, monkeypatch):
     statuses_rl = [client.post("/ask", json={"question": "What is grace marks limit?"}).status_code for _ in range(4)]
     assert 429 in statuses_rl
 
+
+def test_static_ui_shell_and_tabs():
+    import app.api as api
+
+    client = TestClient(api.app)
+    res_html = client.get("/")
+    assert res_html.status_code == 200
+    html_text = res_html.text
+    for required in (
+        'id="tab-btn-chat"',
+        'id="tab-btn-eval"',
+        'id="tab-btn-design"',
+        'id="panel-chat"',
+        'id="panel-eval"',
+        'id="panel-design"',
+        "Unofficial student project. Not affiliated with SRMIST. Confirm with official sources.",
+        "/static/styles.css",
+        "/static/app.js",
+    ):
+        assert required in html_text
+
+    res_css = client.get("/static/styles.css")
+    assert res_css.status_code == 200
+    res_js = client.get("/static/app.js")
+    assert res_js.status_code == 200
+    assert "Revaluation, and Retotaling" in res_js.text or "grace marks" in res_js.text.lower()
+
+

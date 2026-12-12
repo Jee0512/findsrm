@@ -3,49 +3,82 @@
     {
       label: "Attendance",
       topic: "Academics",
-      question: "What is the minimum attendance required to write the end semester exam?",
+      question: "What is the minimum attendance required to write the end semester exam, and what is the maximum condonation percentage allowed?",
     },
     {
-      label: "Exams",
-      topic: "Exams",
-      question: "What is the revaluation fee per paper and within how many days can I apply?",
-    },
-    {
-      label: "Fees",
-      topic: "Fees",
-      question: "What is the late fee for tuition payment and what CGPA renews a scholarship?",
-    },
-    {
-      label: "Hostel",
-      topic: "Hostel",
-      question: "What is the hostel curfew in-time for first-year students and senior students?",
-    },
-    {
-      label: "Grading",
+      label: "Internship",
       topic: "Academics",
-      question: "How do I convert CGPA to percentage and who gets First Class with Distinction?",
+      question: "What is the summer internship duration requirement in SRMIST MCA Academic Regulations 2020?",
     },
     {
-      label: "Project",
-      topic: "Placements",
-      question: "How many credits does the final year project carry and what is the plagiarism limit?",
+      label: "Calendar",
+      topic: "Academics",
+      question: "When do Semester 1 classes and University Theory Exams commence in the FSH Academic Calendar 2025-2026?",
+    },
+    {
+      label: "Revaluation",
+      topic: "Exams",
+      question: "Within how many days can students apply for Review, Revaluation, and Retotaling after exam results?",
+    },
+    {
+      label: "Grace Marks",
+      topic: "Exams",
+      question: "What is the maximum number of grace marks a candidate can be awarded in examinations?",
+    },
+    {
+      label: "Hall Ticket",
+      topic: "Exams",
+      question: "What should a student do if they lost their examination hall ticket?",
     },
   ];
 
-  const DEFAULT_TOPICS = ["All", "Academics", "Exams", "Fees", "Hostel", "Placements"];
+  const DEFAULT_TOPICS = ["All", "Academics", "Exams"];
 
   let selectedTopic = "All";
   let isBusy = false;
+  let activeTab = "chat";
+  let evalLoaded = false;
+  let designLoaded = false;
 
   const landingEl = document.getElementById("landing");
   const chatLogEl = document.getElementById("chat-log");
   const examplesGridEl = document.getElementById("examples-grid");
   const topicBarEl = document.getElementById("topic-bar");
+  const topicBarWrapEl = document.getElementById("topic-bar-wrap");
   const formEl = document.getElementById("ask-form");
   const inputEl = document.getElementById("question-input");
   const sendBtnEl = document.getElementById("send-btn");
   const newChatBtnEl = document.getElementById("new-chat-btn");
   const themeToggleEl = document.getElementById("theme-toggle");
+  const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+  const panels = {
+    chat: document.getElementById("panel-chat"),
+    eval: document.getElementById("panel-eval"),
+    design: document.getElementById("panel-design"),
+  };
+
+  function switchTab(name) {
+    if (!panels[name]) return;
+    activeTab = name;
+    Object.entries(panels).forEach(([k, el]) => {
+      el.classList.toggle("hidden", k !== name);
+    });
+    tabBtns.forEach((btn) => {
+      const active = btn.dataset.tab === name;
+      btn.setAttribute("aria-selected", String(active));
+      btn.className = active
+        ? "tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+        : "tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition";
+    });
+    topicBarWrapEl.classList.toggle("hidden", name !== "chat");
+    formEl.classList.toggle("hidden", name !== "chat");
+    if (name === "eval" && !evalLoaded) {
+      loadEvaluationTab();
+    }
+    if (name === "design" && !designLoaded) {
+      renderSystemDesignTab();
+    }
+  }
 
   function renderTopics(topics) {
     topicBarEl.innerHTML = "";
@@ -224,9 +257,10 @@
           chip.target = "_blank";
           chip.rel = "noopener noreferrer";
         }
-        const pageLabel = s.id ? ` (${s.id})` : "";
+        const pageLabel = s.page ? `, p.${s.page}` : "";
+        const idLabel = s.id ? ` (${s.id}${pageLabel})` : pageLabel;
         chip.innerHTML = `
-          <span>${escapeHtml(s.title)}${escapeHtml(pageLabel)}</span>
+          <span>${escapeHtml(s.title)}${escapeHtml(idLabel)}</span>
           ${s.url ? '<svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' : ""}
         `;
         srcRow.appendChild(chip);
@@ -413,6 +447,10 @@
   }
 
   // Event listeners
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
   formEl.addEventListener("submit", (e) => {
     e.preventDefault();
     submitQuestion(inputEl.value);
@@ -423,15 +461,36 @@
   themeToggleEl.addEventListener("click", () => {
     const isDark = document.documentElement.classList.toggle("dark");
     localStorage.setItem("findsrm-theme", isDark ? "dark" : "light");
+    if (designLoaded) {
+      designLoaded = false;
+      renderSystemDesignTab();
+    }
   });
 
   // Keyboard shortcut: "/" focuses input when not typing in an input
   document.addEventListener("keydown", (e) => {
-    if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+    if (
+      activeTab === "chat" &&
+      e.key === "/" &&
+      document.activeElement.tagName !== "INPUT" &&
+      document.activeElement.tagName !== "TEXTAREA"
+    ) {
       e.preventDefault();
       inputEl.focus();
     }
   });
+
+  async function loadEvaluationTab() {
+    evalLoaded = true;
+    const el = document.getElementById("eval-content");
+    el.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-500">Loading evaluation metrics...</div>';
+  }
+
+  function renderSystemDesignTab() {
+    designLoaded = true;
+    const el = document.getElementById("design-content");
+    el.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-500">System architecture panel ready.</div>';
+  }
 
   // Initialize UI
   renderTopics(DEFAULT_TOPICS);
