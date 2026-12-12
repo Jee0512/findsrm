@@ -92,6 +92,21 @@ ABLATION_FACTORS = [
 ]
 
 
+NEURAL_FACTOR = (
+    "neural_models",
+    "Offline vs Neural Embeddings & Cross-Encoder Reranker",
+    [
+        ("TF-IDF+SVD + heuristic", dict(retriever="dense", rerank=True)),
+        ("MiniLM + heuristic", dict(retriever="minilm", rerank=True)),
+        ("TF-IDF+SVD + CrossEncoder", dict(retriever="dense", rerank="cross_encoder")),
+        ("MiniLM + CrossEncoder", dict(retriever="minilm", rerank="cross_encoder")),
+        ("Hybrid (BM25+MiniLM) + CrossEncoder", dict(retriever="hybrid_minilm", rerank="cross_encoder")),
+        ("LLM RAG (strict citations)", dict(_not_yet_run=True, note="Requires LLM_PROVIDER != none")),
+        ("No-RAG LLM Baseline", dict(_not_yet_run=True, note="Requires LLM_PROVIDER != none")),
+    ],
+)
+
+
 def _mean_std(vals):
     n = len(vals)
     mean = sum(vals) / n
@@ -107,6 +122,19 @@ def run_ablation(golden, seeds=(0, 1, 2), factors=None, include_samples=False):
     for factor_id, factor_title, variants in factors:
         rows = []
         for label, overrides in variants:
+            if overrides.get("_not_yet_run"):
+                rows.append(
+                    {
+                        "label": label,
+                        "overrides": overrides,
+                        "num_seeds": 0,
+                        "seeds": [],
+                        "status": "NOT YET RUN",
+                        "note": overrides.get("note", "Requires API key"),
+                        "metrics": {m: {"mean": None, "std": None} for m in METRICS},
+                    }
+                )
+                continue
             cfg = {**DEFAULT, **overrides}
             use_seeds = seeds if cfg["retriever"] in ("dense", "hybrid") else (seeds[0],)
             runs = []
@@ -124,6 +152,7 @@ def run_ablation(golden, seeds=(0, 1, 2), factors=None, include_samples=False):
                     "overrides": overrides,
                     "num_seeds": len(use_seeds),
                     "seeds": list(use_seeds),
+                    "status": "COMPLETED",
                     "metrics": agg,
                 }
             )
@@ -145,6 +174,9 @@ def format_ablation_markdown(ablation_results, timestamp, golden_path, n_questio
         lines.append("| variant | seeds | " + " | ".join(cols) + " |")
         lines.append("|---|---|" + "---|" * len(cols))
         for r in factor["rows"]:
+            if r.get("status") == "NOT YET RUN":
+                lines.append(f"| {r['label']} | 0 | " + " | ".join(["NOT YET RUN"] * len(cols)) + " |")
+                continue
             cells = []
             for c in cols:
                 m = r["metrics"][c]["mean"]
@@ -209,17 +241,18 @@ def _render_svg_bar_chart(title, labels, series_dict, out_path):
 def export_figures(ablation_results, out_dir="results/figures"):
     os.makedirs(out_dir, exist_ok=True)
     charts_data = {}
-    chart_targets = {"chunking_strategy", "retriever", "top_k", "abstain_threshold"}
+    chart_targets = {"chunking_strategy", "retriever", "top_k", "abstain_threshold", "neural_models"}
 
     for factor in ablation_results:
         fid = factor["id"]
-        labels = [r["label"] for r in factor["rows"]]
+        completed_rows = [r for r in factor["rows"] if r.get("status", "COMPLETED") != "NOT YET RUN"]
+        labels = [r["label"] for r in completed_rows]
         series = {
-            m: [round(r["metrics"][m]["mean"], 4) for r in factor["rows"]]
+            m: [round(r["metrics"][m]["mean"], 4) for r in completed_rows]
             for m in ("recall_at_k", "mrr", "answer_acc", "citation_acc", "abstain_acc", "hallucination")
         }
         charts_data[fid] = {"title": factor["title"], "labels": labels, "series": series}
-        if fid in chart_targets:
+        if fid in chart_targets and labels:
             _render_svg_bar_chart(
                 f"Ablation: {factor['title']}",
                 labels,
@@ -232,16 +265,106 @@ def export_figures(ablation_results, out_dir="results/figures"):
     return charts_data
 
 
+def write_headline_summary(neural_factor, timestamp, out_dir="results"):
+    """Write headline comparison table marking real neural runs vs NOT YET RUN LLM items."""
+    completed = [r for r in neural_factor["rows"] if r.get("status", "COMPLETED") == "COMPLETED"]
+    offline_row = next((r for r in completed if "TF-IDF+SVD + heuristic" in r["label"]), completed[0])
+    best_neural = max(
+        completed,
+        key=lambda r: (r["metrics"]["answer_acc"]["mean"], r["metrics"]["mrr"]["mean"], r["metrics"]["recall_at_k"]["mean"]),
+    )
+
+    headline_rows = [
+        {
+            "system": f"Offline RAG ({offline_row['label']})",
+            "status": "REAL (measured)",
+            "recall_at_k": offline_row["metrics"]["recall_at_k"]["mean"],
+            "mrr": offline_row["metrics"]["mrr"]["mean"],
+            "answer_acc": offline_row["metrics"]["answer_acc"]["mean"],
+            "citation_acc": offline_row["metrics"]["citation_acc"]["mean"],
+            "abstain_acc": offline_row["metrics"]["abstain_acc"]["mean"],
+            "hallucination": offline_row["metrics"]["hallucination"]["mean"],
+            "ms_per_q": offline_row["metrics"]["ms_per_q"]["mean"],
+        },
+        {
+            "system": f"Best Neural RAG ({best_neural['label']})",
+            "status": "REAL (measured)",
+            "recall_at_k": best_neural["metrics"]["recall_at_k"]["mean"],
+            "mrr": best_neural["metrics"]["mrr"]["mean"],
+            "answer_acc": best_neural["metrics"]["answer_acc"]["mean"],
+            "citation_acc": best_neural["metrics"]["citation_acc"]["mean"],
+            "abstain_acc": best_neural["metrics"]["abstain_acc"]["mean"],
+            "hallucination": best_neural["metrics"]["hallucination"]["mean"],
+            "ms_per_q": best_neural["metrics"]["ms_per_q"]["mean"],
+        },
+        {
+            "system": "LLM RAG (strict [n] citations)",
+            "status": "NOT YET RUN",
+            "note": "Requires LLM_PROVIDER != none (API key or local Ollama)",
+        },
+        {
+            "system": "No-RAG LLM Baseline (no documents)",
+            "status": "NOT YET RUN",
+            "note": "Requires LLM_PROVIDER != none (API key or local Ollama)",
+        },
+        {
+            "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
+            "status": "NOT YET RUN",
+            "note": "Requires LLM_PROVIDER != none and scored data/human_scores_15.csv",
+        },
+    ]
+
+    md_lines = [
+        "# FindSRM Stage 5 Headline Comparison",
+        "",
+        f"_Generated: {timestamp}_",
+        "",
+        "| System | Status | recall_at_k | mrr | answer_acc | citation_acc | abstain_acc | hallucination | ms_per_q |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in headline_rows:
+        if r["status"] == "NOT YET RUN":
+            md_lines.append(f"| {r['system']} | **NOT YET RUN** | — | — | — | — | — | — | — |")
+        else:
+            md_lines.append(
+                f"| {r['system']} | {r['status']} | {r['recall_at_k']:.2f} | {r['mrr']:.2f} | "
+                f"{r['answer_acc']:.2f} | {r['citation_acc']:.2f} | {r['abstain_acc']:.2f} | "
+                f"{r['hallucination']:.2f} | {r['ms_per_q']:.1f} |"
+            )
+
+    with open(os.path.join(out_dir, "headline_results.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(md_lines) + "\n")
+    with open(os.path.join(out_dir, "headline_results.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated_at": timestamp, "rows": headline_rows}, f, indent=2)
+    return headline_rows
+
+
 def main():
     ap = argparse.ArgumentParser(description="Run one-factor-at-a-time ablation study for FindSRM.")
     ap.add_argument("--golden", default="data/golden.jsonl")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--include-samples", action="store_true")
+    ap.add_argument("--include-neural", action="store_true", help="Include MiniLM + CrossEncoder variants")
+    ap.add_argument("--only-neural", action="store_true", help="Run neural comparison and merge into existing ablation.json")
     args = ap.parse_args()
 
     golden = load_golden(args.golden)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    ablation_results = run_ablation(golden, seeds=tuple(args.seeds), include_samples=args.include_samples)
+
+    if args.only_neural:
+        neural_res = run_ablation(golden, seeds=tuple(args.seeds), factors=[NEURAL_FACTOR], include_samples=args.include_samples)
+        existing = []
+        if os.path.isfile("results/ablation.json"):
+            with open("results/ablation.json", encoding="utf-8") as f:
+                existing = [fac for fac in json.load(f).get("factors", []) if fac["id"] != "neural_models"]
+        ablation_results = existing + neural_res
+        write_headline_summary(neural_res[0], timestamp, out_dir="results")
+    else:
+        factors = ABLATION_FACTORS + ([NEURAL_FACTOR] if args.include_neural else [])
+        ablation_results = run_ablation(golden, seeds=tuple(args.seeds), factors=factors, include_samples=args.include_samples)
+        if args.include_neural:
+            write_headline_summary(ablation_results[-1], timestamp, out_dir="results")
+
     md = format_ablation_markdown(ablation_results, timestamp, args.golden, len(golden))
 
     os.makedirs("results", exist_ok=True)
