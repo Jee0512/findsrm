@@ -1,14 +1,47 @@
 # FindSRM Evaluation Results
 
-_Last updated: 2026-12-12 06:11:54 UTC | Golden set: `data/golden.jsonl` (86 questions: 71 answerable incl. 10 multi-fact, 15 unanswerable) | include_samples=False_
+_Last updated: 2026-12-12 07:55:13 UTC | Golden set: `data/golden.jsonl` (86 questions: 71 answerable incl. 10 multi-fact, 15 unanswerable) | include_samples=False_
 
 | experiment | recall_at_k | mrr | answer_acc | citation_acc | faithfulness | abstain_acc | hallucination | ms_per_q | tokens | cost_usd |
 |---|---|---|---|---|---|---|---|---|---|---|
-| baseline: fixed + bm25 | 0.68 | 0.64 | 0.10 | 0.08 | 0.14 | 0.87 | 0.13 | 44.0 | 0 | $0.0000 |
-| + paragraph chunking | 0.93 | 0.88 | 0.87 | 0.87 | 0.93 | 0.80 | 0.20 | 21.9 | 0 | $0.0000 |
-| + dense only | 0.96 | 0.89 | 0.86 | 0.86 | 0.90 | 0.80 | 0.20 | 16.5 | 0 | $0.0000 |
-| + hybrid (RRF) | 0.96 | 0.90 | 0.87 | 0.89 | 0.90 | 0.80 | 0.20 | 14.9 | 0 | $0.0000 |
-| + reranker (final) | 0.96 | 0.92 | 0.90 | 0.90 | 0.93 | 0.80 | 0.20 | 21.7 | 0 | $0.0000 |
+| baseline: fixed + bm25 | 0.68 | 0.64 | 0.10 | 0.08 | 0.14 | 0.87 | 0.13 | 11.3 | 0 | $0.0000 |
+| + paragraph chunking | 0.93 | 0.88 | 0.87 | 0.87 | 0.93 | 0.80 | 0.20 | 29.2 | 0 | $0.0000 |
+| + dense only | 0.96 | 0.89 | 0.86 | 0.86 | 0.90 | 0.80 | 0.20 | 30.6 | 0 | $0.0000 |
+| + hybrid (RRF) | 0.96 | 0.90 | 0.87 | 0.89 | 0.90 | 0.80 | 0.20 | 28.4 | 0 | $0.0000 |
+| + reranker (final) | 0.96 | 0.92 | 0.90 | 0.90 | 0.93 | 0.80 | 0.20 | 35.6 | 0 | $0.0000 |
+
+## Metrics with 95% Bootstrap Confidence Intervals
+
+| experiment | recall_at_k (95% CI) | mrr (95% CI) | answer_acc (95% CI) | citation_acc (95% CI) | abstain_acc (95% CI) | hallucination (95% CI) |
+|---|---|---|---|---|---|---|
+| baseline: fixed + bm25 | 0.68 [0.56, 0.79] | 0.64 [0.54, 0.75] | 0.10 [0.04, 0.17] | 0.08 [0.03, 0.15] | 0.87 [0.67, 1.00] | 0.13 [0.00, 0.33] |
+| + paragraph chunking | 0.93 [0.86, 0.99] | 0.88 [0.82, 0.94] | 0.87 [0.80, 0.94] | 0.87 [0.79, 0.94] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+| + dense only | 0.96 [0.90, 1.00] | 0.89 [0.83, 0.94] | 0.86 [0.77, 0.94] | 0.86 [0.77, 0.93] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+| + hybrid (RRF) | 0.96 [0.90, 1.00] | 0.90 [0.85, 0.96] | 0.87 [0.80, 0.94] | 0.89 [0.82, 0.96] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+| + reranker (final) | 0.96 [0.90, 1.00] | 0.92 [0.88, 0.97] | 0.90 [0.83, 0.97] | 0.90 [0.83, 0.96] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+
+## Paired Bootstrap Significance Tests
+
+_Statistical Power Note: Answerable metrics are paired over `n=71` questions and abstention/hallucination metrics over `n=15` unanswerable questions. Differences smaller than ~8–10% on `n=71` or ~25% on `n=15` commonly have 95% paired CIs overlapping zero and are honestly reported as NOT statistically significant._
+
+| Comparison | Metric | n | Delta (B - A) | 95% Paired CI | p-value | Significant? | Note |
+|---|---|---:|---:|---|---:|---|---|
+| baseline: fixed + bm25 -> + paragraph chunking | answer_acc | 71 | +0.775 | [+0.676, +0.873] | 0.0005 | **Yes** | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
+| baseline: fixed + bm25 -> + paragraph chunking | recall_at_k | 71 | +0.254 | [+0.155, +0.352] | 0.0005 | **Yes** | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
+| baseline: fixed + bm25 -> + paragraph chunking | citation_acc | 71 | +0.789 | [+0.690, +0.887] | 0.0005 | **Yes** | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
+| baseline: fixed + bm25 -> + paragraph chunking | abstain_acc | 15 | -0.067 | [-0.200, +0.000] | 0.7090 | No | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
+| + paragraph chunking -> + dense only | answer_acc | 71 | -0.014 | [-0.070, +0.028] | 0.7880 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + paragraph chunking -> + dense only | recall_at_k | 71 | +0.028 | [-0.028, +0.085] | 0.4500 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + paragraph chunking -> + dense only | citation_acc | 71 | -0.014 | [-0.070, +0.028] | 0.7760 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + paragraph chunking -> + dense only | abstain_acc | 15 | +0.000 | [+0.000, +0.000] | 1.0000 | No | Identical scores across all n=15 paired questions; not significant. |
+| + dense only -> + hybrid (RRF) | answer_acc | 71 | +0.014 | [-0.028, +0.070] | 0.7740 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + dense only -> + hybrid (RRF) | recall_at_k | 71 | +0.000 | [-0.042, +0.042] | 1.0000 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + dense only -> + hybrid (RRF) | citation_acc | 71 | +0.028 | [+0.000, +0.070] | 0.2760 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + dense only -> + hybrid (RRF) | abstain_acc | 15 | +0.000 | [+0.000, +0.000] | 1.0000 | No | Identical scores across all n=15 paired questions; not significant. |
+| + hybrid (RRF) -> + reranker (final) | answer_acc | 71 | +0.028 | [+0.000, +0.070] | 0.2560 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + hybrid (RRF) -> + reranker (final) | recall_at_k | 71 | +0.000 | [-0.056, +0.056] | 1.0000 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + hybrid (RRF) -> + reranker (final) | citation_acc | 71 | +0.014 | [+0.000, +0.042] | 0.7540 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + hybrid (RRF) -> + reranker (final) | abstain_acc | 15 | +0.000 | [+0.000, +0.000] | 1.0000 | No | Identical scores across all n=15 paired questions; not significant. |
 
 ## Failure Report (+ reranker (final)) — 10 failed
 1. **[numeric]** In SRMIST MCA Academic Regulations 2020 (page 1), what exact number, percentage, or duration applies to academic regulations master computer applications years?

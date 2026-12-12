@@ -1,0 +1,245 @@
+{
+  "updated_at": "2026-12-12 08:01:25 UTC",
+  "curve": [
+    {
+      "threshold": 0.25,
+      "answer_rate": 1.0,
+      "answer_rate_ci": [
+        1.0,
+        1.0
+      ],
+      "overall_answer_rate": 0.9186,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8873,
+        0.9859
+      ],
+      "abstain_acc": 0.4667,
+      "hallucination": 0.5333,
+      "hallucination_ci": [
+        0.2667,
+        0.8
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "answer_rate": 1.0,
+      "answer_rate_ci": [
+        1.0,
+        1.0
+      ],
+      "overall_answer_rate": 0.9186,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8732,
+        0.9859
+      ],
+      "abstain_acc": 0.4667,
+      "hallucination": 0.5333,
+      "hallucination_ci": [
+        0.2667,
+        0.8
+      ]
+    },
+    {
+      "threshold": 0.35,
+      "answer_rate": 1.0,
+      "answer_rate_ci": [
+        1.0,
+        1.0
+      ],
+      "overall_answer_rate": 0.8721,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8873,
+        0.9859
+      ],
+      "abstain_acc": 0.7333,
+      "hallucination": 0.2667,
+      "hallucination_ci": [
+        0.0667,
+        0.4667
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "answer_rate": 0.9859,
+      "answer_rate_ci": [
+        0.9577,
+        1.0
+      ],
+      "overall_answer_rate": 0.8605,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8873,
+        0.9859
+      ],
+      "abstain_acc": 0.7333,
+      "hallucination": 0.2667,
+      "hallucination_ci": [
+        0.0667,
+        0.5333
+      ]
+    },
+    {
+      "threshold": 0.45,
+      "answer_rate": 0.9718,
+      "answer_rate_ci": [
+        0.9296,
+        1.0
+      ],
+      "overall_answer_rate": 0.8372,
+      "answer_acc": 0.9296,
+      "answer_acc_ci": [
+        0.8592,
+        0.9859
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "answer_rate": 0.9296,
+      "answer_rate_ci": [
+        0.8592,
+        0.9859
+      ],
+      "overall_answer_rate": 0.8023,
+      "answer_acc": 0.9014,
+      "answer_acc_ci": [
+        0.831,
+        0.9577
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.55,
+      "answer_rate": 0.8169,
+      "answer_rate_ci": [
+        0.7324,
+        0.9014
+      ],
+      "overall_answer_rate": 0.7093,
+      "answer_acc": 0.7887,
+      "answer_acc_ci": [
+        0.6901,
+        0.8732
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "answer_rate": 0.6479,
+      "answer_rate_ci": [
+        0.5352,
+        0.7465
+      ],
+      "overall_answer_rate": 0.5698,
+      "answer_acc": 0.6338,
+      "answer_acc_ci": [
+        0.5211,
+        0.7465
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.65,
+      "answer_rate": 0.3099,
+      "answer_rate_ci": [
+        0.2113,
+        0.4225
+      ],
+      "overall_answer_rate": 0.2791,
+      "answer_acc": 0.2958,
+      "answer_acc_ci": [
+        0.1972,
+        0.4085
+      ],
+      "abstain_acc": 0.8667,
+      "hallucination": 0.1333,
+      "hallucination_ci": [
+        0.0,
+        0.3333
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "answer_rate": 0.169,
+      "answer_rate_ci": [
+        0.0845,
+        0.2676
+      ],
+      "overall_answer_rate": 0.1512,
+      "answer_acc": 0.169,
+      "answer_acc_ci": [
+        0.0845,
+        0.2676
+      ],
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "hallucination_ci": [
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "threshold": 0.75,
+      "answer_rate": 0.0282,
+      "answer_rate_ci": [
+        0.0,
+        0.0704
+      ],
+      "overall_answer_rate": 0.0349,
+      "answer_acc": 0.0282,
+      "answer_acc_ci": [
+        0.0,
+        0.0704
+      ],
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "hallucination_ci": [
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "answer_rate": 0.0,
+      "answer_rate_ci": [
+        0.0,
+        0.0
+      ],
+      "overall_answer_rate": 0.0116,
+      "answer_acc": 0.0,
+      "answer_acc_ci": [
+        0.0,
+        0.0
+      ],
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "hallucination_ci": [
+        0.0,
+        0.2
+      ]
+    }
+  ]
+}

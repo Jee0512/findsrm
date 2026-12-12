@@ -1,11 +1,9 @@
 {
-  "updated_at": "2026-12-12 04:22:28 UTC",
+  "updated_at": "2026-12-12 08:01:25 UTC",
   "golden_file": "data/golden.jsonl",
   "num_questions": 86,
   "seeds": [
-    0,
-    1,
-    2
+    0
   ],
   "factors": [
     {
@@ -25,38 +23,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.6901,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5775,
+              "ci_high": 0.7887,
+              "n": 71
             },
             "mrr": {
               "mean": 0.662,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5563,
+              "ci_high": 0.7653,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.1127,
-              "std": 0.0
+              "mean": 0.0986,
+              "std": 0.0,
+              "ci_low": 0.0423,
+              "ci_high": 0.169,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.0986,
-              "std": 0.0
+              "mean": 0.0845,
+              "std": 0.0,
+              "ci_low": 0.0282,
+              "ci_high": 0.1549,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.1408,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0704,
+              "ci_high": 0.2254,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6667,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.1333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.3333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 12.8887,
-              "std": 0.4215
+              "mean": 14.8879,
+              "std": 0.7985
             }
           }
         },
@@ -71,38 +91,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.9014,
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 23.8831,
-              "std": 2.6544
+              "mean": 42.7952,
+              "std": 1.7211
             }
           }
         },
@@ -119,38 +161,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8991,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.838,
+              "ci_high": 0.9507,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.8451,
-              "std": 0.0
+              "mean": 0.831,
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 18.571,
-              "std": 0.9014
+              "mean": 23.6372,
+              "std": 1.9055
             }
           }
         },
@@ -167,38 +231,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.8873,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "mrr": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7512,
+              "ci_high": 0.9038,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.7887,
-              "std": 0.0
+              "mean": 0.7606,
+              "std": 0.0,
+              "ci_low": 0.662,
+              "ci_high": 0.8592,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.7746,
-              "std": 0.0
+              "mean": 0.7042,
+              "std": 0.0,
+              "ci_low": 0.6056,
+              "ci_high": 0.8169,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 20.6553,
-              "std": 2.2569
+              "mean": 23.9801,
+              "std": 0.6652
             }
           }
         }
@@ -221,38 +307,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.4789,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.3521,
+              "ci_high": 0.5915,
+              "n": 71
             },
             "mrr": {
               "mean": 0.4554,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.3474,
+              "ci_high": 0.5634,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.0563,
-              "std": 0.0
+              "mean": 0.0423,
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0986,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.0423,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.0986,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.0704,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0141,
+              "ci_high": 0.1408,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6667,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.1333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.3333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 34.5143,
-              "std": 9.9959
+              "mean": 15.8214,
+              "std": 0.8134
             }
           }
         },
@@ -269,38 +377,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.6901,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5775,
+              "ci_high": 0.7887,
+              "n": 71
             },
             "mrr": {
               "mean": 0.662,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5563,
+              "ci_high": 0.7653,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.1127,
-              "std": 0.0
+              "mean": 0.0986,
+              "std": 0.0,
+              "ci_low": 0.0423,
+              "ci_high": 0.169,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.0986,
-              "std": 0.0
+              "mean": 0.0845,
+              "std": 0.0,
+              "ci_low": 0.0282,
+              "ci_high": 0.1549,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.1408,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0704,
+              "ci_high": 0.2254,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6667,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.1333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.3333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 48.937,
-              "std": 7.8331
+              "mean": 14.896,
+              "std": 0.8657
             }
           }
         },
@@ -317,38 +447,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.8967,
-              "std": 0.0066
+              "std": 0.0066,
+              "ci_low": 0.8169,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8192,
-              "std": 0.0033
+              "std": 0.0033,
+              "ci_low": 0.7418,
+              "ci_high": 0.8897,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.2113,
-              "std": 0.0
+              "mean": 0.1972,
+              "std": 0.0,
+              "ci_low": 0.1127,
+              "ci_high": 0.2958,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.2113,
-              "std": 0.0
+              "mean": 0.1972,
+              "std": 0.0,
+              "ci_low": 0.1127,
+              "ci_high": 0.2958,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.2254,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.1268,
+              "ci_high": 0.3239,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 35.1712,
-              "std": 10.4181
+              "mean": 15.3488,
+              "std": 0.1894
             }
           }
         },
@@ -365,38 +517,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9624,
-              "std": 0.0066
+              "std": 0.0066,
+              "ci_low": 0.9296,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9006,
-              "std": 0.0022
+              "std": 0.0022,
+              "ci_low": 0.8474,
+              "ci_high": 0.9554,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.831,
-              "std": 0.0
+              "mean": 0.8263,
+              "std": 0.0066,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.8451,
-              "std": 0.0
+              "mean": 0.8263,
+              "std": 0.0066,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "faithfulness": {
-              "mean": 0.8732,
-              "std": 0.0
+              "mean": 0.8685,
+              "std": 0.0066,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6667,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.1333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.3333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 21.6511,
-              "std": 2.2254
+              "mean": 19.4494,
+              "std": 1.0854
             }
           }
         },
@@ -413,38 +587,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8991,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.838,
+              "ci_high": 0.9507,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.8451,
-              "std": 0.0
+              "mean": 0.831,
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 20.6573,
-              "std": 0.2207
+              "mean": 21.8261,
+              "std": 0.7961
             }
           }
         },
@@ -461,38 +657,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9718,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9296,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9272,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8803,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.8451,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7606,
+              "ci_high": 0.9296,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.8451,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7606,
+              "ci_high": 0.9296,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 19.4712,
-              "std": 0.3947
+              "mean": 23.7621,
+              "std": 1.0362
             }
           }
         },
@@ -509,38 +727,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.7887,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6901,
+              "ci_high": 0.8732,
+              "n": 71
             },
             "mrr": {
               "mean": 0.7418,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6526,
+              "ci_high": 0.831,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8028,
-              "std": 0.0
+              "mean": 0.7183,
+              "std": 0.0,
+              "ci_low": 0.6056,
+              "ci_high": 0.8169,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.7183,
-              "std": 0.0
+              "mean": 0.6338,
+              "std": 0.0,
+              "ci_low": 0.5211,
+              "ci_high": 0.7465,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 18.5343,
-              "std": 0.521
+              "mean": 20.87,
+              "std": 0.5635
             }
           }
         },
@@ -557,38 +797,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.8873,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "mrr": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7512,
+              "ci_high": 0.9038,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.7887,
-              "std": 0.0
+              "mean": 0.7606,
+              "std": 0.0,
+              "ci_low": 0.662,
+              "ci_high": 0.8592,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.7746,
-              "std": 0.0
+              "mean": 0.7042,
+              "std": 0.0,
+              "ci_low": 0.6056,
+              "ci_high": 0.8169,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 18.0251,
-              "std": 0.5723
+              "mean": 23.3739,
+              "std": 0.8357
             }
           }
         }
@@ -607,37 +869,59 @@
           "seeds": [
             0
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9202,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8685,
+              "ci_high": 0.9671,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.8873,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8169,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 22.7517,
+              "mean": 33.3311,
               "std": 0.0
             }
           }
@@ -653,38 +937,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9718,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9296,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.928,
-              "std": 0.0029
+              "std": 0.0029,
+              "ci_low": 0.8826,
+              "ci_high": 0.9742,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8732,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.9014,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9249,
-              "std": 0.0066
+              "std": 0.0066,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 22.3991,
-              "std": 1.6027
+              "mean": 33.9052,
+              "std": 1.4195
             }
           }
         },
@@ -699,38 +1005,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.9014,
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 25.0305,
-              "std": 4.409
+              "mean": 35.2596,
+              "std": 1.2321
             }
           }
         }
@@ -751,38 +1079,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8991,
-              "std": 0.0033
+              "std": 0.0033,
+              "ci_low": 0.8357,
+              "ci_high": 0.9484,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.8732,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.9014,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8169,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9061,
-              "std": 0.0066
+              "std": 0.0066,
+              "ci_low": 0.8451,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 21.3082,
-              "std": 2.0822
+              "mean": 28.1187,
+              "std": 0.3341
             }
           }
         },
@@ -797,38 +1147,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.9014,
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 24.3859,
-              "std": 1.8531
+              "mean": 34.7032,
+              "std": 0.6911
             }
           }
         }
@@ -849,38 +1221,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.831,
-              "std": 0.0
+              "mean": 0.8451,
+              "std": 0.0,
+              "ci_low": 0.7606,
+              "ci_high": 0.9296,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9155,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8451,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 18.8558,
-              "std": 0.4742
+              "mean": 25.3667,
+              "std": 0.7818
             }
           }
         },
@@ -895,38 +1289,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.9014,
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 21.807,
-              "std": 1.1896
+              "mean": 33.34,
+              "std": 1.1364
             }
           }
         },
@@ -941,38 +1357,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 1.0,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 1.0,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9277,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8817,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9581,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.9296,
-              "std": 0.0
+              "mean": 0.9155,
+              "std": 0.0,
+              "ci_low": 0.8451,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 25.2723,
-              "std": 0.7045
+              "mean": 43.0688,
+              "std": 0.4154
             }
           }
         },
@@ -987,38 +1425,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 1.0,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 1.0,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9277,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8817,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.9014,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8169,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.9296,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
-              "mean": 0.9296,
-              "std": 0.0
+              "mean": 0.9155,
+              "std": 0.0,
+              "ci_low": 0.8451,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 29.5506,
-              "std": 0.6377
+              "mean": 60.9382,
+              "std": 1.963
             }
           }
         }
@@ -1039,38 +1499,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.9437,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8873,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.9577,
-              "std": 0.0
+              "mean": 0.9437,
+              "std": 0.0,
+              "ci_low": 0.8873,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "faithfulness": {
               "mean": 1.0,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 1.0,
+              "ci_high": 1.0,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.4667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.2,
+              "ci_high": 0.7333,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.5333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.2667,
+              "ci_high": 0.8,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 21.3541,
-              "std": 0.2693
+              "mean": 43.1155,
+              "std": 2.3183
             }
           }
         },
@@ -1085,38 +1567,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.9296,
-              "std": 0.0
+              "mean": 0.9437,
+              "std": 0.0,
+              "ci_low": 0.8873,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9437,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8873,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9859,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9577,
+              "ci_high": 1.0,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.7333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5333,
+              "ci_high": 0.9333,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0667,
+              "ci_high": 0.5333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 25.4397,
-              "std": 2.8403
+              "mean": 37.7294,
+              "std": 1.2294
             }
           }
         },
@@ -1131,38 +1635,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.9014,
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 22.8491,
-              "std": 1.1697
+              "mean": 35.0226,
+              "std": 0.7768
             }
           }
         },
@@ -1177,38 +1703,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.6197,
-              "std": 0.0
+              "mean": 0.6338,
+              "std": 0.0,
+              "ci_low": 0.5211,
+              "ci_high": 0.7465,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.6338,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5211,
+              "ci_high": 0.7465,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.6479,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.5352,
+              "ci_high": 0.7606,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 20.9097,
-              "std": 1.968
+              "mean": 30.4956,
+              "std": 0.6979
             }
           }
         },
@@ -1223,38 +1771,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.1549,
-              "std": 0.0
+              "mean": 0.169,
+              "std": 0.0,
+              "ci_low": 0.0845,
+              "ci_high": 0.2539,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.169,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0845,
+              "ci_high": 0.2676,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.169,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0845,
+              "ci_high": 0.2539,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.9333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.0667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.2,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 17.991,
-              "std": 0.4165
+              "mean": 22.1068,
+              "std": 0.5491
             }
           }
         }
@@ -1275,38 +1845,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9577,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9014,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
               "mean": 0.9249,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8756,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8873,
-              "std": 0.0
+              "mean": 0.9014,
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9718,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 22.2639,
-              "std": 1.0884
+              "mean": 36.4527,
+              "std": 1.9713
             }
           }
         },
@@ -1321,38 +1913,60 @@
             1,
             2
           ],
+          "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
-              "mean": 0.9296,
-              "std": 0.0
+              "mean": 0.9437,
+              "std": 0.0,
+              "ci_low": 0.8873,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "mrr": {
-              "mean": 0.9108,
-              "std": 0.0
+              "mean": 0.9155,
+              "std": 0.0,
+              "ci_low": 0.8592,
+              "ci_high": 0.9648,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8732,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.8732,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8165,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9296,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 22.3892,
-              "std": 1.9468
+              "mean": 36.6547,
+              "std": 1.9338
             }
           }
         }
@@ -1368,45 +1982,64 @@
             "retriever": "dense",
             "rerank": true
           },
-          "num_seeds": 3,
+          "num_seeds": 1,
           "seeds": [
-            0,
-            1,
-            2
+            0
           ],
           "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.9718,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.9296,
+              "ci_high": 1.0,
+              "n": 71
             },
             "mrr": {
-              "mean": 0.928,
-              "std": 0.0029
+              "mean": 0.9249,
+              "std": 0.0,
+              "ci_low": 0.8755,
+              "ci_high": 0.9695,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8732,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.9014,
-              "std": 0.0
+              "mean": 0.8873,
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "faithfulness": {
-              "mean": 0.9249,
-              "std": 0.0066
+              "mean": 0.9296,
+              "std": 0.0,
+              "ci_low": 0.8732,
+              "ci_high": 0.9859,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 26.1991,
-              "std": 4.1091
+              "mean": 43.4193,
+              "std": 0.0
             }
           }
         },
@@ -1424,34 +2057,55 @@
           "metrics": {
             "recall_at_k": {
               "mean": 0.8451,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9296,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8451,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7606,
+              "ci_high": 0.9225,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.7887,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6901,
+              "ci_high": 0.8732,
+              "n": 71
             },
             "citation_acc": {
               "mean": 0.8028,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7042,
+              "ci_high": 0.8873,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8873,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8169,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6667,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.1333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.3333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 763.6286,
+              "mean": 70.9043,
               "std": 0.0
             }
           }
@@ -1462,45 +2116,64 @@
             "retriever": "dense",
             "rerank": "cross_encoder"
           },
-          "num_seeds": 3,
+          "num_seeds": 1,
           "seeds": [
-            0,
-            1,
-            2
+            0
           ],
           "status": "COMPLETED",
           "metrics": {
             "recall_at_k": {
               "mean": 0.8873,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8028,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "mrr": {
               "mean": 0.8545,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7863,
+              "ci_high": 0.9178,
+              "n": 71
             },
             "answer_acc": {
-              "mean": 0.8169,
-              "std": 0.0
+              "mean": 0.831,
+              "std": 0.0,
+              "ci_low": 0.7465,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.8592,
-              "std": 0.0
+              "mean": 0.831,
+              "std": 0.0,
+              "ci_low": 0.7461,
+              "ci_high": 0.9155,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8873,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.8169,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 3696.8551,
-              "std": 679.0104
+              "mean": 1128.1335,
+              "std": 0.0
             }
           }
         },
@@ -1518,34 +2191,55 @@
           "metrics": {
             "recall_at_k": {
               "mean": 0.7887,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6761,
+              "ci_high": 0.8732,
+              "n": 71
             },
             "mrr": {
               "mean": 0.7934,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7065,
+              "ci_high": 0.8803,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.7465,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6479,
+              "ci_high": 0.8451,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.7746,
-              "std": 0.0
+              "mean": 0.7606,
+              "std": 0.0,
+              "ci_low": 0.662,
+              "ci_high": 0.8592,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.8732,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7887,
+              "ci_high": 0.9437,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8667,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6667,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.1333,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.3333,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 2486.1691,
+              "mean": 1212.0308,
               "std": 0.0
             }
           }
@@ -1564,34 +2258,55 @@
           "metrics": {
             "recall_at_k": {
               "mean": 0.8451,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7606,
+              "ci_high": 0.9296,
+              "n": 71
             },
             "mrr": {
               "mean": 0.831,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.7535,
+              "ci_high": 0.9038,
+              "n": 71
             },
             "answer_acc": {
               "mean": 0.7887,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6901,
+              "ci_high": 0.8732,
+              "n": 71
             },
             "citation_acc": {
-              "mean": 0.831,
-              "std": 0.0
+              "mean": 0.8028,
+              "std": 0.0,
+              "ci_low": 0.7042,
+              "ci_high": 0.8873,
+              "n": 71
             },
             "faithfulness": {
               "mean": 0.9014,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.831,
+              "ci_high": 0.9577,
+              "n": 71
             },
             "abstain_acc": {
               "mean": 0.8,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.6,
+              "ci_high": 1.0,
+              "n": 15
             },
             "hallucination": {
               "mean": 0.2,
-              "std": 0.0
+              "std": 0.0,
+              "ci_low": 0.0,
+              "ci_high": 0.4,
+              "n": 15
             },
             "ms_per_q": {
-              "mean": 2095.6992,
+              "mean": 1251.8809,
               "std": 0.0
             }
           }
@@ -1686,6 +2401,610 @@
             }
           }
         }
+      ]
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "factor": "chunking_strategy",
+      "from": "fixed (60/15)",
+      "to": "paragraph",
+      "metric": "recall_at_k",
+      "n_pairs": 71,
+      "mean_a": 0.6901,
+      "mean_b": 0.9577,
+      "delta": 0.2676,
+      "ci_low": 0.1549,
+      "ci_high": 0.3803,
+      "p_value": 0.0005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "chunking_strategy",
+      "from": "fixed (60/15)",
+      "to": "paragraph",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.0986,
+      "mean_b": 0.9014,
+      "delta": 0.8028,
+      "ci_low": 0.7042,
+      "ci_high": 0.9014,
+      "p_value": 0.0005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "chunking_strategy",
+      "from": "fixed (60/15)",
+      "to": "paragraph",
+      "metric": "citation_acc",
+      "n_pairs": 71,
+      "mean_a": 0.0845,
+      "mean_b": 0.9014,
+      "delta": 0.8169,
+      "ci_low": 0.7324,
+      "ci_high": 0.9014,
+      "p_value": 0.0005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "retriever",
+      "from": "bm25",
+      "to": "hybrid (RRF)",
+      "metric": "recall_at_k",
+      "n_pairs": 71,
+      "mean_a": 0.9577,
+      "mean_b": 0.9577,
+      "delta": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_value": 1.0,
+      "significant": false,
+      "note": "Identical scores across all n=71 paired questions; not significant."
+    },
+    {
+      "factor": "retriever",
+      "from": "bm25",
+      "to": "hybrid (RRF)",
+      "metric": "mrr",
+      "n_pairs": 71,
+      "mean_a": 0.9202,
+      "mean_b": 0.9249,
+      "delta": 0.0047,
+      "ci_low": 0.0,
+      "ci_high": 0.0141,
+      "p_value": 0.709,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "retriever",
+      "from": "bm25",
+      "to": "hybrid (RRF)",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.8873,
+      "mean_b": 0.9014,
+      "delta": 0.0141,
+      "ci_low": 0.0,
+      "ci_high": 0.0423,
+      "p_value": 0.713,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "retriever",
+      "from": "dense (TF-IDF+SVD)",
+      "to": "hybrid (RRF)",
+      "metric": "recall_at_k",
+      "n_pairs": 71,
+      "mean_a": 0.9718,
+      "mean_b": 0.9577,
+      "delta": -0.0141,
+      "ci_low": -0.0423,
+      "ci_high": 0.0,
+      "p_value": 0.721,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "retriever",
+      "from": "dense (TF-IDF+SVD)",
+      "to": "hybrid (RRF)",
+      "metric": "mrr",
+      "n_pairs": 71,
+      "mean_a": 0.9319,
+      "mean_b": 0.9249,
+      "delta": -0.007,
+      "ci_low": -0.0282,
+      "ci_high": 0.0141,
+      "p_value": 0.827,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "retriever",
+      "from": "dense (TF-IDF+SVD)",
+      "to": "hybrid (RRF)",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.8873,
+      "mean_b": 0.9014,
+      "delta": 0.0141,
+      "ci_low": 0.0,
+      "ci_high": 0.0423,
+      "p_value": 0.744,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "reranker",
+      "from": "rerank=False",
+      "to": "rerank=True",
+      "metric": "mrr",
+      "n_pairs": 71,
+      "mean_a": 0.8967,
+      "mean_b": 0.9249,
+      "delta": 0.0282,
+      "ci_low": -0.0117,
+      "ci_high": 0.0704,
+      "p_value": 0.192,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "reranker",
+      "from": "rerank=False",
+      "to": "rerank=True",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.8732,
+      "mean_b": 0.9014,
+      "delta": 0.0282,
+      "ci_low": 0.0,
+      "ci_high": 0.0704,
+      "p_value": 0.256,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "reranker",
+      "from": "rerank=False",
+      "to": "rerank=True",
+      "metric": "citation_acc",
+      "n_pairs": 71,
+      "mean_a": 0.8873,
+      "mean_b": 0.9014,
+      "delta": 0.0141,
+      "ci_low": 0.0,
+      "ci_high": 0.0423,
+      "p_value": 0.754,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "abstain_threshold",
+      "from": "min_cov=0.3",
+      "to": "min_cov=0.5",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.9437,
+      "mean_b": 0.9014,
+      "delta": -0.0423,
+      "ci_low": -0.0986,
+      "ci_high": 0.0,
+      "p_value": 0.089,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "abstain_threshold",
+      "from": "min_cov=0.3",
+      "to": "min_cov=0.5",
+      "metric": "abstain_acc",
+      "n_pairs": 15,
+      "mean_a": 0.4667,
+      "mean_b": 0.8,
+      "delta": 0.3333,
+      "ci_low": 0.1333,
+      "ci_high": 0.5333,
+      "p_value": 0.005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=15 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "abstain_threshold",
+      "from": "min_cov=0.3",
+      "to": "min_cov=0.5",
+      "metric": "hallucination",
+      "n_pairs": 15,
+      "mean_a": 0.5333,
+      "mean_b": 0.2,
+      "delta": -0.3333,
+      "ci_low": -0.5333,
+      "ci_high": -0.1333,
+      "p_value": 0.005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=15 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "abstain_threshold",
+      "from": "min_cov=0.5",
+      "to": "min_cov=0.7",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.9014,
+      "mean_b": 0.169,
+      "delta": -0.7324,
+      "ci_low": -0.8313,
+      "ci_high": -0.6338,
+      "p_value": 0.0005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "abstain_threshold",
+      "from": "min_cov=0.5",
+      "to": "min_cov=0.7",
+      "metric": "abstain_acc",
+      "n_pairs": 15,
+      "mean_a": 0.8,
+      "mean_b": 0.9333,
+      "delta": 0.1333,
+      "ci_low": 0.0,
+      "ci_high": 0.3333,
+      "p_value": 0.245,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0; small sample n=15 has limited statistical power)."
+    },
+    {
+      "factor": "abstain_threshold",
+      "from": "min_cov=0.5",
+      "to": "min_cov=0.7",
+      "metric": "hallucination",
+      "n_pairs": 15,
+      "mean_a": 0.2,
+      "mean_b": 0.0667,
+      "delta": -0.1333,
+      "ci_low": -0.3333,
+      "ci_high": 0.0,
+      "p_value": 0.245,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0; small sample n=15 has limited statistical power)."
+    },
+    {
+      "factor": "neural_models",
+      "from": "TF-IDF+SVD + heuristic",
+      "to": "MiniLM + heuristic",
+      "metric": "recall_at_k",
+      "n_pairs": 71,
+      "mean_a": 0.9718,
+      "mean_b": 0.8451,
+      "delta": -0.1268,
+      "ci_low": -0.2254,
+      "ci_high": -0.0423,
+      "p_value": 0.002,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "neural_models",
+      "from": "TF-IDF+SVD + heuristic",
+      "to": "MiniLM + heuristic",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.8873,
+      "mean_b": 0.7887,
+      "delta": -0.0986,
+      "ci_low": -0.169,
+      "ci_high": -0.0423,
+      "p_value": 0.0005,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "neural_models",
+      "from": "TF-IDF+SVD + heuristic",
+      "to": "MiniLM + heuristic",
+      "metric": "abstain_acc",
+      "n_pairs": 15,
+      "mean_a": 0.8,
+      "mean_b": 0.8667,
+      "delta": 0.0667,
+      "ci_low": 0.0,
+      "ci_high": 0.2,
+      "p_value": 0.713,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0; small sample n=15 has limited statistical power)."
+    },
+    {
+      "factor": "neural_models",
+      "from": "TF-IDF+SVD + heuristic",
+      "to": "TF-IDF+SVD + CrossEncoder",
+      "metric": "recall_at_k",
+      "n_pairs": 71,
+      "mean_a": 0.9718,
+      "mean_b": 0.8873,
+      "delta": -0.0845,
+      "ci_low": -0.169,
+      "ci_high": -0.0141,
+      "p_value": 0.028,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    },
+    {
+      "factor": "neural_models",
+      "from": "TF-IDF+SVD + heuristic",
+      "to": "TF-IDF+SVD + CrossEncoder",
+      "metric": "mrr",
+      "n_pairs": 71,
+      "mean_a": 0.9249,
+      "mean_b": 0.8545,
+      "delta": -0.0704,
+      "ci_low": -0.1479,
+      "ci_high": 0.0047,
+      "p_value": 0.073,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
+    },
+    {
+      "factor": "neural_models",
+      "from": "TF-IDF+SVD + heuristic",
+      "to": "TF-IDF+SVD + CrossEncoder",
+      "metric": "answer_acc",
+      "n_pairs": 71,
+      "mean_a": 0.8873,
+      "mean_b": 0.831,
+      "delta": -0.0563,
+      "ci_low": -0.1127,
+      "ci_high": -0.0141,
+      "p_value": 0.032,
+      "significant": true,
+      "note": "Significant at 95% CI (n=71 paired questions; CI excludes 0)."
+    }
+  ],
+  "abstain_curve": [
+    {
+      "threshold": 0.25,
+      "answer_rate": 1.0,
+      "answer_rate_ci": [
+        1.0,
+        1.0
+      ],
+      "overall_answer_rate": 0.9186,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8873,
+        0.9859
+      ],
+      "abstain_acc": 0.4667,
+      "hallucination": 0.5333,
+      "hallucination_ci": [
+        0.2667,
+        0.8
+      ]
+    },
+    {
+      "threshold": 0.3,
+      "answer_rate": 1.0,
+      "answer_rate_ci": [
+        1.0,
+        1.0
+      ],
+      "overall_answer_rate": 0.9186,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8732,
+        0.9859
+      ],
+      "abstain_acc": 0.4667,
+      "hallucination": 0.5333,
+      "hallucination_ci": [
+        0.2667,
+        0.8
+      ]
+    },
+    {
+      "threshold": 0.35,
+      "answer_rate": 1.0,
+      "answer_rate_ci": [
+        1.0,
+        1.0
+      ],
+      "overall_answer_rate": 0.8721,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8873,
+        0.9859
+      ],
+      "abstain_acc": 0.7333,
+      "hallucination": 0.2667,
+      "hallucination_ci": [
+        0.0667,
+        0.4667
+      ]
+    },
+    {
+      "threshold": 0.4,
+      "answer_rate": 0.9859,
+      "answer_rate_ci": [
+        0.9577,
+        1.0
+      ],
+      "overall_answer_rate": 0.8605,
+      "answer_acc": 0.9437,
+      "answer_acc_ci": [
+        0.8873,
+        0.9859
+      ],
+      "abstain_acc": 0.7333,
+      "hallucination": 0.2667,
+      "hallucination_ci": [
+        0.0667,
+        0.5333
+      ]
+    },
+    {
+      "threshold": 0.45,
+      "answer_rate": 0.9718,
+      "answer_rate_ci": [
+        0.9296,
+        1.0
+      ],
+      "overall_answer_rate": 0.8372,
+      "answer_acc": 0.9296,
+      "answer_acc_ci": [
+        0.8592,
+        0.9859
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.5,
+      "answer_rate": 0.9296,
+      "answer_rate_ci": [
+        0.8592,
+        0.9859
+      ],
+      "overall_answer_rate": 0.8023,
+      "answer_acc": 0.9014,
+      "answer_acc_ci": [
+        0.831,
+        0.9577
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.55,
+      "answer_rate": 0.8169,
+      "answer_rate_ci": [
+        0.7324,
+        0.9014
+      ],
+      "overall_answer_rate": 0.7093,
+      "answer_acc": 0.7887,
+      "answer_acc_ci": [
+        0.6901,
+        0.8732
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.6,
+      "answer_rate": 0.6479,
+      "answer_rate_ci": [
+        0.5352,
+        0.7465
+      ],
+      "overall_answer_rate": 0.5698,
+      "answer_acc": 0.6338,
+      "answer_acc_ci": [
+        0.5211,
+        0.7465
+      ],
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "hallucination_ci": [
+        0.0,
+        0.4
+      ]
+    },
+    {
+      "threshold": 0.65,
+      "answer_rate": 0.3099,
+      "answer_rate_ci": [
+        0.2113,
+        0.4225
+      ],
+      "overall_answer_rate": 0.2791,
+      "answer_acc": 0.2958,
+      "answer_acc_ci": [
+        0.1972,
+        0.4085
+      ],
+      "abstain_acc": 0.8667,
+      "hallucination": 0.1333,
+      "hallucination_ci": [
+        0.0,
+        0.3333
+      ]
+    },
+    {
+      "threshold": 0.7,
+      "answer_rate": 0.169,
+      "answer_rate_ci": [
+        0.0845,
+        0.2676
+      ],
+      "overall_answer_rate": 0.1512,
+      "answer_acc": 0.169,
+      "answer_acc_ci": [
+        0.0845,
+        0.2676
+      ],
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "hallucination_ci": [
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "threshold": 0.75,
+      "answer_rate": 0.0282,
+      "answer_rate_ci": [
+        0.0,
+        0.0704
+      ],
+      "overall_answer_rate": 0.0349,
+      "answer_acc": 0.0282,
+      "answer_acc_ci": [
+        0.0,
+        0.0704
+      ],
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "hallucination_ci": [
+        0.0,
+        0.2
+      ]
+    },
+    {
+      "threshold": 0.8,
+      "answer_rate": 0.0,
+      "answer_rate_ci": [
+        0.0,
+        0.0
+      ],
+      "overall_answer_rate": 0.0116,
+      "answer_acc": 0.0,
+      "answer_acc_ci": [
+        0.0,
+        0.0
+      ],
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "hallucination_ci": [
+        0.0,
+        0.2
       ]
     }
   ]

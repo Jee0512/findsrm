@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-12 04:22:28 UTC",
+  "updated_at": "2026-12-12 08:01:25 UTC",
   "rows": [
     {
       "system": "Offline RAG (TF-IDF+SVD + heuristic)",
       "status": "REAL (measured)",
       "recall_at_k": 0.9718,
-      "mrr": 0.928,
-      "answer_acc": 0.8732,
-      "citation_acc": 0.9014,
+      "mrr": 0.9249,
+      "answer_acc": 0.8873,
+      "citation_acc": 0.8873,
       "abstain_acc": 0.8,
       "hallucination": 0.2,
-      "ms_per_q": 26.1991
+      "ms_per_q": 43.4193
     },
     {
       "system": "Best Neural RAG (TF-IDF+SVD + CrossEncoder)",
       "status": "REAL (measured)",
       "recall_at_k": 0.8873,
       "mrr": 0.8545,
-      "answer_acc": 0.8169,
-      "citation_acc": 0.8592,
+      "answer_acc": 0.831,
+      "citation_acc": 0.831,
       "abstain_acc": 0.8,
       "hallucination": 0.2,
-      "ms_per_q": 3696.8551
+      "ms_per_q": 1128.1335
     },
     {
       "system": "LLM RAG (strict [n] citations)",
