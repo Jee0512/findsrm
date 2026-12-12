@@ -4,6 +4,7 @@ import json
 import os
 
 from src.eval_llm import (
+    build_llm_summary,
     classify_llm_error,
     create_hand_scores_template,
     estimate_full_run,
@@ -120,3 +121,77 @@ def test_classify_llm_error_categories():
     assert classify_llm_error({"answerable": True, "abstained": False, "recall_hit": False}) == "bad retrieval"
     assert classify_llm_error({"answerable": True, "abstained": False, "recall_hit": True, "answer_ok": False}) == "model ignored context"
     assert classify_llm_error({"answerable": False, "abstained": False}) == "answered out of scope"
+
+
+def test_rate_limit_stops_cleanly_without_looping_and_summary_builds(tmp_path, monkeypatch):
+    monkeypatch.delenv("RAG_OFFLINE", raising=False)
+    golden = load_golden("data/golden.jsonl")[:5]
+    seen_calls = {"n": 0}
+
+    def hit_429_on_second(system, user, model, max_tokens):
+        seen_calls["n"] += 1
+        if seen_calls["n"] == 2:
+            raise RuntimeError("HTTP 429 from gemini: RESOURCE_EXHAUSTED daily quota reached")
+        return "Verified answer [1]."
+
+    ckpt = str(tmp_path / "rag_429.jsonl")
+    c429 = LLMClient(
+        provider="fake",
+        model="gemini-3.5-flash-lite",
+        max_retries=0,
+        cache_dir=str(tmp_path / "cache"),
+        usage_path=str(tmp_path / "u.jsonl"),
+        fake_provider=FakeLLMProvider(handler=hit_429_on_second),
+    )
+    partial = run_rag_llm_stage(golden, client=c429, checkpoint_path=ckpt, docs_dir="data/docs")
+    # Must stop immediately on 429 without looping over remaining 3 questions
+    assert seen_calls["n"] == 2
+    assert partial["stopped_on_rate_limit"] is True
+    assert "429" in partial["rate_limit_error"]
+    assert len(partial["rows"]) == 1
+    assert len([ln for ln in open(ckpt, encoding="utf-8") if ln.strip()]) == 1
+
+    # Summary builder handles partial or full results cleanly
+    rag_full = {
+        "system": "LLM RAG (Hybrid + heuristic)",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "config": {"retriever": "hybrid", "rerank": True},
+        "metrics": partial["metrics"],
+        "cis": partial["cis"],
+        "rows": partial["rows"],
+        "calls_used": 1,
+        "stopped_on_rate_limit": True,
+        "rate_limit_error": partial["rate_limit_error"],
+    }
+    norag_res = {
+        "system": "No-RAG LLM Baseline (no documents)",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "metrics": partial["metrics"],
+        "cis": partial["cis"],
+        "rows": [],
+        "calls_used": 0,
+    }
+    judge_res = {
+        "system": "LLM-as-Judge (1-5 faithfulness & relevance)",
+        "agreement_status": "NOT YET VALIDATED",
+        "agreement_note": "NOT YET VALIDATED",
+        "faithfulness_1_to_5": {"mean": 5.0, "low": 5.0, "high": 5.0, "n": 1},
+        "relevance_1_to_5": {"mean": 5.0, "low": 5.0, "high": 5.0, "n": 1},
+        "tokens": 100,
+        "cost_usd": 0.0,
+        "rate_limit_hits": 0,
+        "errors": 0,
+        "rows": [],
+        "calls_used": 1,
+    }
+    summary = build_llm_summary(rag_full, norag_res, judge_res, out_dir=str(tmp_path))
+    assert (tmp_path / "llm_eval.json").exists()
+    assert (tmp_path / "llm_eval.md").exists()
+    assert summary["judge_agreement_status"] == "NOT YET VALIDATED"
+    assert summary["llm_run"]["model"] == "gemini-3.5-flash-lite"
+    md_text = (tmp_path / "llm_eval.md").read_text(encoding="utf-8")
+    assert "NOT YET VALIDATED" in md_text
+    assert "LLM run" in md_text
+

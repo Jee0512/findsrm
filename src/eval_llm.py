@@ -265,6 +265,10 @@ def run_rag_llm_stage(
     done = _load_checkpoint(checkpoint_path)
 
     rows = []
+    calls_used = 0
+    stopped_on_rate_limit = False
+    rate_limit_error = None
+
     for idx, g in enumerate(golden):
         if idx in done:
             rows.append(done[idx])
@@ -275,11 +279,16 @@ def run_rag_llm_stage(
         rate_limited = False
         try:
             out = rag.ask(g["question"])
+            if out.get("tokens", 0) > 0:
+                calls_used += 1
         except Exception as exc:
             if not _is_rate_limit_err(exc) and "Simulated" in str(exc):
                 raise
+            if _is_rate_limit_err(exc):
+                stopped_on_rate_limit = True
+                rate_limit_error = str(exc)
+                break
             err_msg = str(exc)
-            rate_limited = _is_rate_limit_err(exc)
             ctx = rag.retrieve(g["question"])
             out = {
                 "answer": "",
@@ -345,6 +354,11 @@ def run_rag_llm_stage(
         "provider": llm.provider,
         "model": llm.model,
         "config": use_cfg,
+        "total_questions": len(golden),
+        "completed_questions": len(rows),
+        "calls_used": calls_used,
+        "stopped_on_rate_limit": stopped_on_rate_limit,
+        "rate_limit_error": rate_limit_error,
         "metrics": metrics,
         "cis": cis,
         "rows": rows,
@@ -357,6 +371,10 @@ def run_norag_stage(golden, client=None, checkpoint_path=None):
     done = _load_checkpoint(checkpoint_path)
 
     rows = []
+    calls_used = 0
+    stopped_on_rate_limit = False
+    rate_limit_error = None
+
     for idx, g in enumerate(golden):
         if idx in done:
             rows.append(done[idx])
@@ -367,9 +385,13 @@ def run_norag_stage(golden, client=None, checkpoint_path=None):
         rate_limited = False
         try:
             res = no_rag_answer(g["question"], client=llm)
+            calls_used += 1
         except Exception as exc:
+            if _is_rate_limit_err(exc):
+                stopped_on_rate_limit = True
+                rate_limit_error = str(exc)
+                break
             err_msg = str(exc)
-            rate_limited = _is_rate_limit_err(exc)
             res = {"answer": "", "abstained": True, "tokens": 0, "cost_usd": 0.0}
 
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -405,6 +427,11 @@ def run_norag_stage(golden, client=None, checkpoint_path=None):
         "system": "No-RAG LLM Baseline (no documents)",
         "provider": llm.provider,
         "model": llm.model,
+        "total_questions": len(golden),
+        "completed_questions": len(rows),
+        "calls_used": calls_used,
+        "stopped_on_rate_limit": stopped_on_rate_limit,
+        "rate_limit_error": rate_limit_error,
         "metrics": metrics,
         "cis": cis,
         "rows": rows,
@@ -419,6 +446,10 @@ def run_judge_stage(rag_rows, client=None, checkpoint_path=None):
     done = _load_checkpoint(checkpoint_path)
 
     rows = []
+    calls_used = 0
+    stopped_on_rate_limit = False
+    rate_limit_error = None
+
     for idx, r in enumerate(rag_rows):
         if idx in done:
             rows.append(done[idx])
@@ -439,9 +470,13 @@ def run_judge_stage(rag_rows, client=None, checkpoint_path=None):
         t0 = time.perf_counter()
         try:
             scored = judge_answer(r["question"], r["answer"], ctx_objs, client=llm)
+            calls_used += 1
         except Exception as exc:
+            if _is_rate_limit_err(exc):
+                stopped_on_rate_limit = True
+                rate_limit_error = str(exc)
+                break
             err_msg = str(exc)
-            rate_limited = _is_rate_limit_err(exc)
             scored = {"faithfulness": None, "relevance": None, "rationale": f"Error: {err_msg}", "tokens": 0, "cost_usd": 0.0}
         ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
@@ -470,16 +505,335 @@ def run_judge_stage(rag_rows, client=None, checkpoint_path=None):
         "system": "LLM-as-Judge (1-5 faithfulness & relevance)",
         "provider": llm.provider,
         "model": llm.model,
+        "total_questions": len(rag_rows),
+        "completed_questions": len(rows),
+        "calls_used": calls_used,
+        "stopped_on_rate_limit": stopped_on_rate_limit,
+        "rate_limit_error": rate_limit_error,
         "agreement_status": "NOT YET VALIDATED",
         "agreement_note": "Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv.",
         "faithfulness_1_to_5": bootstrap_ci(faith_vals, seed=1) if faith_vals else None,
         "relevance_1_to_5": bootstrap_ci(rel_vals, seed=2) if rel_vals else None,
         "tokens": sum(int(x.get("tokens", 0)) for x in rows),
         "cost_usd": round(sum(float(x.get("cost_usd", 0.0)) for x in rows), 6),
-        "rate_limit_hits": sum(int(bool(x.get("rate_limited"))) for x in rows),
+        "rate_limit_hits": sum(int(bool(x.get("rate_limited"))) for x in rows) + int(stopped_on_rate_limit),
         "errors": sum(1 for x in rows if x.get("error")),
         "rows": rows,
     }
+
+
+def _grouped_error_analysis(rag_rows):
+    groups = {
+        "bad retrieval": [],
+        "model ignored context": [],
+        "wrong refusal": [],
+        "answered out of scope": [],
+        "rate limit / api error": [],
+    }
+    for r in rag_rows:
+        cat = r.get("error_category") or classify_llm_error(r)
+        if not cat:
+            continue
+        groups.setdefault(cat, []).append(
+            {
+                "index": r.get("index"),
+                "question": r.get("question"),
+                "expected_doc": r.get("expected_doc"),
+                "expected_page": r.get("expected_page"),
+                "expected_evidence": r.get("expected_evidence", ""),
+                "answer": r.get("answer", ""),
+                "abstained": r.get("abstained"),
+                "recall_hit": r.get("recall_hit"),
+                "citation_ok": r.get("citation_ok"),
+                "error": r.get("error"),
+            }
+        )
+    return {
+        "total_errors": sum(len(v) for v in groups.values()),
+        "counts_by_cause": {k: len(v) for k, v in groups.items()},
+        "by_cause": groups,
+    }
+
+
+def build_llm_summary(
+    rag_res,
+    norag_res,
+    judge_res,
+    neural_variants=None,
+    results_json_path="results/results.json",
+    ablation_json_path="results/ablation.json",
+    out_dir="results",
+    min_interval_s=4.5,
+    max_retries=3,
+):
+    """Build combined LLM evaluation summary (results/llm_eval.* and headline_results.*)."""
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    neural_variants = list(neural_variants or [])
+
+    # Load offline extractive & neural offline baselines from committed Stage 3/5 results
+    offline_row = None
+    if os.path.isfile(results_json_path):
+        with open(results_json_path, encoding="utf-8") as f:
+            rj = json.load(f)
+        for name, m in rj.get("experiments", []):
+            if "reranker" in name or "final" in name:
+                offline_row = {
+                    "system": f"Offline Extractive RAG ({name})",
+                    "status": "REAL (measured)",
+                    "metrics": m,
+                    "cis": (rj.get("experiment_cis") or {}).get(name, {}),
+                }
+    best_offline_neural = None
+    if os.path.isfile(ablation_json_path):
+        with open(ablation_json_path, encoding="utf-8") as f:
+            ab = json.load(f)
+        for fac in ab.get("factors", []):
+            if fac.get("id") == "neural_models":
+                for row in fac.get("rows", []):
+                    if row.get("label") == "TF-IDF+SVD + CrossEncoder" and row.get("status") == "COMPLETED":
+                        m = row["metrics"]
+                        best_offline_neural = {
+                            "system": "Best Offline Neural RAG (TF-IDF+SVD + CrossEncoder)",
+                            "status": "REAL (measured)",
+                            "metrics": {k: v["mean"] for k, v in m.items()},
+                            "cis": {
+                                k: {"mean": v["mean"], "low": v.get("ci_low", v["mean"]), "high": v.get("ci_high", v["mean"]), "n": v.get("n", 0)}
+                                for k, v in m.items()
+                                if "mean" in v and v["mean"] is not None
+                            },
+                        }
+
+    def _entry_from_stage(stage_res, default_name):
+        if not stage_res:
+            return {"system": default_name, "status": "NOT YET RUN"}
+        m = stage_res["metrics"]
+        partial = bool(stage_res.get("stopped_on_rate_limit")) or (
+            stage_res.get("completed_questions", 0) < stage_res.get("total_questions", 0)
+        )
+        return {
+            "system": stage_res.get("system", default_name),
+            "status": "PARTIAL (rate limit)" if partial else "REAL (measured)",
+            "completed_questions": stage_res.get("completed_questions", len(stage_res.get("rows", []))),
+            "total_questions": stage_res.get("total_questions", len(stage_res.get("rows", []))),
+            "calls_used": stage_res.get("calls_used", 0),
+            "metrics": m,
+            "cis": stage_res.get("cis", {}),
+            "stopped_on_rate_limit": bool(stage_res.get("stopped_on_rate_limit")),
+            "rate_limit_error": stage_res.get("rate_limit_error"),
+        }
+
+    comparison_rows = [
+        _entry_from_stage(norag_res, "No-RAG LLM Baseline (no documents)"),
+    ]
+    if offline_row:
+        comparison_rows.append(offline_row)
+    if best_offline_neural:
+        comparison_rows.append(best_offline_neural)
+    comparison_rows.append(_entry_from_stage(rag_res, "LLM RAG (Hybrid + heuristic)"))
+
+    by_variant_name = {v["system"]: v for v in neural_variants}
+    for vname, _ in RAG_LLM_VARIANTS[1:]:
+        if vname in by_variant_name:
+            comparison_rows.append(_entry_from_stage(by_variant_name[vname], vname))
+        else:
+            comparison_rows.append(
+                {
+                    "system": vname,
+                    "status": "NOT YET RUN",
+                    "note": "Deferred until approved after core 241-call run",
+                }
+            )
+
+    error_analysis = _grouped_error_analysis(rag_res.get("rows", []) if rag_res else [])
+
+    total_calls = sum(
+        int((s or {}).get("calls_used", 0))
+        for s in ([rag_res, norag_res, judge_res] + neural_variants)
+    )
+    total_tokens = (
+        int((rag_res or {}).get("metrics", {}).get("tokens", 0))
+        + int((norag_res or {}).get("metrics", {}).get("tokens", 0))
+        + int((judge_res or {}).get("tokens", 0))
+        + sum(int(v.get("metrics", {}).get("tokens", 0)) for v in neural_variants)
+    )
+    total_cost = round(
+        float((rag_res or {}).get("metrics", {}).get("cost_usd", 0.0))
+        + float((norag_res or {}).get("metrics", {}).get("cost_usd", 0.0))
+        + float((judge_res or {}).get("cost_usd", 0.0))
+        + sum(float(v.get("metrics", {}).get("cost_usd", 0.0)) for v in neural_variants),
+        6,
+    )
+    rate_limit_hits = []
+    for label, st in [("rag_llm", rag_res), ("norag", norag_res), ("judge", judge_res)] + [
+        (v.get("system", "neural"), v) for v in neural_variants
+    ]:
+        if st and (st.get("stopped_on_rate_limit") or st.get("rate_limit_error")):
+            rate_limit_hits.append({"stage": label, "error": st.get("rate_limit_error")})
+
+    llm_run_note = {
+        "provider": (rag_res or norag_res or {}).get("provider", "gemini"),
+        "model": (rag_res or norag_res or {}).get("model", "gemini-3.5-flash-lite"),
+        "date": timestamp,
+        "settings": {
+            "temperature": 0.0,
+            "min_interval_s": min_interval_s,
+            "max_retries": max_retries,
+            "disk_cache": DEFAULT_CACHE_DIR,
+        },
+        "total_calls_used": total_calls,
+        "total_tokens": total_tokens,
+        "total_cost_usd": total_cost,
+        "rate_limit_hits": rate_limit_hits,
+    }
+
+    summary = {
+        "updated_at": timestamp,
+        "llm_run": llm_run_note,
+        "comparison": comparison_rows,
+        "judge": {
+            "status": "PARTIAL (rate limit)" if (judge_res and judge_res.get("stopped_on_rate_limit")) else ("REAL (measured)" if judge_res else "NOT YET RUN"),
+            "agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED"),
+            "agreement_note": (judge_res or {}).get("agreement_note", "NOT YET VALIDATED until human hand scores are returned."),
+            "faithfulness_1_to_5": (judge_res or {}).get("faithfulness_1_to_5"),
+            "relevance_1_to_5": (judge_res or {}).get("relevance_1_to_5"),
+            "tokens": (judge_res or {}).get("tokens", 0),
+            "cost_usd": (judge_res or {}).get("cost_usd", 0.0),
+            "calls_used": (judge_res or {}).get("calls_used", 0),
+        },
+        "judge_agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED"),
+        "error_analysis": error_analysis,
+    }
+
+    # Build markdown report
+    def _ci_txt(cis, m, key):
+        if key in cis and cis[key].get("n", 0) > 0:
+            return format_ci(cis[key])
+        return f"{m.get(key, 0.0):.2f}" if key in m else "—"
+
+    md_lines = [
+        "# FindSRM Live LLM Evaluation Report",
+        "",
+        f"_Generated: {timestamp}_",
+        "",
+        f"**LLM run note:** provider=`{llm_run_note['provider']}`, model=`{llm_run_note['model']}`, "
+        f"date=`{llm_run_note['date']}`, settings=`temperature=0.0, min_interval_s={min_interval_s}, max_retries={max_retries}`, "
+        f"calls_used=`{total_calls}`, total_tokens=`{total_tokens:,}`, cost=`${total_cost:.6f}`.",
+        "",
+        f"- **Judge Validation Status:** **{(judge_res or {}).get('agreement_status', 'NOT YET VALIDATED')}** — {(judge_res or {}).get('agreement_note', '')}",
+        f"- **Rate Limits Hit:** {rate_limit_hits if rate_limit_hits else 'None'}",
+        "",
+        "## Headline Comparison (95% Bootstrap CIs)",
+        "",
+        "| System | Status | Recall@k (95% CI) | Answer Acc (95% CI) | Citation Acc (95% CI) | Faithfulness | Abstain Acc (95% CI) | Hallucination (95% CI) | ms/q | Tokens | Cost |",
+        "|---|---|---|---|---|---|---|---|---|---|---:|",
+    ]
+    for r in comparison_rows:
+        if r["status"] == "NOT YET RUN":
+            md_lines.append(f"| {r['system']} | **NOT YET RUN** | — | — | — | — | — | — | — | — | — |")
+            continue
+        m = r["metrics"]
+        c = r.get("cis", {})
+        md_lines.append(
+            f"| {r['system']} | {r['status']} | {_ci_txt(c, m, 'recall_at_k')} | {_ci_txt(c, m, 'answer_acc')} | "
+            f"{_ci_txt(c, m, 'citation_acc')} | {m.get('faithfulness', 0.0):.2f} | {_ci_txt(c, m, 'abstain_acc')} | "
+            f"{_ci_txt(c, m, 'hallucination')} | {m.get('ms_per_q', 0.0):.1f} | {int(m.get('tokens', 0)):,} | ${m.get('cost_usd', 0.0):.4f} |"
+        )
+
+    if judge_res:
+        jf = judge_res.get("faithfulness_1_to_5")
+        jr = judge_res.get("relevance_1_to_5")
+        md_lines.extend(
+            [
+                "",
+                "## LLM-as-Judge (1–5 Rubric)",
+                "",
+                f"- **Faithfulness (1–5):** {format_ci(jf) if jf else '—'}",
+                f"- **Relevance (1–5):** {format_ci(jr) if jr else '—'}",
+                f"- **Human Agreement:** **NOT YET VALIDATED** (fill `data/hand_scores_template.csv`)",
+            ]
+        )
+
+    md_lines.extend(
+        [
+            "",
+            f"## LLM Error Analysis ({error_analysis['total_errors']} cases)",
+            "",
+            f"- **Counts by cause:** `{error_analysis['counts_by_cause']}`",
+            "",
+        ]
+    )
+    for cause, items in error_analysis["by_cause"].items():
+        if not items:
+            continue
+        md_lines.append(f"### {cause} ({len(items)})")
+        for it in items:
+            md_lines.append(f"- **Q:** {it['question']} | **Expected:** `{it['expected_doc']} p.{it['expected_page']}` | **Answer:** {str(it['answer'])[:160]}")
+        md_lines.append("")
+
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "llm_eval.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+    with open(os.path.join(out_dir, "llm_eval.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(md_lines) + "\n")
+
+    # Update headline_results.json and headline_results.md cleanly when writing to results/
+    if os.path.abspath(out_dir) == os.path.abspath("results"):
+        _write_updated_headline(summary, out_dir=out_dir)
+
+    return summary
+
+
+def _write_updated_headline(summary, out_dir="results"):
+    headline_rows = []
+    for r in summary["comparison"]:
+        if r["status"] == "NOT YET RUN":
+            headline_rows.append({"system": r["system"], "status": "NOT YET RUN", "note": r.get("note", "")})
+        else:
+            m = r["metrics"]
+            headline_rows.append(
+                {
+                    "system": r["system"],
+                    "status": r["status"],
+                    "recall_at_k": round(float(m.get("recall_at_k", 0.0)), 4),
+                    "mrr": round(float(m.get("mrr", 0.0)), 4),
+                    "answer_acc": round(float(m.get("answer_acc", 0.0)), 4),
+                    "citation_acc": round(float(m.get("citation_acc", 0.0)), 4),
+                    "abstain_acc": round(float(m.get("abstain_acc", 0.0)), 4),
+                    "hallucination": round(float(m.get("hallucination", 0.0)), 4),
+                    "ms_per_q": round(float(m.get("ms_per_q", 0.0)), 2),
+                }
+            )
+    j = summary["judge"]
+    headline_rows.append(
+        {
+            "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
+            "status": f"{j['status']} — Agreement {j['agreement_status']}",
+            "note": j["agreement_note"],
+        }
+    )
+
+    md_lines = [
+        "# FindSRM Headline Comparison",
+        "",
+        f"_Generated: {summary['updated_at']} | Model: `{summary['llm_run']['model']}`_",
+        "",
+        "| System | Status | recall_at_k | mrr | answer_acc | citation_acc | abstain_acc | hallucination | ms_per_q |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for r in headline_rows:
+        if r["status"] == "NOT YET RUN" or "recall_at_k" not in r:
+            md_lines.append(f"| {r['system']} | **{r['status']}** | — | — | — | — | — | — | — |")
+        else:
+            md_lines.append(
+                f"| {r['system']} | {r['status']} | {r['recall_at_k']:.2f} | {r['mrr']:.2f} | "
+                f"{r['answer_acc']:.2f} | {r['citation_acc']:.2f} | {r['abstain_acc']:.2f} | "
+                f"{r['hallucination']:.2f} | {r['ms_per_q']:.1f} |"
+            )
+
+    with open(os.path.join(out_dir, "headline_results.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(md_lines) + "\n")
+    with open(os.path.join(out_dir, "headline_results.json"), "w", encoding="utf-8") as f:
+        json.dump({"updated_at": summary["updated_at"], "rows": headline_rows}, f, indent=2)
 
 
 def create_hand_scores_template(rag_rows, out_path="data/hand_scores_template.csv", sample_size=15, seed=42):
@@ -621,6 +975,24 @@ def main():
             json.dump(res, f, indent=2)
         create_hand_scores_template(rag_data["rows"], out_path="data/hand_scores_template.csv", sample_size=15, seed=42)
         print("Saved results/judge_results.json and data/hand_scores_template.csv")
+    elif args.stage == "summarize":
+        def _load_opt(p):
+            return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
+
+        rag_data = _load_opt("results/llm_rag_results.json")
+        norag_data = _load_opt("results/llm_norag_results.json")
+        judge_data = _load_opt("results/judge_results.json")
+        neural_data = _load_opt("results/llm_rag_neural_results.json")
+        summary = build_llm_summary(
+            rag_data,
+            norag_data,
+            judge_data,
+            neural_variants=(neural_data or {}).get("variants", []),
+            min_interval_s=args.min_interval,
+            max_retries=args.max_retries,
+        )
+        print("Saved results/llm_eval.json, results/llm_eval.md, and updated headline_results.*")
+        print(f"Total calls used: {summary['llm_run']['total_calls_used']}, tokens: {summary['llm_run']['total_tokens']}")
 
 
 if __name__ == "__main__":
