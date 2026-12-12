@@ -351,7 +351,8 @@ class RAG:
         conf = calibrate_confidence(top_cov, top_rerank, has_conflict=bool(conflicts), abstained=False)
 
         client = self.llm_client or LLMClient()
-        use_llm = client.is_enabled() and not os.getenv("RAG_OFFLINE")
+        force_offline = os.getenv("RAG_OFFLINE", "").strip().lower() in ("1", "true", "yes")
+        use_llm = client.is_enabled() and not force_offline
         if use_llm:
             llm_out = strict_llm_answer(query, scan_chunks if conflicts else ctx, client=client)
             latency_ms = round((time.perf_counter() - t0) * 1000, 1)

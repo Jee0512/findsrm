@@ -182,7 +182,8 @@ class LLMClient:
         self._last_call_ts = 0.0
 
     def is_enabled(self):
-        return self.provider != "none" and os.getenv("RAG_OFFLINE", "") != "1"
+        force_offline = os.getenv("RAG_OFFLINE", "").strip().lower() in ("1", "true", "yes")
+        return self.provider != "none" and not force_offline
 
     def estimate_call(self, system, user, max_tokens=300):
         in_tok = estimate_tokens(system) + estimate_tokens(user)

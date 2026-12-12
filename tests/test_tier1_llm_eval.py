@@ -195,3 +195,26 @@ def test_rate_limit_stops_cleanly_without_looping_and_summary_builds(tmp_path, m
     assert "NOT YET VALIDATED" in md_text
     assert "LLM run" in md_text
 
+
+def test_rag_pipeline_respects_rag_offline_zero_string(tmp_path, monkeypatch):
+    from src.pipeline import RAG
+
+    monkeypatch.setenv("RAG_OFFLINE", "0")
+    called = {"n": 0}
+
+    def handler(system, user, model, max_tokens):
+        called["n"] += 1
+        return "Minimum attendance is 75% [1]."
+
+    client = LLMClient(
+        provider="fake",
+        model="fake-v1",
+        usage_path=str(tmp_path / "u.jsonl"),
+        fake_provider=FakeLLMProvider(handler=handler),
+    )
+    rag = RAG(docs_dir="data/docs", include_samples=False, llm_client=client)
+    out = rag.ask("What is the minimum attendance required to write the end semester exam?", batch="2020")
+    assert called["n"] == 1
+    assert out["tokens"] > 0
+
+
