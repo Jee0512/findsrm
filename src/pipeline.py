@@ -14,6 +14,7 @@ from .ingest import build_chunks
 from .llm import LLMClient
 from .rerank import cross_encoder_rerank, rerank_chunks, rerank_score
 from .retrieval import BM25, Dense, MiniLMDense, coverage, rrf
+from .stats import calibrate_confidence
 
 DEFAULT = dict(
     chunking="paragraph",
@@ -263,6 +264,7 @@ class RAG:
 
         if not ctx or top_cov < self.cfg["min_coverage"] or top_rerank < self.cfg.get("min_score", 0.0):
             latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+            conf = calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True)
             return dict(
                 answer="I don't know. The public documents do not cover this.",
                 abstained=True,
@@ -275,7 +277,9 @@ class RAG:
                 citations=[],
                 conflicts=[],
                 freshness=assess_freshness([]),
+                confidence=conf,
                 context=ctx,
+                retrieved_context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
                 tokens=0,
@@ -317,7 +321,9 @@ class RAG:
                 citations=[],
                 conflicts=[],
                 freshness=assess_freshness([]),
+                confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
                 context=[],
+                retrieved_context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
                 tokens=0,
@@ -342,6 +348,7 @@ class RAG:
                 scan_chunks.append(pc)
                 seen_ids.add(pc.id)
         conflicts = detect_conflicts(query, scan_chunks)
+        conf = calibrate_confidence(top_cov, top_rerank, has_conflict=bool(conflicts), abstained=False)
 
         client = self.llm_client or LLMClient()
         use_llm = client.is_enabled() and not os.getenv("RAG_OFFLINE")
@@ -361,7 +368,9 @@ class RAG:
                     citations=[],
                     conflicts=[],
                     freshness=assess_freshness([]),
+                    confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
                     context=ctx,
+                    retrieved_context=ctx,
                     latency=latency_ms,
                     request_id=request_id,
                     tokens=llm_out["tokens"],
@@ -380,7 +389,9 @@ class RAG:
                 citations=llm_out.get("citations", []),
                 conflicts=conflicts,
                 freshness=assess_freshness(used_ctx),
+                confidence=conf,
                 context=used_ctx,
+                retrieved_context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
                 tokens=llm_out["tokens"],
@@ -410,7 +421,9 @@ class RAG:
             citations=cited_out["citations"],
             conflicts=conflicts,
             freshness=assess_freshness(cited_ctx),
+            confidence=conf,
             context=out_ctx,
+            retrieved_context=ctx,
             latency=latency_ms,
             request_id=request_id,
             tokens=0,

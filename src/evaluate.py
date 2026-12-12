@@ -15,6 +15,7 @@ os.environ.setdefault("RAG_OFFLINE", "1")  # deterministic offline generator unl
 
 from .generate import verify_citations_contain_evidence
 from .pipeline import DEFAULT, RAG
+from .stats import compute_experiment_cis, extract_metric_series, format_ci, paired_bootstrap_test
 from .text import content_tokens
 
 EXPERIMENTS = [
@@ -146,7 +147,7 @@ def run(cfg, golden, include_samples=False):
 
         if g["answerable"]:
             n_ans += 1
-            ctx = rag.retrieve(g["question"], k)
+            ctx = out.get("retrieved_context") if out.get("retrieved_context") is not None else rag.retrieve(g["question"], k)
             reqs = _required_evidences(g)
             hit_all = all(any(ev in _norm(c.text) for c in ctx) for ev in reqs)
             primary = reqs[0] if reqs else ""
@@ -338,6 +339,44 @@ def eval_batch_accuracy(rag, batch_cases):
     }
 
 
+def paired_suite_comparisons(named_per_q, metrics=("answer_acc", "recall_at_k", "citation_acc", "abstain_acc"), n_resamples=2000, seed=0):
+    """Run paired bootstrap comparisons across consecutive experiment stages."""
+    comps = []
+    for i in range(len(named_per_q) - 1):
+        name_a, pq_a = named_per_q[i]
+        name_b, pq_b = named_per_q[i + 1]
+        for m in metrics:
+            sa = extract_metric_series(pq_a, m)
+            sb = extract_metric_series(pq_b, m)
+            res = paired_bootstrap_test(sa, sb, n_resamples=n_resamples, seed=seed + i)
+            comps.append({"from": name_a, "to": name_b, "metric": m, **res})
+    return comps
+
+
+def format_ci_table(named_cis):
+    cols = ("recall_at_k", "mrr", "answer_acc", "citation_acc", "abstain_acc", "hallucination")
+    head = "| experiment | " + " | ".join(f"{c} (95% CI)" for c in cols) + " |\n|" + "---|" * (len(cols) + 1)
+    lines = [head]
+    for name, cis in named_cis:
+        cells = [format_ci(cis[c]) for c in cols]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def format_comparisons_markdown(comps):
+    lines = [
+        "| Comparison | Metric | n | Delta (B - A) | 95% Paired CI | p-value | Significant? | Note |",
+        "|---|---|---:|---:|---|---:|---|---|",
+    ]
+    for c in comps:
+        sig_txt = "**Yes**" if c["significant"] else "No"
+        lines.append(
+            f"| {c['from']} -> {c['to']} | {c['metric']} | {c['n_pairs']} | "
+            f"{c['delta']:+.3f} | [{c['ci_low']:+.3f}, {c['ci_high']:+.3f}] | {c['p_value']:.4f} | {sig_txt} | {c['note']} |"
+        )
+    return "\n".join(lines)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -348,35 +387,53 @@ def main():
     exps = [("default config", {})] if a.quick else EXPERIMENTS
 
     rows = []
+    named_cis = []
+    named_per_q = []
     last_failures = []
     last_per_q = []
     last_name = ""
     for n, c in exps:
         metrics, failures, per_q = run({**DEFAULT, **c}, golden, include_samples=a.include_samples)
         rows.append((n, metrics))
+        named_cis.append((n, compute_experiment_cis(per_q)))
+        named_per_q.append((n, per_q))
         last_failures = failures
         last_per_q = per_q
         last_name = n
 
+    comps = paired_suite_comparisons(named_per_q) if len(named_per_q) >= 2 else []
+
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     md_table = table(rows)
+    ci_md = format_ci_table(named_cis)
+    comp_md = format_comparisons_markdown(comps) if comps else "_Single experiment (--quick); no paired comparisons._"
     failure_md = format_failure_report(last_failures, last_name)
 
     n_ans = sum(1 for g in golden if g["answerable"])
     n_multi = sum(1 for g in golden if g.get("multi_fact") or g.get("category") == "multi-fact")
     n_un = sum(1 for g in golden if not g["answerable"])
+    power_note = (
+        f"_Statistical Power Note: Answerable metrics are paired over `n={n_ans}` questions and abstention/hallucination "
+        f"metrics over `n={n_un}` unanswerable questions. Differences smaller than ~8–10% on `n={n_ans}` or ~25% on `n={n_un}` "
+        f"commonly have 95% paired CIs overlapping zero and are honestly reported as NOT statistically significant._"
+    )
     summary_line = (
         f"_Last updated: {timestamp} | Golden set: `{a.golden}` ({len(golden)} questions: "
         f"{n_ans} answerable incl. {n_multi} multi-fact, {n_un} unanswerable) | "
         f"include_samples={a.include_samples}_"
     )
 
-    full_md = f"# FindSRM Evaluation Results\n\n{summary_line}\n\n{md_table}\n\n{failure_md}\n"
+    full_md = (
+        f"# FindSRM Evaluation Results\n\n{summary_line}\n\n{md_table}\n\n"
+        f"## Metrics with 95% Bootstrap Confidence Intervals\n\n{ci_md}\n\n"
+        f"## Paired Bootstrap Significance Tests\n\n{power_note}\n\n{comp_md}\n\n"
+        f"{failure_md}\n"
+    )
     print(summary_line)
     print()
     print(md_table)
     print()
-    print(failure_md)
+    print(comp_md)
 
     os.makedirs("results", exist_ok=True)
     with open("results/results.md", "w", encoding="utf-8") as f:
@@ -394,6 +451,9 @@ def main():
                     "unanswerable": n_un,
                 },
                 "experiments": rows,
+                "experiment_cis": dict(named_cis),
+                "paired_comparisons": comps,
+                "power_note": power_note,
                 "final_experiment": last_name,
                 "final_failures": last_failures,
                 "per_question": last_per_q,
