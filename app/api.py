@@ -213,6 +213,43 @@ class CitationOut(BaseModel):
     highlight_end: int
 
 
+class ConflictVersionOut(BaseModel):
+    chunk_idx: int
+    chunk_id: str
+    doc: str
+    title: str = ""
+    page: int = 1
+    url: str = ""
+    updated: str = ""
+    regulation_year: str = "All"
+    programme: str = "All"
+    values: list[str] = Field(default_factory=list)
+    sentence: str = ""
+
+
+class ConflictOut(BaseModel):
+    summary: str
+    overlap: float
+    versions: list[ConflictVersionOut] = Field(default_factory=list)
+
+
+class StaleSourceOut(BaseModel):
+    doc: str
+    title: str = ""
+    updated: str = ""
+    age_days: int = 0
+
+
+class FreshnessOut(BaseModel):
+    latest_updated: str = ""
+    oldest_updated: str = ""
+    max_age_days: int = 0
+    stale_limit_days: int = 180
+    is_stale: bool = False
+    stale_sources: list[StaleSourceOut] = Field(default_factory=list)
+    warning: str = ""
+
+
 class AskResponse(BaseModel):
     answer: str
     abstained: bool
@@ -222,6 +259,8 @@ class AskResponse(BaseModel):
     batch_note: str = ""
     sources: list[SourceOut]
     citations: list[CitationOut] = Field(default_factory=list)
+    conflicts: list[ConflictOut] = Field(default_factory=list)
+    freshness: FreshnessOut = Field(default_factory=FreshnessOut)
     context: list[ContextChunkOut]
     latency_ms: float
     request_id: str
@@ -292,6 +331,8 @@ def ask(payload: AskRequest):
     )
 
     citations = [CitationOut(**cit) for cit in out.get("citations", [])]
+    conflicts = [ConflictOut(**cf) for cf in out.get("conflicts", [])]
+    freshness = FreshnessOut(**(out.get("freshness") or {}))
 
     return AskResponse(
         answer=out["answer"],
@@ -302,6 +343,8 @@ def ask(payload: AskRequest):
         batch_note=out.get("batch_note", ""),
         sources=sources,
         citations=citations,
+        conflicts=conflicts,
+        freshness=freshness,
         context=context,
         latency_ms=latency_ms,
         request_id=request_id,

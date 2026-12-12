@@ -8,6 +8,7 @@ import re
 import time
 import uuid
 
+from .conflict import assess_freshness, build_conflict_answer, detect_conflicts
 from .generate import cited_extractive_answer, extractive_answer, strict_llm_answer
 from .ingest import build_chunks
 from .llm import LLMClient
@@ -272,6 +273,8 @@ class RAG:
                 sources=[],
                 source_docs=[],
                 citations=[],
+                conflicts=[],
+                freshness=assess_freshness([]),
                 context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
@@ -312,6 +315,8 @@ class RAG:
                 sources=[],
                 source_docs=[],
                 citations=[],
+                conflicts=[],
+                freshness=assess_freshness([]),
                 context=[],
                 latency=latency_ms,
                 request_id=request_id,
@@ -329,10 +334,19 @@ class RAG:
                     f"showing the closest available document ({top_year} {prog}). Confirm with your department if regulations changed."
                 )
 
+        # Conflict check across top retrieved chunks and high-relevance candidates
+        scan_chunks = list(ctx)
+        seen_ids = {c.id for c in scan_chunks}
+        for pc in pool_ctx[:6]:
+            if pc.id not in seen_ids and coverage(query, pc.text) >= self.cfg["min_coverage"]:
+                scan_chunks.append(pc)
+                seen_ids.add(pc.id)
+        conflicts = detect_conflicts(query, scan_chunks)
+
         client = self.llm_client or LLMClient()
         use_llm = client.is_enabled() and not os.getenv("RAG_OFFLINE")
         if use_llm:
-            llm_out = strict_llm_answer(query, ctx, client=client)
+            llm_out = strict_llm_answer(query, scan_chunks if conflicts else ctx, client=client)
             latency_ms = round((time.perf_counter() - t0) * 1000, 1)
             if llm_out["abstained"]:
                 return dict(
@@ -345,12 +359,15 @@ class RAG:
                     sources=[],
                     source_docs=[],
                     citations=[],
+                    conflicts=[],
+                    freshness=assess_freshness([]),
                     context=ctx,
                     latency=latency_ms,
                     request_id=request_id,
                     tokens=llm_out["tokens"],
                     cost_usd=llm_out["cost_usd"],
                 )
+            used_ctx = scan_chunks if conflicts else ctx
             return dict(
                 answer=llm_out["answer"],
                 abstained=False,
@@ -358,19 +375,28 @@ class RAG:
                 available_batches=self.batches(),
                 applied_batch=eff_batch,
                 batch_note=batch_note,
-                sources=self._chunk_sources(ctx),
-                source_docs=self._unique_source_docs(ctx),
+                sources=self._chunk_sources(used_ctx),
+                source_docs=self._unique_source_docs(used_ctx),
                 citations=llm_out.get("citations", []),
-                context=ctx,
+                conflicts=conflicts,
+                freshness=assess_freshness(used_ctx),
+                context=used_ctx,
                 latency=latency_ms,
                 request_id=request_id,
                 tokens=llm_out["tokens"],
                 cost_usd=llm_out["cost_usd"],
             )
 
-        cited_out = self._cited_extractive(query, ctx)
-        cited_ids = {c["chunk_id"] for c in cited_out["citations"]}
-        cited_ctx = [c for c in ctx if c.id in cited_ids] or ctx
+        if conflicts:
+            cited_out = build_conflict_answer(conflicts, scan_chunks)
+            cited_ids = {c["chunk_id"] for c in cited_out["citations"]}
+            cited_ctx = [c for c in scan_chunks if c.id in cited_ids] or scan_chunks
+            out_ctx = cited_ctx
+        else:
+            cited_out = self._cited_extractive(query, ctx)
+            cited_ids = {c["chunk_id"] for c in cited_out["citations"]}
+            cited_ctx = [c for c in ctx if c.id in cited_ids] or ctx
+            out_ctx = ctx
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return dict(
             answer=cited_out["answer"],
@@ -382,7 +408,9 @@ class RAG:
             sources=self._chunk_sources(cited_ctx),
             source_docs=self._unique_source_docs(cited_ctx),
             citations=cited_out["citations"],
-            context=ctx,
+            conflicts=conflicts,
+            freshness=assess_freshness(cited_ctx),
+            context=out_ctx,
             latency=latency_ms,
             request_id=request_id,
             tokens=0,
