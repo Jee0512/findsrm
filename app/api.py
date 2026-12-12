@@ -28,9 +28,85 @@ logging.basicConfig(
 logger = logging.getLogger("findsrm.api")
 
 FEEDBACK_PATH = os.getenv("FEEDBACK_PATH", "data/feedback.jsonl")
+RESULTS_DIR = os.getenv("RESULTS_DIR", "results")
 RATE_LIMIT_MAX = int(os.getenv("RATE_LIMIT_MAX", "20"))
 RATE_LIMIT_WINDOW = int(os.getenv("RATE_LIMIT_WINDOW", "60"))
 STATIC_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "static")
+
+
+class RuntimeMetrics:
+    """Thread-safe in-memory counters and bounded latency quantiles for /metrics."""
+
+    def __init__(self, window_size: int = 1000):
+        self._lock = threading.Lock()
+        self._window_size = window_size
+        self.reset()
+
+    def reset(self) -> None:
+        with self._lock:
+            self.started_at = time.monotonic()
+            self.requests_total = 0
+            self.abstained_total = 0
+            self.rejected_total = 0
+            self.rate_limited_total = 0
+            self.feedback_up = 0
+            self.feedback_down = 0
+            self.latencies_ms: deque[float] = deque(maxlen=self._window_size)
+
+    def record_ask(self, abstained: bool, latency_ms: float) -> None:
+        with self._lock:
+            self.requests_total += 1
+            if abstained:
+                self.abstained_total += 1
+            self.latencies_ms.append(float(latency_ms))
+
+    def record_reject(self) -> None:
+        with self._lock:
+            self.rejected_total += 1
+
+    def record_rate_limit(self) -> None:
+        with self._lock:
+            self.rate_limited_total += 1
+
+    def record_feedback(self, rating: str) -> None:
+        with self._lock:
+            if rating == "up":
+                self.feedback_up += 1
+            else:
+                self.feedback_down += 1
+
+    @staticmethod
+    def _percentile(sorted_vals: list[float], pct: float) -> float:
+        if not sorted_vals:
+            return 0.0
+        idx = min(len(sorted_vals) - 1, max(0, int((pct / 100.0) * len(sorted_vals) + 0.999999) - 1))
+        return round(sorted_vals[idx], 2)
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            vals = sorted(self.latencies_ms)
+            avg_ms = round(sum(vals) / len(vals), 2) if vals else 0.0
+            return {
+                "requests_total": self.requests_total,
+                "abstained_total": self.abstained_total,
+                "abstain_rate": round(self.abstained_total / self.requests_total, 4) if self.requests_total else 0.0,
+                "rejected_total": self.rejected_total,
+                "rate_limited_total": self.rate_limited_total,
+                "feedback_up": self.feedback_up,
+                "feedback_down": self.feedback_down,
+                "p50_ms": self._percentile(vals, 50),
+                "p95_ms": self._percentile(vals, 95),
+                "avg_ms": avg_ms,
+                "uptime_s": round(time.monotonic() - self.started_at, 1),
+            }
+
+
+runtime_metrics = RuntimeMetrics()
+
+
+def reset_runtime_metrics() -> None:
+    """Reset runtime counters/latencies (used by API tests)."""
+    runtime_metrics.reset()
 
 
 class SlidingWindowRateLimiter:
@@ -51,6 +127,7 @@ class SlidingWindowRateLimiter:
                 q.popleft()
             if len(q) >= self.max_requests:
                 retry_after = max(1, int(self.window_seconds - (now - q[0])))
+                runtime_metrics.record_rate_limit()
                 raise HTTPException(
                     status_code=429,
                     detail="Rate limit exceeded (max 20 requests per minute). Please wait a moment.",
@@ -134,12 +211,14 @@ def ask(payload: AskRequest):
     question = payload.question.strip()
     ok, reason = check_user_question(question)
     if not ok:
+        runtime_metrics.record_reject()
         status = 422 if reason == "Question must not be empty." else 400
         raise HTTPException(status_code=status, detail=reason)
 
     out = rag.ask(question, topic=payload.topic)
     request_id = out["request_id"]
     latency_ms = out["latency"]
+    runtime_metrics.record_ask(out["abstained"], latency_ms)
 
     sources = [
         SourceOut(
@@ -194,26 +273,53 @@ def feedback(payload: FeedbackRequest):
     os.makedirs(os.path.dirname(FEEDBACK_PATH) or ".", exist_ok=True)
     with open(FEEDBACK_PATH, "a", encoding="utf-8") as f:
         f.write(json.dumps(record) + "\n")
+    runtime_metrics.record_feedback(payload.rating)
     logger.info("feedback request_id=%s rating=%s", payload.request_id, payload.rating)
     return {"status": "ok", "request_id": payload.request_id}
+
+
+def _read_json_if_exists(filename: str):
+    path = os.path.join(RESULTS_DIR, filename)
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
 
 
 @app.get("/health")
 def health():
     docs = {c.doc for c in rag.chunks}
-    offline = not bool(os.getenv("ANTHROPIC_API_KEY") and not os.getenv("RAG_OFFLINE"))
+    provider = os.getenv("LLM_PROVIDER", "none").strip().lower() or "none"
+    force_offline = os.getenv("RAG_OFFLINE", "").strip().lower() in ("1", "true", "yes")
+    offline = force_offline or provider == "none"
     return {
         "status": "ok",
         "chunks": len(rag.chunks),
         "docs": len(docs),
         "topics": rag.topics(),
         "offline": offline,
+        "llm_provider": "none" if offline else provider,
     }
 
 
 @app.get("/topics")
 def topics():
     return {"topics": rag.topics()}
+
+
+@app.get("/metrics")
+def metrics():
+    return runtime_metrics.snapshot()
+
+
+@app.get("/api/evaluation")
+def evaluation():
+    return {
+        "headline": _read_json_if_exists("headline_results.json"),
+        "results": _read_json_if_exists("results.json"),
+        "ablation": _read_json_if_exists("ablation.json"),
+        "failures": _read_json_if_exists("failure_report.json"),
+    }
 
 
 if os.path.isdir(STATIC_DIR):
