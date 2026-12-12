@@ -71,3 +71,14 @@ def test_ci_workflow_and_requirements_are_lightweight_and_secret_free():
         assert token in wf
     assert "ANTHROPIC_API_KEY" not in wf
     assert "GEMINI_API_KEY" not in wf
+
+
+def test_readme_has_ci_badge_and_coverage_section():
+    import os
+
+    assert os.path.isfile("README.md")
+    readme = open("README.md", encoding="utf-8").read()
+    assert "Jee0512/findsrm/actions/workflows/ci.yml" in readme
+    assert "What CI Covers" in readme
+    assert "What CI Cannot Cover" in readme
+    assert "NOT YET RUN" in readme
