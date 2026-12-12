@@ -14,8 +14,10 @@ Safety controls:
 """
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.request
@@ -34,7 +36,40 @@ PRICING_PER_1M = {
     "claude-sonnet-4-5": (3.00, 15.00),
     "gemini-2.5-flash": (0.00, 0.00),
     "gemini-2.0-flash": (0.00, 0.00),
+    "gemini-3.5-flash-lite": (0.00, 0.00),
 }
+
+
+def load_env_file(path=".env", override=False):
+    """Load key=value pairs from a .env file into os.environ without printing secrets."""
+    loaded = {}
+    if not path or not os.path.isfile(path):
+        return loaded
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            k = k.strip()
+            v = v.strip()
+            if len(v) >= 2 and v[0] == v[-1] and v[0] in ('"', "'"):
+                v = v[1:-1]
+            loaded[k] = v
+            if override or not os.environ.get(k):
+                os.environ[k] = v
+    return loaded
+
+
+def _mask_secrets(text):
+    """Mask API keys or query-string secrets before raising or printing error details."""
+    out = str(text or "")
+    for env_key in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        secret = os.getenv(env_key, "").strip()
+        if secret:
+            out = out.replace(secret, "***MASKED***")
+    out = re.sub(r"([?&]key=)[^&\s\"']+", r"\1***MASKED***", out)
+    return out
 
 
 class SpendingCapError(RuntimeError):
@@ -55,6 +90,7 @@ class LLMResponse:
     total_tokens: int
     cost_usd: float
     dry_run: bool = False
+    cached: bool = False
 
 
 def estimate_tokens(text):
@@ -103,7 +139,7 @@ class FakeLLMProvider:
 
 
 class LLMClient:
-    """Unified LLM wrapper enforcing provider selection, spending cap, dry-run, retries, and logging."""
+    """Unified LLM wrapper enforcing provider selection, .env loading, spending cap, dry-run, caching, pacing, retries, and logging."""
 
     def __init__(
         self,
@@ -114,7 +150,20 @@ class LLMClient:
         dry_run=None,
         usage_path="results/llm_usage.jsonl",
         fake_provider=None,
+        cache_dir=None,
+        min_interval_s=None,
+        env_path=None,
     ):
+        if env_path is not None:
+            load_env_file(env_path)
+        elif (
+            not os.getenv("PYTEST_CURRENT_TEST")
+            and os.getenv("RAG_OFFLINE", "").strip().lower() not in ("1", "true", "yes")
+            and provider not in ("fake", "none")
+            and os.path.isfile(".env")
+        ):
+            load_env_file(".env")
+
         self.provider = (provider or os.getenv("LLM_PROVIDER", "none")).strip().lower()
         self.model = model or os.getenv("LLM_MODEL") or (
             os.getenv("OLLAMA_MODEL", DEFAULT_MODELS["ollama"])
@@ -126,6 +175,11 @@ class LLMClient:
         self.dry_run = bool(dry_run if dry_run is not None else os.getenv("LLM_DRY_RUN", "0") == "1")
         self.usage_path = usage_path
         self.fake_provider = fake_provider
+        self.cache_dir = cache_dir if cache_dir is not None else (os.getenv("LLM_CACHE_DIR", "").strip() or None)
+        self.min_interval_s = float(
+            min_interval_s if min_interval_s is not None else os.getenv("LLM_MIN_INTERVAL_S", "0.0")
+        )
+        self._last_call_ts = 0.0
 
     def is_enabled(self):
         return self.provider != "none" and os.getenv("RAG_OFFLINE", "") != "1"
@@ -230,9 +284,47 @@ class LLMClient:
             int(data.get("eval_count", estimate_tokens(text))),
         )
 
+    def _cache_file(self, system, user, max_tokens):
+        if not self.cache_dir:
+            return None
+        payload = json.dumps(
+            {
+                "provider": self.provider,
+                "model": self.model,
+                "system": system,
+                "user": user,
+                "max_tokens": max_tokens,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+        digest = hashlib.sha256(payload).hexdigest()
+        return os.path.join(self.cache_dir, f"{self.provider}_{digest}.json")
+
+    def _pace(self):
+        if self.min_interval_s > 0 and self._last_call_ts > 0:
+            elapsed = time.monotonic() - self._last_call_ts
+            if elapsed < self.min_interval_s:
+                time.sleep(self.min_interval_s - elapsed)
+
     def generate(self, system, user, max_tokens=300, purpose="generate", confirm_fn=None):
         if self.provider == "none":
             raise LLMUnavailableError("LLM_PROVIDER is 'none' (offline mode). Set LLM_PROVIDER=gemini|anthropic|ollama.")
+
+        cache_path = None if self.dry_run else self._cache_file(system, user, max_tokens)
+        if cache_path and os.path.isfile(cache_path):
+            with open(cache_path, encoding="utf-8") as f:
+                cached = json.load(f)
+            return LLMResponse(
+                text=cached["text"],
+                provider=cached["provider"],
+                model=cached["model"],
+                input_tokens=int(cached["input_tokens"]),
+                output_tokens=int(cached["output_tokens"]),
+                total_tokens=int(cached["total_tokens"]),
+                cost_usd=float(cached["cost_usd"]),
+                dry_run=False,
+                cached=True,
+            )
 
         est_in, est_out, est_cost = self.estimate_call(system, user, max_tokens=max_tokens)
         spent = get_cumulative_spend(self.usage_path)
@@ -269,7 +361,9 @@ class LLMClient:
         last_err = None
         for attempt in range(self.max_retries + 1):
             try:
+                self._pace()
                 text, in_tok, out_tok = fn(system, user, max_tokens)
+                self._last_call_ts = time.monotonic()
                 cost = compute_cost_usd(self.model, in_tok, out_tok, provider=self.provider)
                 resp = LLMResponse(
                     text=text.strip(),
@@ -280,10 +374,51 @@ class LLMClient:
                     total_tokens=in_tok + out_tok,
                     cost_usd=cost,
                     dry_run=False,
+                    cached=False,
                 )
                 self._log_usage(resp, purpose)
+                if cache_path:
+                    os.makedirs(self.cache_dir, exist_ok=True)
+                    tmp_p = f"{cache_path}.tmp"
+                    with open(tmp_p, "w", encoding="utf-8") as f:
+                        json.dump(
+                            {
+                                "text": resp.text,
+                                "provider": resp.provider,
+                                "model": resp.model,
+                                "input_tokens": resp.input_tokens,
+                                "output_tokens": resp.output_tokens,
+                                "total_tokens": resp.total_tokens,
+                                "cost_usd": resp.cost_usd,
+                            },
+                            f,
+                            ensure_ascii=False,
+                        )
+                    os.replace(tmp_p, cache_path)
                 return resp
-            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError) as exc:
+            except urllib.error.HTTPError as exc:
+                self._last_call_ts = time.monotonic()
+                raw_body = ""
+                try:
+                    raw_body = exc.read().decode("utf-8", "replace")
+                except Exception:
+                    pass
+                safe_body = _mask_secrets(raw_body)
+                if exc.code == 404:
+                    raise LLMUnavailableError(
+                        f"Model {self.model!r} was not found or is unavailable for provider {self.provider!r} "
+                        f"(HTTP 404). Check LLM_MODEL in .env. Details: {safe_body}"
+                    ) from None
+                last_err = urllib.error.HTTPError(
+                    _mask_secrets(exc.url), exc.code, _mask_secrets(exc.msg), exc.hdrs, None
+                )
+                if exc.code in (429, 500, 502, 503, 504) and attempt < self.max_retries:
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    delay = float(retry_after) if (retry_after and retry_after.isdigit()) else max(1.0, self.min_interval_s) * (2**attempt)
+                    time.sleep(delay)
+                    continue
+                raise RuntimeError(f"HTTP {exc.code} from {self.provider} ({self.model}): {safe_body}") from None
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 last_err = exc
                 if attempt < self.max_retries:
                     time.sleep(0.5 * (2**attempt))

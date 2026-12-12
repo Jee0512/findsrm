@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from src.chunking import Chunk
 from src.generate import no_rag_answer, strict_llm_answer
 from src.judge import compare_scores, judge_answer, pearson_r, run_no_rag_baseline, spearman_rho
-from src.llm import FakeLLMProvider, LLMClient, LLMUnavailableError, SpendingCapError
+from src.llm import FakeLLMProvider, LLMClient, LLMUnavailableError, SpendingCapError, load_env_file
 from src.pipeline import RAG
 from src.rerank import cross_encoder_rerank
 from src.retrieval import MiniLMDense
@@ -163,3 +163,75 @@ def test_offline_default_rag_still_zero_cost():
     assert out["abstained"] is False
     assert out["tokens"] == 0
     assert out["cost_usd"] == 0.0
+
+
+def test_env_loading_404_masking_caching_and_pacing(tmp_path, monkeypatch):
+    import io
+
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("RAG_OFFLINE", raising=False)
+
+    env_file = tmp_path / ".env"
+    env_file.write_text(
+        "LLM_PROVIDER=gemini\n"
+        "LLM_MODEL=gemini-custom-test\n"
+        "GEMINI_API_KEY=SECRET_TEST_KEY_123\n"
+        "RAG_OFFLINE=0\n",
+        encoding="utf-8",
+    )
+    loaded = load_env_file(str(env_file))
+    assert loaded["LLM_MODEL"] == "gemini-custom-test"
+
+    client_env = LLMClient(env_path=str(env_file), usage_path=str(tmp_path / "u1.jsonl"))
+    assert client_env.provider == "gemini"
+    assert client_env.model == "gemini-custom-test"
+    assert client_env.is_enabled() is True
+
+    # 404 from Gemini produces clear model-not-found error with API key masked
+    def fake_urlopen_404(req, timeout=45):
+        raise urllib.error.HTTPError(
+            url="https://generativelanguage.googleapis.com/v1beta/models/bad-model:generateContent?key=SECRET_TEST_KEY_123",
+            code=404,
+            msg="Not Found",
+            hdrs=None,
+            fp=io.BytesIO(b'{"error":{"code":404,"message":"Model not found"}}'),
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen_404)
+    c404 = LLMClient(
+        provider="gemini",
+        model="bad-model",
+        max_retries=0,
+        usage_path=str(tmp_path / "u404.jsonl"),
+    )
+    with pytest.raises(LLMUnavailableError) as exc_info:
+        c404.generate("sys", "hello", max_tokens=16)
+    msg = str(exc_info.value)
+    assert "bad-model" in msg
+    assert "not found" in msg.lower()
+    assert "SECRET_TEST_KEY_123" not in msg
+
+    # Disk response cache prevents duplicate provider calls on identical inputs
+    calls = {"n": 0}
+
+    def cached_handler(system, user, model, max_tokens):
+        calls["n"] += 1
+        return "OK"
+
+    cache_dir = str(tmp_path / "llm_cache")
+    c_cached = LLMClient(
+        provider="fake",
+        model="fake-v1",
+        cache_dir=cache_dir,
+        min_interval_s=0.0,
+        usage_path=str(tmp_path / "ucache.jsonl"),
+        fake_provider=FakeLLMProvider(handler=cached_handler),
+    )
+    r1 = c_cached.generate("sys", "reply with OK", max_tokens=16)
+    r2 = c_cached.generate("sys", "reply with OK", max_tokens=16)
+    assert r1.text == "OK" and r2.text == "OK"
+    assert calls["n"] == 1
+    assert r2.cached is True
+
