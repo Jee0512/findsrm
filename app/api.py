@@ -197,6 +197,22 @@ class ContextChunkOut(BaseModel):
     text: str
 
 
+class CitationOut(BaseModel):
+    n: int
+    chunk_id: str
+    doc: str
+    title: str = ""
+    page: int = 1
+    url: str = ""
+    updated: str = ""
+    regulation_year: str = "All"
+    programme: str = "All"
+    evidence_sentence: str
+    passage_text: str
+    highlight_start: int
+    highlight_end: int
+
+
 class AskResponse(BaseModel):
     answer: str
     abstained: bool
@@ -205,6 +221,7 @@ class AskResponse(BaseModel):
     applied_batch: Optional[str] = None
     batch_note: str = ""
     sources: list[SourceOut]
+    citations: list[CitationOut] = Field(default_factory=list)
     context: list[ContextChunkOut]
     latency_ms: float
     request_id: str
@@ -274,6 +291,8 @@ def ask(payload: AskRequest):
         question[:120],
     )
 
+    citations = [CitationOut(**cit) for cit in out.get("citations", [])]
+
     return AskResponse(
         answer=out["answer"],
         abstained=out["abstained"],
@@ -282,6 +301,7 @@ def ask(payload: AskRequest):
         applied_batch=out.get("applied_batch"),
         batch_note=out.get("batch_note", ""),
         sources=sources,
+        citations=citations,
         context=context,
         latency_ms=latency_ms,
         request_id=request_id,

@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 os.environ.setdefault("RAG_OFFLINE", "1")  # deterministic offline generator unless removed
 
+from .generate import verify_citations_contain_evidence
 from .pipeline import DEFAULT, RAG
 from .text import content_tokens
 
@@ -36,7 +37,8 @@ def load_golden(path="data/golden.jsonl"):
 
 def faithfulness(answer, ctx):
     """Share of answer content words that appear in the retrieved context."""
-    a = content_tokens(answer)
+    clean_ans = re.sub(r"\[\d+\]", "", str(answer))
+    a = content_tokens(clean_ans)
     c = set(content_tokens(" ".join(x.text for x in ctx)))
     return sum(t in c for t in a) / len(a) if a else 1.0
 
@@ -58,12 +60,19 @@ def _required_docs(g):
 
 
 def _citation_ok(g, out):
-    """Does the cited source list contain all required evidence(s) from the expected doc(s)?"""
+    """Does the cited source contain the golden evidence AND match its shown evidence span?"""
     if out["abstained"] or not out["context"]:
         return False
     reqs = _required_evidences(g)
     req_docs = _required_docs(g)
-    cited = out["context"]
+    citations = out.get("citations") or []
+    by_id = {c.id: c for c in out["context"]}
+    if citations:
+        if not verify_citations_contain_evidence(citations, out["context"]):
+            return False
+        cited = [by_id[c["chunk_id"]] for c in citations if c.get("chunk_id") in by_id]
+    else:
+        cited = out["context"]
     for ev in reqs:
         if not any(ev in _norm(c.text) and (not req_docs or c.doc in req_docs) for c in cited):
             return False
@@ -113,6 +122,7 @@ def run(cfg, golden, include_samples=False):
     rag = RAG(include_samples=include_samples, **cfg)
     k = rag.cfg["top_k"]
     hits = rr = corr = cite_ok_cnt = faith = n_ans = 0
+    shown_valid_cnt = shown_checked_cnt = 0
     abst_ok = halluc = n_un = 0
     total_tokens = 0
     total_cost_usd = 0.0
@@ -150,6 +160,9 @@ def run(cfg, golden, include_samples=False):
             corr += int(ans_ok)
             cited_ok = _citation_ok(g, out)
             cite_ok_cnt += int(cited_ok)
+            if not out["abstained"] and out.get("citations"):
+                shown_checked_cnt += 1
+                shown_valid_cnt += int(verify_citations_contain_evidence(out["citations"], out["context"]))
             faith_val = faithfulness(out["answer"], out["context"]) if not out["abstained"] else 0.0
             faith += faith_val
 
@@ -221,6 +234,7 @@ def run(cfg, golden, include_samples=False):
         mrr=rr / n_ans if n_ans else 0.0,
         answer_acc=corr / n_ans if n_ans else 0.0,
         citation_acc=cite_ok_cnt / n_ans if n_ans else 0.0,
+        shown_citation_valid_rate=shown_valid_cnt / shown_checked_cnt if shown_checked_cnt else 1.0,
         faithfulness=faith / n_ans if n_ans else 0.0,
         abstain_acc=abst_ok / n_un if n_un else 0.0,
         hallucination=halluc / n_un if n_un else 0.0,

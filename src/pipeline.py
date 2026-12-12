@@ -8,7 +8,7 @@ import re
 import time
 import uuid
 
-from .generate import extractive_answer, strict_llm_answer
+from .generate import cited_extractive_answer, extractive_answer, strict_llm_answer
 from .ingest import build_chunks
 from .llm import LLMClient
 from .rerank import cross_encoder_rerank, rerank_chunks, rerank_score
@@ -200,6 +200,9 @@ class RAG:
     def _extractive(self, query, ctx):
         return extractive_answer(query, ctx, chunking=self.cfg["chunking"])
 
+    def _cited_extractive(self, query, ctx):
+        return cited_extractive_answer(query, ctx, chunking=self.cfg["chunking"])
+
     def _llm(self, query, ctx):
         return strict_llm_answer(query, ctx, client=self.llm_client)
 
@@ -268,6 +271,7 @@ class RAG:
                 batch_note="",
                 sources=[],
                 source_docs=[],
+                citations=[],
                 context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
@@ -275,15 +279,15 @@ class RAG:
                 cost_usd=0.0,
             )
 
-        pool_years = sorted(
+        ctx_years = sorted(
             {
                 getattr(c, "regulation_year", "All")
-                for c in pool_ctx
+                for c in ctx
                 if getattr(c, "regulation_year", "All") not in ("", "All")
                 and coverage(query, c.text) >= self.cfg["min_coverage"]
             }
         )
-        ctx_years = sorted(
+        all_ctx_years = sorted(
             {
                 getattr(c, "regulation_year", "All")
                 for c in ctx
@@ -291,9 +295,9 @@ class RAG:
             }
         )
         if eff_batch is None and (
-            len(pool_years) >= 2 or (require_batch_when_specific and len(ctx_years) >= 1)
+            len(ctx_years) >= 2 or (require_batch_when_specific and len(all_ctx_years) >= 1)
         ):
-            opts = pool_years if len(pool_years) >= 2 else (ctx_years or self.batches())
+            opts = ctx_years if len(ctx_years) >= 2 else (all_ctx_years or self.batches())
             latency_ms = round((time.perf_counter() - t0) * 1000, 1)
             return dict(
                 answer=(
@@ -307,6 +311,7 @@ class RAG:
                 batch_note="",
                 sources=[],
                 source_docs=[],
+                citations=[],
                 context=[],
                 latency=latency_ms,
                 request_id=request_id,
@@ -339,6 +344,7 @@ class RAG:
                     batch_note="",
                     sources=[],
                     source_docs=[],
+                    citations=[],
                     context=ctx,
                     latency=latency_ms,
                     request_id=request_id,
@@ -354,6 +360,7 @@ class RAG:
                 batch_note=batch_note,
                 sources=self._chunk_sources(ctx),
                 source_docs=self._unique_source_docs(ctx),
+                citations=llm_out.get("citations", []),
                 context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
@@ -361,17 +368,20 @@ class RAG:
                 cost_usd=llm_out["cost_usd"],
             )
 
-        answer = self._extractive(query, ctx)
+        cited_out = self._cited_extractive(query, ctx)
+        cited_ids = {c["chunk_id"] for c in cited_out["citations"]}
+        cited_ctx = [c for c in ctx if c.id in cited_ids] or ctx
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return dict(
-            answer=answer,
+            answer=cited_out["answer"],
             abstained=False,
             needs_batch=False,
             available_batches=self.batches(),
             applied_batch=eff_batch,
             batch_note=batch_note,
-            sources=self._chunk_sources(ctx),
-            source_docs=self._unique_source_docs(ctx),
+            sources=self._chunk_sources(cited_ctx),
+            source_docs=self._unique_source_docs(cited_ctx),
+            citations=cited_out["citations"],
             context=ctx,
             latency=latency_ms,
             request_id=request_id,

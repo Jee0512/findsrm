@@ -141,6 +141,7 @@ def _select_cited_sentences(query, ctx, chunking="paragraph", max_sentences=3):
     top_score = cands[0][0]
     q_terms = set(terms(query))
     picked = []
+    picked_terms = set()
     uncovered = set(q_terms)
     remaining = list(cands)
 
@@ -150,13 +151,13 @@ def _select_cited_sentences(query, ctx, chunking="paragraph", max_sentences=3):
         if not picked:
             best_idx = 0
         else:
-            best_idx = max(
-                range(len(remaining)),
-                key=lambda idx: (
-                    len(uncovered & set(terms(remaining[idx][2]))),
-                    remaining[idx][0],
-                ),
-            )
+            def _novelty_key(idx):
+                s_terms = set(terms(remaining[idx][2]))
+                gain = len(uncovered & s_terms)
+                redundancy = len(picked_terms & s_terms) / max(1, len(s_terms))
+                return (gain, -redundancy, remaining[idx][0])
+
+            best_idx = max(range(len(remaining)), key=_novelty_key)
             cand_score, cand_chunk_idx, cand_sent = remaining[best_idx]
             gain = len(uncovered & set(terms(cand_sent)))
             # Stop rather than dumping unrelated chunks once query keywords are covered or relevance drops sharply
@@ -167,7 +168,9 @@ def _select_cited_sentences(query, ctx, chunking="paragraph", max_sentences=3):
                 break
         _, chunk_idx, sent = remaining.pop(best_idx)
         picked.append((chunk_idx, sent))
-        uncovered -= set(terms(sent))
+        s_t = set(terms(sent))
+        picked_terms |= s_t
+        uncovered -= s_t
         if not uncovered:
             break
 
