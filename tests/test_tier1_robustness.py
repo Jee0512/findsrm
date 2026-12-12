@@ -2,6 +2,8 @@
 import json
 import os
 
+from fastapi.testclient import TestClient
+
 from src.evaluate import load_golden
 from src.eval_robustness import (
     evaluate_robustness,
@@ -139,4 +141,27 @@ def test_committed_robustness_results_exist_and_label_source():
         if s["status"] == "REAL (measured)":
             for pt in PERTURBATION_TYPES:
                 assert pt in s["by_type"]
+
+
+def test_api_and_ui_robustness_table():
+    import app.api as api
+
+    client = TestClient(api.app)
+    ev = client.get("/api/evaluation")
+    assert ev.status_code == 200
+    evb = ev.json()
+    assert evb.get("robustness") is not None
+    assert "systems" in evb["robustness"]
+
+    js = client.get("/static/app.js").text
+    for token in (
+        "Robustness Evaluation",
+        "robustness-table-wrap",
+        "robustness-type-select",
+        "eval-chart-robustness",
+        "injection_defense_rate",
+        "false_abstain_rate",
+    ):
+        assert token in js
+
 

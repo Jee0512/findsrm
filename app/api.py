@@ -428,6 +428,7 @@ def evaluation():
         "ablation": _read_json_if_exists("ablation.json"),
         "abstain_curve": _read_json_if_exists("abstain_curve.json"),
         "failures": _read_json_if_exists("failure_report.json"),
+        "robustness": _read_json_if_exists("robustness.json"),
     }
 
 

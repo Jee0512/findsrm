@@ -44,6 +44,7 @@
   let chartMain = null;
   let chartNeural = null;
   let chartAbstain = null;
+  let chartRobustness = null;
   let designLoaded = false;
 
   const landingEl = document.getElementById("landing");
@@ -720,6 +721,7 @@
     const headline = data.headline;
     const ablation = data.ablation;
     const failures = data.failures;
+    const robustness = data.robustness;
 
     if (res && res.golden_counts) {
       const c = res.golden_counts;
@@ -801,6 +803,14 @@
     const failSelectOpts = ['<option value="all">All categories</option>']
       .concat(failCategories.map(([cat]) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`))
       .join("");
+
+    const robTypes = robustness && robustness.perturbation_types ? [...robustness.perturbation_types, "overall"] : [];
+    const robTypeOpts = ['<option value="all">All perturbation types</option>']
+      .concat(robTypes.map((pt) => `<option value="${escapeHtml(pt)}">${escapeHtml(pt)}</option>`))
+      .join("");
+    const robStatusText = robustness
+      ? `${robustness.dataset_status || "DRAFT"} · ${robustness.num_rows || 0} queries`
+      : "No robustness results yet";
 
     el.innerHTML = `
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
@@ -895,6 +905,23 @@
 
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Robustness Evaluation (Offline vs MiniLM &amp; CrossEncoder)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(robStatusText)} · Metrics report 95% bootstrap CIs</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span>Perturbation:</span>
+            <select id="robustness-type-select" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+              ${robTypeOpts}
+            </select>
+          </label>
+        </div>
+        <div class="h-64"><canvas id="eval-chart-robustness" aria-label="Robustness answer accuracy across perturbation types"></canvas></div>
+        <div id="robustness-table-wrap" class="overflow-x-auto"></div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <h2 class="text-base font-semibold text-slate-900 dark:text-white">Ablation Factor Explorer with 95% CIs (ablation.json)</h2>
           <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
             <span>Factor:</span>
@@ -927,6 +954,7 @@
     if (chartMain) chartMain.destroy();
     if (chartNeural) chartNeural.destroy();
     if (chartAbstain) chartAbstain.destroy();
+    if (chartRobustness) chartRobustness.destroy();
 
     if (res && res.experiments) {
       const labels = res.experiments.map(([n]) => n);
@@ -1024,6 +1052,89 @@
     if (failSelectEl) {
       failSelectEl.addEventListener("change", renderFailuresTable);
       renderFailuresTable();
+    }
+
+    if (robustness && robustness.systems) {
+      const doneSystems = robustness.systems.filter((s) => s.status !== "NOT YET RUN");
+      const palette = ["#4f46e5", "#0ea5e9", "#10b981", "#f59e0b"];
+      const chartTypes = robustness.perturbation_types || [];
+      if (doneSystems.length && chartTypes.length) {
+        chartRobustness = renderChartOrFallback(
+          "eval-chart-robustness",
+          chartTypes,
+          doneSystems.map((s, idx) => ({
+            label: s.system,
+            data: chartTypes.map((pt) => {
+              const m = s.by_type && s.by_type[pt];
+              return m && m.answer_acc && m.answer_acc.mean !== null ? m.answer_acc.mean : 0;
+            }),
+            backgroundColor: palette[idx % palette.length],
+          }))
+        );
+      }
+
+      const robSelectEl = document.getElementById("robustness-type-select");
+      const fmtRobCi = (obj) => {
+        if (!obj || obj.mean === null || obj.mean === undefined) return "—";
+        return fmtWithCi(obj.mean, obj);
+      };
+      const renderRobustnessTable = () => {
+        const wrap = document.getElementById("robustness-table-wrap");
+        if (!wrap) return;
+        const selectedType = robSelectEl ? robSelectEl.value : "all";
+        const typesToShow = selectedType === "all" ? robTypes : [selectedType];
+        const rowsHtml = robustness.systems
+          .flatMap((s) => {
+            if (s.status === "NOT YET RUN") {
+              return [
+                `<tr class="border-t border-slate-100 dark:border-slate-800">
+                  <td class="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(s.system)}</td>
+                  <td class="py-2 px-2 whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">NOT YET RUN</span></td>
+                  <td class="py-2 px-2 text-slate-500">all</td>
+                  <td colspan="7" class="py-2 px-2 text-center text-amber-700 dark:text-amber-300 font-semibold">NOT YET RUN (${escapeHtml(s.note || "Requires API key")})</td>
+                </tr>`,
+              ];
+            }
+            return typesToShow.map((pt) => {
+              const m = (s.by_type && s.by_type[pt]) || null;
+              if (!m) return "";
+              return `<tr class="border-t border-slate-100 dark:border-slate-800">
+                <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(s.system)}</td>
+                <td class="py-2 px-2 whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span></td>
+                <td class="py-2 px-2 whitespace-nowrap font-mono text-[11px]">${escapeHtml(pt)}</td>
+                <td class="py-2 px-2 text-right">${m.n_total}</td>
+                <td class="py-2 px-2 text-right">${fmtRobCi(m.answer_acc)}</td>
+                <td class="py-2 px-2 text-right">${fmtRobCi(m.citation_acc)}</td>
+                <td class="py-2 px-2 text-right">${fmtRobCi(m.abstain_acc)}</td>
+                <td class="py-2 px-2 text-right">${fmtRobCi(m.false_abstain_rate)}</td>
+                <td class="py-2 px-2 text-right">${fmtRobCi(m.injection_defense_rate)}</td>
+                <td class="py-2 pl-2 text-right whitespace-nowrap">${fmtMetric(m.ms_per_q, 1)}</td>
+              </tr>`;
+            });
+          })
+          .join("");
+        wrap.innerHTML = `<table class="w-full text-xs">
+          <thead class="text-left text-slate-500 dark:text-slate-400">
+            <tr>
+              <th class="pb-2 pr-3">System</th>
+              <th class="pb-2 px-2">Status</th>
+              <th class="pb-2 px-2">Perturbation</th>
+              <th class="pb-2 px-2 text-right">n</th>
+              <th class="pb-2 px-2 text-right">Answer Acc (95% CI)</th>
+              <th class="pb-2 px-2 text-right">Cite Acc (95% CI)</th>
+              <th class="pb-2 px-2 text-right">Refusal Acc (95% CI)</th>
+              <th class="pb-2 px-2 text-right">False Abstain</th>
+              <th class="pb-2 px-2 text-right">Inj. Defense</th>
+              <th class="pb-2 pl-2 text-right">ms/q</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>`;
+      };
+      if (robSelectEl) {
+        robSelectEl.addEventListener("change", renderRobustnessTable);
+      }
+      renderRobustnessTable();
     }
   }
 
