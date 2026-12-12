@@ -174,4 +174,20 @@ def test_evaluation_tab_wiring_and_no_fake_llm_metrics():
         assert token in js_text
 
 
+def test_system_design_tab_diagrams_and_limitations():
+    import app.api as api
+
+    client = TestClient(api.app)
+    js_text = client.get("/static/app.js").text
+    for token in (
+        "flowchart LR",
+        "sequenceDiagram",
+        "mermaid.run",
+        "Limitations",
+        "Abstention Gate",
+        "/metrics",
+    ):
+        assert token in js_text
+
+
 

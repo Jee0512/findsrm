@@ -770,10 +770,127 @@
     }
   }
 
-  function renderSystemDesignTab() {
+  async function renderSystemDesignTab() {
     designLoaded = true;
     const el = document.getElementById("design-content");
-    el.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-500">System architecture panel ready.</div>';
+    const isDark = document.documentElement.classList.contains("dark");
+
+    const archDiagram = [
+      "flowchart LR",
+      '  A["Public PDFs &amp; Manifest"] --> B["src/add_docs.py &amp; Chunking"]',
+      '  B --> C["BM25 + TF-IDF+SVD / MiniLM"]',
+      '  C --> D["Reciprocal Rank Fusion (RRF)"]',
+      '  D --> E["Heuristic / CrossEncoder Rerank"]',
+      '  E --> F{"Abstention Gate"}',
+      '  F -- "Pass + Prompt Guard" --> G["Extractive or Cited LLM Generator"]',
+      '  F -- "Low Coverage" --> H["Abstain: I do not know"]',
+      '  G --> I["FastAPI + FindSRM SPA"]',
+      '  H --> I',
+    ].join("\n");
+
+    const seqDiagram = [
+      "sequenceDiagram",
+      "  autonumber",
+      "  actor Student",
+      "  participant UI as FindSRM SPA",
+      "  participant API as FastAPI + RateLimiter + Guard",
+      "  participant RAG as Hybrid RRF + Reranker",
+      "  participant Gen as Generator (Offline / LLM)",
+      "  Student->>UI: Ask question (+ optional topic)",
+      "  UI->>API: POST /ask",
+      "  API->>API: Check rate limit &amp; injection guard",
+      "  API->>RAG: Retrieve top-k chunks &amp; compute coverage",
+      "  alt Below abstain threshold",
+      "    RAG-->>API: Abstain (abstained=true)",
+      "  else Coverage passes",
+      "    RAG->>Gen: Sanitized context chunks",
+      "    Gen-->>API: Extractive or [n]-cited answer",
+      "  end",
+      "  API-->>UI: Answer + sources + context + latency_ms",
+      "  Student->>UI: Optional thumbs up/down -> POST /feedback",
+    ].join("\n");
+
+    el.innerHTML = `
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="design-live-metrics">
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm">
+          <div class="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Indexed Chunks</div>
+          <div id="metric-chunks" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm">
+          <div class="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Runtime Requests</div>
+          <div id="metric-reqs" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm">
+          <div class="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Latency (p50 / p95)</div>
+          <div id="metric-lat" class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">—</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm">
+          <div class="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">Generation Mode</div>
+          <div id="metric-mode" class="text-lg font-bold text-indigo-600 dark:text-indigo-400 mt-0.5">Offline</div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-semibold text-slate-900 dark:text-white">RAG Architecture Flowchart</h2>
+        <div class="overflow-x-auto"><pre class="mermaid">${archDiagram}</pre></div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <h2 class="text-base font-semibold text-slate-900 dark:text-white">Request Lifecycle Sequence</h2>
+        <div class="overflow-x-auto"><pre class="mermaid">${seqDiagram}</pre></div>
+      </section>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-2.5">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Pipeline Modules</h2>
+          <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+            <li><span class="font-medium text-slate-900 dark:text-white">Ingestion &amp; Chunking:</span> <code>src/add_docs.py</code> cleans public PDFs/HTML with front-matter metadata; <code>src/chunking.py</code> supports fixed, paragraph, sentence-window, and heading-aware chunks.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">Hybrid Retrieval &amp; Reranking:</span> <code>src/retrieval.py</code> fuses BM25 + TF-IDF+SVD (or disk-cached <code>all-MiniLM-L6-v2</code>) via RRF; <code>src/rerank.py</code> offers offline coverage/bigram scoring and optional CrossEncoder reranking.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">Safety &amp; Abstention Gate:</span> <code>src/guard.py</code> filters embedded prompt-injection text from retrieved chunks, and <code>src/pipeline.py</code> abstains whenever query coverage or rerank score falls below threshold.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">API &amp; Telemetry:</span> FastAPI enforces per-IP sliding-window rate limits, structured logging, <code>/metrics</code> quantiles, and JSONL feedback persistence.</li>
+          </ul>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-2.5">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Current Scope &amp; Limitations</h2>
+          <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
+            <li><span class="font-medium text-slate-900 dark:text-white">Document Coverage:</span> Production index currently contains verified public PDFs for MCA Academic Regulations 2020, FSH Academic Calendar 2025-2026, and the Ordinance for Examinations; Hostel, Fee, and Placement circulars await manual download.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">Offline Extractive Mode:</span> By default (<code>RAG_OFFLINE=1</code>), answers extract exact sentences verbatim with zero hallucinated claims, rather than abstractive synthesis.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">LLM Evaluation Pending:</span> Strict-citation LLM answers, No-RAG baseline, and LLM-as-Judge comparisons remain marked <strong>NOT YET RUN</strong> until configured with a live API key or Ollama.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">Unofficial Tooling:</span> Always confirm critical deadlines, fees, and eligibility rules directly with official SRMIST offices.</li>
+          </ul>
+        </section>
+      </div>
+    `;
+
+    if (typeof mermaid !== "undefined") {
+      try {
+        mermaid.initialize({ startOnLoad: false, theme: isDark ? "dark" : "default", securityLevel: "strict" });
+        await mermaid.run({ querySelector: "#design-content .mermaid" });
+      } catch {
+        // Leave diagram source text visible cleanly if rendering fails
+      }
+    }
+
+    try {
+      const [hRes, mRes] = await Promise.all([fetch("/health"), fetch("/metrics")]);
+      if (hRes.ok) {
+        const h = await hRes.json();
+        const chunksEl = document.getElementById("metric-chunks");
+        const modeEl = document.getElementById("metric-mode");
+        if (chunksEl) chunksEl.textContent = `${h.chunks} (${h.docs} docs)`;
+        if (modeEl) modeEl.textContent = h.offline ? "Offline (extractive)" : `LLM (${h.llm_provider})`;
+      }
+      if (mRes.ok) {
+        const m = await mRes.json();
+        const reqsEl = document.getElementById("metric-reqs");
+        const latEl = document.getElementById("metric-lat");
+        if (reqsEl) reqsEl.textContent = `${m.requests_total} (${m.abstained_total} abstained)`;
+        if (latEl) latEl.textContent = `${m.p50_ms} / ${m.p95_ms} ms`;
+      }
+    } catch {
+      // Ignore telemetry fetch errors cleanly
+    }
   }
 
   // Initialize UI
