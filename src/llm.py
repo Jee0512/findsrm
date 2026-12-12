@@ -93,7 +93,7 @@ class FakeLLMProvider:
         self.calls = []
         self.handler = handler
 
-    def __call__(self, system, user, model, max_tokens):
+    def __call__(self, system, user, max_tokens, model="fake-llm-test-only"):
         self.calls.append({"system": system, "user": user, "model": model, "max_tokens": max_tokens})
         if callable(self.handler):
             text = self.handler(system, user, model, max_tokens)

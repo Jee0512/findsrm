@@ -31,7 +31,10 @@ def _get_cross_encoder(model_name):
     if model_name not in _CE_CACHE:
         from sentence_transformers import CrossEncoder
 
-        _CE_CACHE[model_name] = CrossEncoder(model_name)
+        try:
+            _CE_CACHE[model_name] = CrossEncoder(model_name, local_files_only=True)
+        except Exception:
+            _CE_CACHE[model_name] = CrossEncoder(model_name)
     return _CE_CACHE[model_name]
 
 

@@ -66,7 +66,10 @@ def _get_sentence_transformer(model_name):
     if model_name not in _ST_MODEL_CACHE:
         from sentence_transformers import SentenceTransformer
 
-        _ST_MODEL_CACHE[model_name] = SentenceTransformer(model_name)
+        try:
+            _ST_MODEL_CACHE[model_name] = SentenceTransformer(model_name, local_files_only=True)
+        except Exception:
+            _ST_MODEL_CACHE[model_name] = SentenceTransformer(model_name)
     return _ST_MODEL_CACHE[model_name]
 
 
