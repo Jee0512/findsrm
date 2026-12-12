@@ -8,8 +8,9 @@ import re
 import time
 import uuid
 
-from .generate import extractive_answer, llm_answer
+from .generate import extractive_answer, strict_llm_answer
 from .ingest import build_chunks
+from .llm import LLMClient
 from .rerank import cross_encoder_rerank, rerank_chunks, rerank_score
 from .retrieval import BM25, Dense, MiniLMDense, coverage, rrf
 
@@ -45,10 +46,11 @@ def rewrite_query(query):
 
 
 class RAG:
-    def __init__(self, docs_dir="data/docs", include_samples=False, sample_dir="data/sample_docs", **cfg):
+    def __init__(self, docs_dir="data/docs", include_samples=False, sample_dir="data/sample_docs", llm_client=None, **cfg):
         self.docs_dir = docs_dir
         self.include_samples = include_samples
         self.sample_dir = sample_dir
+        self.llm_client = llm_client
         self.cfg = {**DEFAULT, **cfg}
         self.reload(docs_dir)
 
@@ -134,7 +136,7 @@ class RAG:
         return extractive_answer(query, ctx, chunking=self.cfg["chunking"])
 
     def _llm(self, query, ctx):
-        return llm_answer(query, ctx)
+        return strict_llm_answer(query, ctx, client=self.llm_client)
 
     @staticmethod
     def _chunk_sources(ctx):
@@ -195,10 +197,40 @@ class RAG:
                 context=ctx,
                 latency=latency_ms,
                 request_id=request_id,
+                tokens=0,
+                cost_usd=0.0,
             )
 
-        use_llm = bool(os.getenv("ANTHROPIC_API_KEY") and not os.getenv("RAG_OFFLINE"))
-        answer = self._llm(query, ctx) if use_llm else self._extractive(query, ctx)
+        client = self.llm_client or LLMClient()
+        use_llm = client.is_enabled() and not os.getenv("RAG_OFFLINE")
+        if use_llm:
+            llm_out = strict_llm_answer(query, ctx, client=client)
+            latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+            if llm_out["abstained"]:
+                return dict(
+                    answer=llm_out["answer"],
+                    abstained=True,
+                    sources=[],
+                    source_docs=[],
+                    context=ctx,
+                    latency=latency_ms,
+                    request_id=request_id,
+                    tokens=llm_out["tokens"],
+                    cost_usd=llm_out["cost_usd"],
+                )
+            return dict(
+                answer=llm_out["answer"],
+                abstained=False,
+                sources=self._chunk_sources(ctx),
+                source_docs=self._unique_source_docs(ctx),
+                context=ctx,
+                latency=latency_ms,
+                request_id=request_id,
+                tokens=llm_out["tokens"],
+                cost_usd=llm_out["cost_usd"],
+            )
+
+        answer = self._extractive(query, ctx)
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return dict(
             answer=answer,
@@ -208,4 +240,6 @@ class RAG:
             context=ctx,
             latency=latency_ms,
             request_id=request_id,
+            tokens=0,
+            cost_usd=0.0,
         )
