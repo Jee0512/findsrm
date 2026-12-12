@@ -148,17 +148,25 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
             await asyncio.sleep(1.0)  # let Tailwind CDN apply classes
             await cdp.screenshot(os.path.join(out_dir, "desktop_landing.png"))
 
-            # 1. Click Attendance example, verify grounded answer, sources, and open context
+            # 1. Click Attendance example -> batch prompt appears -> pick 2020 admission -> verify 75% answer & context
             await cdp.eval_js('document.querySelector("#examples-grid button").click()')
             await wait_until(
                 cdp,
-                'document.querySelector("#chat-log article") && document.querySelector("#chat-log article p").textContent.includes("75%")',
+                'document.querySelector(".batch-pick-btn[data-batch=\\"2020\\"]") !== null',
+                desc="batch clarification prompt",
+            )
+            await asyncio.sleep(0.5)
+            await cdp.eval_js('document.querySelector(".batch-pick-btn[data-batch=\\"2020\\"]").click()')
+            await wait_until(
+                cdp,
+                'Array.from(document.querySelectorAll("#chat-log article p")).some((p) => p.textContent.includes("75%"))',
                 desc="attendance answer stream",
             )
             await asyncio.sleep(1.2)
             chat_checks = await cdp.eval_js(
                 """(() => {
-                    const art = document.querySelector("#chat-log article");
+                    const arts = document.querySelectorAll("#chat-log article");
+                    const art = arts[arts.length - 1];
                     const det = art ? art.querySelector("details") : null;
                     if (det) det.open = true;
                     return {

@@ -35,6 +35,8 @@
   const DEFAULT_TOPICS = ["All", "Academics", "Exams"];
 
   let selectedTopic = "All";
+  let selectedBatch = "";
+  let lastQuestion = "";
   let isBusy = false;
   let activeTab = "chat";
   let evalLoaded = false;
@@ -48,6 +50,7 @@
   const examplesGridEl = document.getElementById("examples-grid");
   const topicBarEl = document.getElementById("topic-bar");
   const topicBarWrapEl = document.getElementById("topic-bar-wrap");
+  const batchSelectEl = document.getElementById("batch-select");
   const formEl = document.getElementById("ask-form");
   const inputEl = document.getElementById("question-input");
   const sendBtnEl = document.getElementById("send-btn");
@@ -157,8 +160,13 @@
     const wrap = document.createElement("div");
     wrap.className = "flex justify-end";
     const metaTopic =
-      selectedTopic !== "All"
-        ? `<div class="text-[10px] font-medium text-indigo-200 mb-0.5">Topic: ${escapeHtml(selectedTopic)}</div>`
+      selectedTopic !== "All" || selectedBatch
+        ? `<div class="text-[10px] font-medium text-indigo-200 mb-0.5">${[
+            selectedTopic !== "All" ? `Topic: ${escapeHtml(selectedTopic)}` : "",
+            selectedBatch ? `Batch: ${escapeHtml(selectedBatch)}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}</div>`
         : "";
     wrap.innerHTML = `
       <div class="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm bg-indigo-600 text-white px-4 py-2.5 shadow-sm">
@@ -240,9 +248,47 @@
       card.appendChild(badge);
     }
 
+    if (data.needs_batch) {
+      const badge = document.createElement("div");
+      badge.className =
+        "inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 dark:bg-indigo-950/70 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800/70";
+      badge.textContent = "Choose your admission batch";
+      card.appendChild(badge);
+    }
+
     const answerP = document.createElement("p");
     answerP.className = "text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line";
     card.appendChild(answerP);
+
+    if (data.needs_batch) {
+      const batchRow = document.createElement("div");
+      batchRow.className = "flex flex-wrap gap-2 pt-1";
+      const opts = ["2020", "2024", "2025"];
+      opts.forEach((yr) => {
+        const bBtn = document.createElement("button");
+        bBtn.type = "button";
+        bBtn.className =
+          "batch-pick-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition";
+        bBtn.textContent = `${yr} admission`;
+        bBtn.dataset.batch = yr;
+        bBtn.addEventListener("click", () => {
+          if (isBusy || !lastQuestion) return;
+          selectedBatch = yr;
+          if (batchSelectEl) batchSelectEl.value = yr;
+          submitQuestion(lastQuestion);
+        });
+        batchRow.appendChild(bBtn);
+      });
+      card.appendChild(batchRow);
+    }
+
+    if (data.batch_note) {
+      const noteEl = document.createElement("p");
+      noteEl.className =
+        "text-xs text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-lg px-3 py-2";
+      noteEl.textContent = data.batch_note;
+      card.appendChild(noteEl);
+    }
 
     const detailsWrap = document.createElement("div");
     detailsWrap.className = "pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5 opacity-0 transition-opacity duration-300";
@@ -261,7 +307,9 @@
           chip.rel = "noopener noreferrer";
         }
         const pageLabel = s.page ? `, p.${s.page}` : "";
-        const idLabel = s.id ? ` (${s.id}${pageLabel})` : pageLabel;
+        const regLabel = s.regulation_year && s.regulation_year !== "All" ? ` · ${s.regulation_year}` : "";
+        const progLabel = s.programme && s.programme !== "All" ? ` ${s.programme}` : "";
+        const idLabel = s.id ? ` (${s.id}${pageLabel}${regLabel}${progLabel})` : `${pageLabel}${regLabel}${progLabel}`;
         chip.innerHTML = `
           <span>${escapeHtml(s.title)}${escapeHtml(idLabel)}</span>
           ${s.url ? '<svg class="w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' : ""}
@@ -415,6 +463,7 @@
     const question = rawQuestion.trim();
     if (!question || isBusy) return;
 
+    lastQuestion = question;
     isBusy = true;
     sendBtnEl.disabled = true;
     inputEl.value = "";
@@ -426,6 +475,9 @@
       const payload = { question };
       if (selectedTopic && selectedTopic !== "All") {
         payload.topic = selectedTopic;
+      }
+      if (selectedBatch) {
+        payload.batch = selectedBatch;
       }
       const res = await fetch("/ask", {
         method: "POST",
@@ -450,6 +502,12 @@
   }
 
   // Event listeners
+  if (batchSelectEl) {
+    batchSelectEl.addEventListener("change", () => {
+      selectedBatch = batchSelectEl.value || "";
+    });
+  }
+
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
