@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 15:15:35 UTC",
+  "updated_at": "2026-12-12 06:11:54 UTC",
   "golden_file": "data/golden.jsonl",
   "include_samples": false,
   "golden_counts": {
@@ -13,15 +13,16 @@
       "baseline: fixed + bm25",
       {
         "recall_at_k": 0.676056338028169,
-        "mrr": 0.6267605633802819,
-        "answer_acc": 0.11267605633802817,
-        "citation_acc": 0.09859154929577464,
+        "mrr": 0.643192488262911,
+        "answer_acc": 0.09859154929577464,
+        "citation_acc": 0.08450704225352113,
+        "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.14084507042253522,
         "abstain_acc": 0.8666666666666667,
         "hallucination": 0.13333333333333333,
-        "ms_per_q": 13.5537164155827,
-        "p50_ms": 7.13,
-        "p95_ms": 11.06,
+        "ms_per_q": 44.02898078741029,
+        "p50_ms": 19.77,
+        "p95_ms": 60.06,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -31,14 +32,15 @@
       {
         "recall_at_k": 0.9295774647887324,
         "mrr": 0.8802816901408451,
-        "answer_acc": 0.8873239436619719,
-        "citation_acc": 0.8873239436619719,
+        "answer_acc": 0.8732394366197183,
+        "citation_acc": 0.8732394366197183,
+        "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.9295774647887324,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 16.229898430580317,
-        "p50_ms": 9.95,
-        "p95_ms": 14.04,
+        "ms_per_q": 21.87016398407692,
+        "p50_ms": 14.4,
+        "p95_ms": 23.47,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -47,15 +49,16 @@
       "+ dense only",
       {
         "recall_at_k": 0.9577464788732394,
-        "mrr": 0.8403755868544601,
+        "mrr": 0.8896713615023475,
         "answer_acc": 0.8591549295774648,
-        "citation_acc": 0.8873239436619719,
+        "citation_acc": 0.8591549295774648,
+        "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.9014084507042254,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 17.511373342469682,
-        "p50_ms": 9.92,
-        "p95_ms": 19.18,
+        "ms_per_q": 16.502721365108048,
+        "p50_ms": 11.6,
+        "p95_ms": 17.66,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -65,14 +68,15 @@
       {
         "recall_at_k": 0.9577464788732394,
         "mrr": 0.903755868544601,
-        "answer_acc": 0.8873239436619719,
-        "citation_acc": 0.9014084507042254,
+        "answer_acc": 0.8732394366197183,
+        "citation_acc": 0.8873239436619719,
+        "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.9014084507042254,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 16.054294830144837,
-        "p50_ms": 9.56,
-        "p95_ms": 13.68,
+        "ms_per_q": 14.89722451498342,
+        "p50_ms": 9.92,
+        "p95_ms": 14.98,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -82,14 +86,15 @@
       {
         "recall_at_k": 0.9577464788732394,
         "mrr": 0.9248826291079812,
-        "answer_acc": 0.8873239436619719,
+        "answer_acc": 0.9014084507042254,
         "citation_acc": 0.9014084507042254,
+        "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.9295774647887324,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 30.03582289052564,
-        "p50_ms": 16.2,
-        "p95_ms": 35.5,
+        "ms_per_q": 21.658692249031954,
+        "p50_ms": 12.69,
+        "p95_ms": 20.51,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -107,7 +112,7 @@
         "mca_pg_regulations.md#8"
       ],
       "top_chunk_preview": "SRMIST MCA Academic Regulations 2020: R.1.0 Admission R.1.1 Number of Seats: The number of seats in Master of Computer Applications (M.C.A) ...",
-      "answer": "R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 \u2013 21. C) The Minimum Percentage of Marks / CGPA prescribed by SRMIST. R.1.0 Admission R.1.1 Number of Seats: The number of seats in Master of Computer Applications (M.C.A) programme for which admission is to be made in the Faculty of Science and Humanities will be decided by the Board of Management of SRM Institute of Science and Technology."
+      "answer": "R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 \u2013 21. [1]"
     },
     {
       "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
@@ -131,7 +136,7 @@
         "examination-policy.md#1"
       ],
       "top_chunk_preview": "SRMIST Ordinance for Examinations: 4. The Committee shall consider the report of the person detecting the unfair means during the examinatio...",
-      "answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). If the Unfair Means adopted by a candidate come to the notice of the University after the Examination, his/her case will be decided by the Unfair Means Committee on such evidence as may be available after giving the candidate reasonable opportunity to defend himself/herself. This include arrear / failed courses to which the student will be appearing."
+      "answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1]"
     },
     {
       "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn, and in SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?",
@@ -191,7 +196,7 @@
         "mca_pg_regulations.md#30"
       ],
       "top_chunk_preview": "SRMIST MCA Academic Regulations 2020: b. Has any \u2018Pending Disciplinary Actions\u2019 against him/her from the previous semesters During the Break...",
-      "answer": "b) The student has successfully completed the course requirements and has passed all the prescribed examinations in all the four semesters within a maximum period of FOUR years reckoned from the commencement of the first semester to which candidate was admitted. R.3.4 Eligibility for Enrolment: A student will be eligible for enrolment only if he/she satisfies the enrolment requirement specified in R.3.0 and will be permitted to enroll only if he/she has cleared all dues to the SRMIST, Hostel, Library, NCC etc. However a student may complete the programme at a slower pace by taking more time but in any case not more than"
+      "answer": "b) The student has successfully completed the course requirements and has passed all the prescribed examinations in all the four semesters within a maximum period of FOUR years reckoned from the commencement of the first semester to which candidate was admitted. [1]"
     },
     {
       "question": "Who is the current Vice Chancellor of SRMIST by name?",
@@ -203,7 +208,7 @@
         "examination-policy.md#42"
       ],
       "top_chunk_preview": "SRMIST Ordinance for Examinations: ANNEXURE: IV ONLINE ASSESSMENTS FOR THE COURSES OFFERED THROUGH ONLINE 1. The Evaluation shall include tw...",
-      "answer": "Arrival of the Chancellor, SRMIST: The Vice-Chancellor, Pro-Vice Chancellors and the Registrar will receive the Chancellor on his arrival. Each award of Degree at undergraduate and postgraduate levels and post graduate diploma for online mode shall be assigned a Unique Identification Number and shall have photograph and Aadhaar number or other government recognized identifier or Passport number, as applicable, with other relevant details of the learner along with the Programme name."
+      "answer": "Arrival of the Chancellor, SRMIST: The Vice-Chancellor, Pro-Vice Chancellors and the Registrar will receive the Chancellor on his arrival. [1]"
     },
     {
       "question": "How do I apply for a student visa to study abroad?",
@@ -215,19 +220,7 @@
         "mca_pg_regulations.md#13"
       ],
       "top_chunk_preview": "SRMIST MCA Academic Regulations 2020: EIGHT semesters. This mentioned time duration is counted excluding semesters withdrawn on medical grou...",
-      "answer": "R.5.0 Temporary Break of Study from a Programme R.5.1 Temporary Break: A student may be permitted by the Head of the Institution to withdraw from the programme for a semester or longer for reasons of ill health or other valid reasons. He/she shall apply to the Head of the Institution in advance but not later than the last date of registering for the end semester examinations of the year in question."
-    },
-    {
-      "question": "According to SRMIST MCA Academic Regulations 2020, what is the minimum attendance required to write the end semester exam, and what is the maximum condonation percentage allowed?",
-      "type": "multi-fact",
-      "reason": "Missing fact(s) in answer: 10%",
-      "retrieved_chunks": [
-        "mca_pg_regulations.md#17",
-        "mca_pg_regulations.md#4",
-        "mca_pg_regulations.md#23"
-      ],
-      "top_chunk_preview": "SRMIST MCA Academic Regulations 2020: R.8.2 Attendance Marking: Every teaching staff member handling a class will take attendance till the l...",
-      "answer": "Without the minimum attendance of 75%, students become ineligible to write the end semester examination. An attendance of 75% is considered to be the minimum required for a student to get just enough input on the course syllabus through class room contact hours to make him/ her eligible to appear in the end semester examination. However, the minimum attendance requirement of 75% allows a student the facility to use the balance 25% to account for illnesses, permitted assignments such as job interviews, inter-university sports meets, inter-collegiate/interuniversity competitions, accidents, unforeseen emergencies etc."
+      "answer": "R.5.0 Temporary Break of Study from a Programme R.5.1 Temporary Break: A student may be permitted by the Head of the Institution to withdraw from the programme for a semester or longer for reasons of ill health or other valid reasons. [1] He/she shall apply to the Head of the Institution in advance but not later than the last date of registering for the end semester examinations of the year in question. [1]"
     }
   ],
   "per_question": [
@@ -239,23 +232,21 @@
       "expected_page": 1,
       "expected_evidence": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act 1956) OFFICE OF THE CONTROLLER OF EXAMINATIONS ORDINANCE FOR EXAMINATIONS",
       "abstained": false,
-      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act 1956) OFFICE OF THE CONTROLLER OF EXAMINATIONS ORDINANCE FOR EXAMINATIONS AWARD OF MEDALS AND PRIZES FROM EXTERNAL ORGANIZATION /FROM INDIVIDUAL / ETC: 1.",
+      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act 1956) OFFICE OF THE CONTROLLER OF EXAMINATIONS ORDINANCE FOR EXAMINATIONS [1]",
       "retrieved_chunks": [
         "examination-policy.md#0",
         "examination-policy.md#34",
         "examination-policy.md#16"
       ],
       "cited_sources": [
-        "examination-policy.md#0",
-        "examination-policy.md#34",
-        "examination-policy.md#16"
+        "examination-policy.md#0"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 12.1,
+      "latency_ms": 9.01,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -269,7 +260,7 @@
       "expected_page": 2,
       "expected_evidence": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds).",
       "abstained": false,
-      "predicted_answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). If two or more students secure same percentage of marks / CGPA during the entire programme, all the students irrespective of numbers shall be provided with medals and ranks. 2.",
+      "predicted_answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1] If two or more students secure same percentage of marks / CGPA during the entire programme, all the students irrespective of numbers shall be provided with medals and ranks. [2] 2. [1]",
       "retrieved_chunks": [
         "examination-policy.md#1",
         "examination-policy.md#19",
@@ -277,7 +268,6 @@
       ],
       "cited_sources": [
         "examination-policy.md#1",
-        "examination-policy.md#19",
         "examination-policy.md#34"
       ],
       "recall_hit": true,
@@ -285,7 +275,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.91,
+      "latency_ms": 12.55,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -299,23 +289,21 @@
       "expected_page": 3,
       "expected_evidence": "Wherever the online registration is not possible, the course registrations are permitted manually and shall be submitted to the office of COE through proper channel.",
       "abstained": false,
-      "predicted_answer": "Wherever the online registration is not possible, the course registrations are permitted manually and shall be submitted to the office of COE through proper channel. In the case of an ex-student, the application for admission to an examination shall be accompanied by a certificate signed by the Dean/Head/ Director/ Faculty/ institution, last attended, that the candidate has completed the prescribed course of lecturers and earned the credits, within the period specified in the Ordinance governing the examination concerned. SECTION \u2013 A RULES AND REGULATIONS FOR THE CONDUCT OF EXAMINATIONS The following are the procedure for conducting the internal assessment (in \u2013 semester, continuous evaluation) and end semester (University) examinations.",
+      "predicted_answer": "Wherever the online registration is not possible, the course registrations are permitted manually and shall be submitted to the office of COE through proper channel. [1]",
       "retrieved_chunks": [
         "examination-policy.md#2",
         "examination-policy.md#1",
         "examination-policy.md#19"
       ],
       "cited_sources": [
-        "examination-policy.md#2",
-        "examination-policy.md#1",
-        "examination-policy.md#19"
+        "examination-policy.md#2"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.91,
+      "latency_ms": 10.74,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -329,23 +317,21 @@
       "expected_page": 4,
       "expected_evidence": "If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations.",
       "abstained": false,
-      "predicted_answer": "If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations. The information regarding curriculum and scheme of examinations shall be as given in the respective syllabi of the diploma and degree programmes. 4.",
+      "predicted_answer": "If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations. [1]",
       "retrieved_chunks": [
         "examination-policy.md#3",
         "examination-policy.md#8",
         "examination-policy.md#31"
       ],
       "cited_sources": [
-        "examination-policy.md#3",
-        "examination-policy.md#8",
-        "examination-policy.md#31"
+        "examination-policy.md#3"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.18,
+      "latency_ms": 10.51,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -359,23 +345,21 @@
       "expected_page": 5,
       "expected_evidence": "Provided that the condition of maximum period prescribed for passing an examination shall not apply to the candidates who are allowed additional chance under Sub clauses (a) & (b) above.",
       "abstained": false,
-      "predicted_answer": "Provided that the condition of maximum period prescribed for passing an examination shall not apply to the candidates who are allowed additional chance under Sub clauses (a) & (b) above. R.15.0 Revision of Regulation and Curriculum The Institution may from time to time revise, amend or change the regulations, scheme of examinations and syllabi as found necessary with the approval of the Academic Council of SRMIST. The Controller of Examinations shall issue instructions to the Paper- Setters/Examiners with regard to due provision for secrecy and any other matter incidental thereto.",
+      "predicted_answer": "Provided that the condition of maximum period prescribed for passing an examination shall not apply to the candidates who are allowed additional chance under Sub clauses (a) & (b) above. [1] Notwithstanding anything contained in any other Ordinance, the Academic Council shall, for reasons to be recorded, have power to admit a person provisionally to the next higher class pending his/her qualifying in the paper or papers, which he/she may have missed for no fault of his/her own. [1]",
       "retrieved_chunks": [
         "examination-policy.md#4",
         "mca_pg_regulations.md#30",
         "examination-policy.md#11"
       ],
       "cited_sources": [
-        "examination-policy.md#4",
-        "mca_pg_regulations.md#30",
-        "examination-policy.md#11"
+        "examination-policy.md#4"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 12.53,
+      "latency_ms": 10.53,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -389,23 +373,21 @@
       "expected_page": 6,
       "expected_evidence": "The examination fee dues are raised through online at least six weeks before the commencement of examinations.",
       "abstained": false,
-      "predicted_answer": "The examination fee dues are raised through online at least six weeks before the commencement of examinations. If two or more students secure same percentage of marks / CGPA during the entire programme, all the students irrespective of numbers shall be provided with medals and ranks. The time table will also be made available in the University website: https://www.srmist.edu.in/controller-of-examinations/examinationtime-tables/ IV.",
+      "predicted_answer": "The examination fee dues are raised through online at least six weeks before the commencement of examinations. [1]",
       "retrieved_chunks": [
         "examination-policy.md#5",
         "examination-policy.md#8",
         "examination-policy.md#34"
       ],
       "cited_sources": [
-        "examination-policy.md#5",
-        "examination-policy.md#8",
-        "examination-policy.md#34"
+        "examination-policy.md#5"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.45,
+      "latency_ms": 12.45,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -419,23 +401,21 @@
       "expected_page": 7,
       "expected_evidence": "A candidate who- (a) Fails to present himself/herself for an examination; or (b) Has appeared in an examination provisionally and is subsequently declared ineligible by the Controller of Examinations, according to the Ordinances, shall not be entitled to refund of the fee or to have it kept in deposit for a subsequent examination.",
       "abstained": false,
-      "predicted_answer": "A candidate who- (a) Fails to present himself/herself for an examination; or (b) Has appeared in an examination provisionally and is subsequently declared ineligible by the Controller of Examinations, according to the Ordinances, shall not be entitled to refund of the fee or to have it kept in deposit for a subsequent examination. The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority. 7.",
+      "predicted_answer": "A candidate who- (a) Fails to present himself/herself for an examination; or (b) Has appeared in an examination provisionally and is subsequently declared ineligible by the Controller of Examinations, according to the Ordinances, shall not be entitled to refund of the fee or to have it kept in deposit for a subsequent examination. [1]",
       "retrieved_chunks": [
         "examination-policy.md#6",
         "examination-policy.md#25",
         "examination-policy.md#24"
       ],
       "cited_sources": [
-        "examination-policy.md#6",
-        "examination-policy.md#25",
-        "examination-policy.md#24"
+        "examination-policy.md#6"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.11,
+      "latency_ms": 12.07,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -449,23 +429,21 @@
       "expected_page": 8,
       "expected_evidence": "Refund of examination fee shall not be allowed (a) When a candidate\u2019s name is withdrawn for non-payment of ' college/Departmental dues.",
       "abstained": false,
-      "predicted_answer": "Refund of examination fee shall not be allowed (a) When a candidate\u2019s name is withdrawn for non-payment of ' college/Departmental dues. The candidature of a student for appearing in the examination in particular subject (s) in which he/she falls short of attendance and the same has neither been made up nor condoned in accordance with the Ordinance may be withheld in that particular subject(s) / paper(s) wherever prescribed in the relevant Ordinance. The time table will also be made available in the University website: https://www.srmist.edu.in/controller-of-examinations/examinationtime-tables/ IV.",
+      "predicted_answer": "Refund of examination fee shall not be allowed (a) When a candidate\u2019s name is withdrawn for non-payment of ' college/Departmental dues. [1]",
       "retrieved_chunks": [
         "examination-policy.md#7",
         "examination-policy.md#5",
         "examination-policy.md#3"
       ],
       "cited_sources": [
-        "examination-policy.md#7",
-        "examination-policy.md#5",
-        "examination-policy.md#3"
+        "examination-policy.md#7"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.02,
+      "latency_ms": 13.72,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -479,23 +457,21 @@
       "expected_page": 9,
       "expected_evidence": "The hall tickets are printed and sent to the students through college concerned, who in turn distribute them to the eligible candidates as per the regulations, at least one week prior to the commencement of examinations.",
       "abstained": false,
-      "predicted_answer": "The hall tickets are printed and sent to the students through college concerned, who in turn distribute them to the eligible candidates as per the regulations, at least one week prior to the commencement of examinations. Students have to identify the seat number from the seating arrangement notice displayed outside the examination hall. 9.",
+      "predicted_answer": "The hall tickets are printed and sent to the students through college concerned, who in turn distribute them to the eligible candidates as per the regulations, at least one week prior to the commencement of examinations. [1]",
       "retrieved_chunks": [
         "examination-policy.md#8",
         "examination-policy.md#20",
         "examination-policy.md#21"
       ],
       "cited_sources": [
-        "examination-policy.md#8",
-        "examination-policy.md#20",
-        "examination-policy.md#21"
+        "examination-policy.md#8"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.7,
+      "latency_ms": 12.18,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -509,23 +485,21 @@
       "expected_page": 10,
       "expected_evidence": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations.",
       "abstained": false,
-      "predicted_answer": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations. The candidature of a student for appearing in the examination in particular subject (s) in which he/she falls short of attendance and the same has neither been made up nor condoned in accordance with the Ordinance may be withheld in that particular subject(s) / paper(s) wherever prescribed in the relevant Ordinance. The concerned BOS Chairman recommends moderation marks based on the wherever the question paper being tough, questions beyond the scope of the syllabus, question paper being lengthy and the recommended moderation should not exceed 10% of the maximum marks.",
+      "predicted_answer": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations. [1] 10. [1]",
       "retrieved_chunks": [
         "examination-policy.md#9",
         "examination-policy.md#27",
         "examination-policy.md#7"
       ],
       "cited_sources": [
-        "examination-policy.md#9",
-        "examination-policy.md#27",
-        "examination-policy.md#7"
+        "examination-policy.md#9"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.72,
+      "latency_ms": 11.09,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -539,23 +513,21 @@
       "expected_page": 11,
       "expected_evidence": "External Paper-Setters and External Examiners shall be appointed on semester to semester basis, but no such person will ordinarily continue to act as such for a period of more than two successive examinations continuously in the same paper and shall not be eligible for re-appointment unless there is a gap of at least one semester.",
       "abstained": false,
-      "predicted_answer": "External Paper-Setters and External Examiners shall be appointed on semester to semester basis, but no such person will ordinarily continue to act as such for a period of more than two successive examinations continuously in the same paper and shall not be eligible for re-appointment unless there is a gap of at least one semester. The Board of studies for a programme / specialization shall recommend for each examination, alternate names for appointment as Paper-Setters and a list of requisite number of Examiners. Notwithstanding anything contained in any other Ordinance for the time being in force, the Controller of Examinations /ViceChancellor in consultation with the Chairperson of the Board of Studies concerned shall have the power to remove permanently for a specified period, any Paper- Setter/Examiner in any Faculty for any examination, if his/her work is found unsatisfactory as to standard of marking or who was found to have committed irregularities or caused inordinate delay in the submission of Awards/Question-paper etc., or there is some doubt with regard to his/her integrity or was otherwise unable to perform the work or to conform to directions of the University.",
+      "predicted_answer": "External Paper-Setters and External Examiners shall be appointed on semester to semester basis, but no such person will ordinarily continue to act as such for a period of more than two successive examinations continuously in the same paper and shall not be eligible for re-appointment unless there is a gap of at least one semester. [1]",
       "retrieved_chunks": [
         "examination-policy.md#10",
         "examination-policy.md#26",
         "examination-policy.md#11"
       ],
       "cited_sources": [
-        "examination-policy.md#10",
-        "examination-policy.md#26",
-        "examination-policy.md#11"
+        "examination-policy.md#10"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.06,
+      "latency_ms": 10.63,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -569,23 +541,21 @@
       "expected_page": 12,
       "expected_evidence": "For this purpose \u201crelation\" shall mean-\u201cWife, husband, son, daughter, sister, wife\u2019s brother and wife\u2019s sister, brother's son and daughter, sister\u2019s son and daughter, first cousin, husband\u2019s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw\u201d.",
       "abstained": false,
-      "predicted_answer": "For this purpose \u201crelation\" shall mean-\u201cWife, husband, son, daughter, sister, wife\u2019s brother and wife\u2019s sister, brother's son and daughter, sister\u2019s son and daughter, first cousin, husband\u2019s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw\u201d. The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority. 12.",
+      "predicted_answer": "For this purpose \u201crelation\" shall mean-\u201cWife, husband, son, daughter, sister, wife\u2019s brother and wife\u2019s sister, brother's son and daughter, sister\u2019s son and daughter, first cousin, husband\u2019s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw\u201d. [1] The Controller of Examinations shall issue instructions to the Paper- Setters/Examiners with regard to due provision for secrecy and any other matter incidental thereto. [1] 12. [1]",
       "retrieved_chunks": [
         "examination-policy.md#11",
         "examination-policy.md#25",
         "examination-policy.md#24"
       ],
       "cited_sources": [
-        "examination-policy.md#11",
-        "examination-policy.md#25",
-        "examination-policy.md#24"
+        "examination-policy.md#11"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.2,
+      "latency_ms": 14.97,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -599,23 +569,21 @@
       "expected_page": 13,
       "expected_evidence": "Complaints against Question-Papers a) Complaints against question-papers shall be entertained only if they are made by and / or through the Head of a constituent College/ Institutions/ Head, University Department and received by the Controller of Examinations under registered cover or in person, within three days of the examination in that paper.",
       "abstained": false,
-      "predicted_answer": "Complaints against Question-Papers a) Complaints against question-papers shall be entertained only if they are made by and / or through the Head of a constituent College/ Institutions/ Head, University Department and received by the Controller of Examinations under registered cover or in person, within three days of the examination in that paper. Students should NOT WRITE ANYTHING ON THE QUESTION PAPER OTHER THAN YOUR REGISTER NUMBER. (o) Candidates writing the examinations should sit inside the examination hall for the whole duration of the examination.",
+      "predicted_answer": "Complaints against Question-Papers a) Complaints against question-papers shall be entertained only if they are made by and / or through the Head of a constituent College/ Institutions/ Head, University Department and received by the Controller of Examinations under registered cover or in person, within three days of the examination in that paper. [1] 13. [1]",
       "retrieved_chunks": [
         "examination-policy.md#12",
         "examination-policy.md#21",
         "examination-policy.md#18"
       ],
       "cited_sources": [
-        "examination-policy.md#12",
-        "examination-policy.md#21",
-        "examination-policy.md#18"
+        "examination-policy.md#12"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.06,
+      "latency_ms": 14.16,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -629,23 +597,21 @@
       "expected_page": 14,
       "expected_evidence": "For other campuses, the question papers are handed to the CS one or two days before the commencement of examination.",
       "abstained": false,
-      "predicted_answer": "For other campuses, the question papers are handed to the CS one or two days before the commencement of examination. Students should NOT WRITE ANYTHING ON THE QUESTION PAPER OTHER THAN YOUR REGISTER NUMBER. (o) Candidates writing the examinations should sit inside the examination hall for the whole duration of the examination.",
+      "predicted_answer": "For other campuses, the question papers are handed to the CS one or two days before the commencement of examination. [1]",
       "retrieved_chunks": [
         "examination-policy.md#13",
         "examination-policy.md#21",
         "examination-policy.md#18"
       ],
       "cited_sources": [
-        "examination-policy.md#13",
-        "examination-policy.md#21",
-        "examination-policy.md#18"
+        "examination-policy.md#13"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.12,
+      "latency_ms": 12.69,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -659,23 +625,21 @@
       "expected_page": 15,
       "expected_evidence": "The supplementary examinations shall be conducted within two months from the date of declaration of final semester results.",
       "abstained": false,
-      "predicted_answer": "The supplementary examinations shall be conducted within two months from the date of declaration of final semester results. If the duration of the programme is less than one year, the end semester examinations can be conducted at the department or college levels. (d) Where the number of chances for passing a particular examination is limited, a candidate who fails to pass the examination within the limited chances even after exhausting all the chances, may be considered for an additional chance by the Vice-Chancellor on his/her written prayer on genuine reasons/medical grounds and on payment of such fee as prescribed from time to time.",
+      "predicted_answer": "The supplementary examinations shall be conducted within two months from the date of declaration of final semester results. [1]",
       "retrieved_chunks": [
         "examination-policy.md#14",
         "examination-policy.md#32",
         "examination-policy.md#5"
       ],
       "cited_sources": [
-        "examination-policy.md#14",
-        "examination-policy.md#32",
-        "examination-policy.md#5"
+        "examination-policy.md#14"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.73,
+      "latency_ms": 12.54,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -689,526 +653,14 @@
       "expected_page": 16,
       "expected_evidence": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee.",
       "abstained": false,
-      "predicted_answer": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee. Student must bring their HALL TICKET and IDENTITY CARD to all examinations and display it on the desk throughout the examinations.",
+      "predicted_answer": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee. [1] Chief Superintendents are requested to put a copy of instructions to the candidates and punishments of malpractice cases at a prominent place in the venue of examination. [1]",
       "retrieved_chunks": [
         "examination-policy.md#15",
         "examination-policy.md#20",
         "examination-policy.md#41"
       ],
       "cited_sources": [
-        "examination-policy.md#15",
-        "examination-policy.md#20",
-        "examination-policy.md#41"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 15.06,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 17,
-      "expected_evidence": "Duties of Hall Superintendent: (a) HS should report to duty well in advance at least one hour prior to the commencement of Examinations.",
-      "abstained": false,
-      "predicted_answer": "Duties of Hall Superintendent: (a) HS should report to duty well in advance at least one hour prior to the commencement of Examinations. (o) Candidates writing the examinations should sit inside the examination hall for the whole duration of the examination. (q) During first half an hour each candidate present in the examination hall should be asked to sign in the attendance sheet and write the serial number of the answer booklet serial number.",
-      "retrieved_chunks": [
-        "examination-policy.md#16",
-        "examination-policy.md#18",
-        "examination-policy.md#13"
-      ],
-      "cited_sources": [
-        "examination-policy.md#16",
-        "examination-policy.md#18",
-        "examination-policy.md#13"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 15.89,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 18), what is the official rule or procedure regarding make frequent announcement examinee check themselves?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 18,
-      "expected_evidence": "(b) HS shall make frequent announcement to the examinee\u2019s, to check themselves for mobile phones, bit materials, programmable calculators etc., inside the Examination Hall before the commencement of Examinations.",
-      "abstained": false,
-      "predicted_answer": "(b) HS shall make frequent announcement to the examinee\u2019s, to check themselves for mobile phones, bit materials, programmable calculators etc., inside the Examination Hall before the commencement of Examinations. 18. Rough working may be done in the last page of the answer book.",
-      "retrieved_chunks": [
-        "examination-policy.md#17",
-        "examination-policy.md#21",
-        "examination-policy.md#20"
-      ],
-      "cited_sources": [
-        "examination-policy.md#17",
-        "examination-policy.md#21",
-        "examination-policy.md#20"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 18.52,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 19), what is the official rule or procedure regarding instruct candidates signatures write answer booklet?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 19,
-      "expected_evidence": "(m) HS shall instruct the candidates to put their signatures and to write the answer booklet serial number against their names.",
-      "abstained": false,
-      "predicted_answer": "(m) HS shall instruct the candidates to put their signatures and to write the answer booklet serial number against their names. (q) During first half an hour each candidate present in the examination hall should be asked to sign in the attendance sheet and write the serial number of the answer booklet serial number. Rough working may be done in the last page of the answer book.",
-      "retrieved_chunks": [
-        "examination-policy.md#18",
-        "examination-policy.md#21",
-        "examination-policy.md#17"
-      ],
-      "cited_sources": [
-        "examination-policy.md#18",
-        "examination-policy.md#21",
-        "examination-policy.md#17"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 18.09,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 20), what is the official rule or procedure regarding examination collected answer books arranged order?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 20,
-      "expected_evidence": "(x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent.",
-      "abstained": false,
-      "predicted_answer": "(x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent. Rough working may be done in the last page of the answer book. STUDENTS SHALL BE REMINDED THAT CHEATING IS REGARDED AS AN ACT OF GRAVE MISCONDUCT FOR WHICH THERE ARE HEAVY PENALTIES APPLIED, INCLUDING A FAIL IN THE SUBJECT/ CANCELLATION OF ALL SUBJECTS WRITTEN IN THE SEMESTER / DEBARRING FROM THE EXAMINATION AND POSSIBLE EXPULSION FROM THE UNIVERSITY XIII.",
-      "retrieved_chunks": [
-        "examination-policy.md#19",
-        "examination-policy.md#21",
-        "examination-policy.md#22"
-      ],
-      "cited_sources": [
-        "examination-policy.md#19",
-        "examination-policy.md#21",
-        "examination-policy.md#22"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 15.57,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
-      "category": "single-fact",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 21,
-      "expected_evidence": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees.",
-      "abstained": false,
-      "predicted_answer": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees. Students have to identify the seat number from the seating arrangement notice displayed outside the examination hall. Rough working may be done in the last page of the answer book.",
-      "retrieved_chunks": [
-        "examination-policy.md#20",
-        "examination-policy.md#21",
-        "examination-policy.md#8"
-      ],
-      "cited_sources": [
-        "examination-policy.md#20",
-        "examination-policy.md#21",
-        "examination-policy.md#8"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 19.86,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 22), what is the official rule or procedure regarding students supposed write register number name?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 22,
-      "expected_evidence": "Students are not supposed to WRITE Their REGISTER NUMBER OR NAME INSIDE THE ANSWER BOOK / ADDITIONAL BOOK / DRAWING SHEET/ GRAPH SHEET.",
-      "abstained": false,
-      "predicted_answer": "Students are not supposed to WRITE Their REGISTER NUMBER OR NAME INSIDE THE ANSWER BOOK / ADDITIONAL BOOK / DRAWING SHEET/ GRAPH SHEET. At the right top corner of the answer booklet (above Register number columns / rows), the students should write the semester of the examination (as mentioned in the question paper). Rough working may be done in the last page of the answer book.",
-      "retrieved_chunks": [
-        "examination-policy.md#21",
-        "examination-policy.md#17",
-        "examination-policy.md#18"
-      ],
-      "cited_sources": [
-        "examination-policy.md#21",
-        "examination-policy.md#17",
-        "examination-policy.md#18"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 17.88,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 24), what exact number, percentage, or duration applies to case person physical handicap render incapable?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 24,
-      "expected_evidence": "In case a person\u2019s Physical handicap is such as to render him/her incapable of answering the paper in the prescribed time, an extra time up to one hour for a paper may be allowed.",
-      "abstained": false,
-      "predicted_answer": "In case a person\u2019s Physical handicap is such as to render him/her incapable of answering the paper in the prescribed time, an extra time up to one hour for a paper may be allowed. Students are not allowed to leave the hall during the examination and sit for the whole duration. STUDENTS SHALL BE REMINDED THAT CHEATING IS REGARDED AS AN ACT OF GRAVE MISCONDUCT FOR WHICH THERE ARE HEAVY PENALTIES APPLIED, INCLUDING A FAIL IN THE SUBJECT/ CANCELLATION OF ALL SUBJECTS WRITTEN IN THE SEMESTER / DEBARRING FROM THE EXAMINATION AND POSSIBLE EXPULSION FROM THE UNIVERSITY XIII.",
-      "retrieved_chunks": [
-        "examination-policy.md#23",
-        "examination-policy.md#22",
-        "examination-policy.md#25"
-      ],
-      "cited_sources": [
-        "examination-policy.md#23",
-        "examination-policy.md#22",
-        "examination-policy.md#25"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 20.21,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 25), what is the official rule or procedure regarding candidate other blind person asking writer?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 25,
-      "expected_evidence": "The candidate other than blind person asking for writer on genuine medical grounds shall pay in advance to the University an additional prescribed fee per paper.",
-      "abstained": false,
-      "predicted_answer": "The candidate other than blind person asking for writer on genuine medical grounds shall pay in advance to the University an additional prescribed fee per paper. STUDENTS SHALL BE REMINDED THAT CHEATING IS REGARDED AS AN ACT OF GRAVE MISCONDUCT FOR WHICH THERE ARE HEAVY PENALTIES APPLIED, INCLUDING A FAIL IN THE SUBJECT/ CANCELLATION OF ALL SUBJECTS WRITTEN IN THE SEMESTER / DEBARRING FROM THE EXAMINATION AND POSSIBLE EXPULSION FROM THE UNIVERSITY XIII. 25.",
-      "retrieved_chunks": [
-        "examination-policy.md#24",
-        "examination-policy.md#23",
-        "examination-policy.md#22"
-      ],
-      "cited_sources": [
-        "examination-policy.md#24",
-        "examination-policy.md#23",
-        "examination-policy.md#22"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 18.27,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 26), what is the official rule or procedure regarding committee consider report person detecting unfair?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 26,
-      "expected_evidence": "The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority.",
-      "abstained": false,
-      "predicted_answer": "The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority. If any person or the staff of the University or a constituent College/Institution maintained by it, who is found to be guilty of connivance at the use of Unfair Means at an examination, by omission or commission, or, when called by the Unfair Means Cases Committee, fails to appear before the committee, his/her case will be reported to the Vice-Chancellor for such action as considered necessary/deemed fit.",
-      "retrieved_chunks": [
-        "examination-policy.md#25",
-        "examination-policy.md#24",
-        "examination-policy.md#12"
-      ],
-      "cited_sources": [
-        "examination-policy.md#25",
-        "examination-policy.md#24",
-        "examination-policy.md#12"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 17.66,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 27), what is the official rule or procedure regarding evaluation answer books done internal external?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 27,
-      "expected_evidence": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course.",
-      "abstained": false,
-      "predicted_answer": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course. The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority. Rough working may be done in the last page of the answer book.",
-      "retrieved_chunks": [
-        "examination-policy.md#26",
-        "examination-policy.md#25",
-        "examination-policy.md#21"
-      ],
-      "cited_sources": [
-        "examination-policy.md#26",
-        "examination-policy.md#25",
-        "examination-policy.md#21"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 17.54,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 28), what exact number, percentage, or duration applies to award grace marks candidate fails more?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 28,
-      "expected_evidence": "Award of grace marks: (i) A candidate who fails in one or more paper(s)/subject(s) (Written, /internal Assessment) and/or in the Aggregate shall be given Grace Marks to a maximum of 5 marks.",
-      "abstained": false,
-      "predicted_answer": "Award of grace marks: (i) A candidate who fails in one or more paper(s)/subject(s) (Written, /internal Assessment) and/or in the Aggregate shall be given Grace Marks to a maximum of 5 marks. (ii) The above grace marks shall be applied for University end semester theory examinations 6. If two or more students secure same percentage of marks / CGPA during the entire programme, all the students irrespective of numbers shall be provided with medals and ranks.",
-      "retrieved_chunks": [
-        "examination-policy.md#27",
-        "examination-policy.md#32",
-        "examination-policy.md#34"
-      ],
-      "cited_sources": [
-        "examination-policy.md#27",
-        "examination-policy.md#32",
-        "examination-policy.md#34"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 15.63,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 29), what exact number, percentage, or duration applies to grievances students express dissatisfaction grievances regarding?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 29,
-      "expected_evidence": "GRIEVANCES Students can express their dissatisfaction or grievances regarding their evaluation under three categories: \"Review, Revaluation, and Retotaling\u201d within 7 days from the date of declaration of results.",
-      "abstained": false,
-      "predicted_answer": "GRIEVANCES Students can express their dissatisfaction or grievances regarding their evaluation under three categories: \"Review, Revaluation, and Retotaling\u201d within 7 days from the date of declaration of results. STUDENTS SHALL BE REMINDED THAT CHEATING IS REGARDED AS AN ACT OF GRAVE MISCONDUCT FOR WHICH THERE ARE HEAVY PENALTIES APPLIED, INCLUDING A FAIL IN THE SUBJECT/ CANCELLATION OF ALL SUBJECTS WRITTEN IN THE SEMESTER / DEBARRING FROM THE EXAMINATION AND POSSIBLE EXPULSION FROM THE UNIVERSITY XIII. Students can apply for the grievance through the https://www.srmist.edu.in/controller-of-examinations/review-revaluationretotalling-of-answer-scripts.",
-      "retrieved_chunks": [
-        "examination-policy.md#28",
-        "examination-policy.md#22",
-        "examination-policy.md#18"
-      ],
-      "cited_sources": [
-        "examination-policy.md#28",
-        "examination-policy.md#22",
-        "examination-policy.md#18"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 17.49,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 30), what exact number, percentage, or duration applies to storage answer scripts answer scripts theory?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 30,
-      "expected_evidence": "STORAGE OF ANSWER SCRIPTS All the answer scripts of theory and practical are stored at University for the purpose of review / re-totaling / re-valuation / any other issues related to the conduct of examinations for a period of one year (two semesters).",
-      "abstained": false,
-      "predicted_answer": "STORAGE OF ANSWER SCRIPTS All the answer scripts of theory and practical are stored at University for the purpose of review / re-totaling / re-valuation / any other issues related to the conduct of examinations for a period of one year (two semesters). PROCESSING OF EVALUATED ANSWER SCRIPTS The coding and decoding of Register numbers along with marks are done under the direct supervision of COE. SRMIST conducts examinations for programs under different Faculties.",
-      "retrieved_chunks": [
-        "examination-policy.md#29",
-        "examination-policy.md#22",
-        "examination-policy.md#26"
-      ],
-      "cited_sources": [
-        "examination-policy.md#29",
-        "examination-policy.md#22",
-        "examination-policy.md#26"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 14.28,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 31), what exact number, percentage, or duration applies to normal time printing distributing grade cards?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 31,
-      "expected_evidence": "Normal time for printing and distributing the grade cards is one month from the date of declaration review/ revaluation/ retotaling results.",
-      "abstained": false,
-      "predicted_answer": "Normal time for printing and distributing the grade cards is one month from the date of declaration review/ revaluation/ retotaling results. SRMIST conducts examinations for programs under different Faculties. Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc.",
-      "retrieved_chunks": [
-        "examination-policy.md#30",
-        "examination-policy.md#29",
-        "examination-policy.md#31"
-      ],
-      "cited_sources": [
-        "examination-policy.md#30",
-        "examination-policy.md#29",
-        "examination-policy.md#31"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 13.99,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 32), what is the official rule or procedure regarding student deemed have successfully completed programme?",
-      "category": "procedural",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 32,
-      "expected_evidence": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc.",
-      "abstained": false,
-      "predicted_answer": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc. The students who have enrolled in the various diploma or degree programmes at the University, on their successful completion and passing of prescribed examinations, shall become entitled to receive the award of the corresponding diploma or degree for that programme, as the case may be, as provided in the relevant Ordinance / regulations for the respective diploma and degree programmes 4. The information regarding curriculum and scheme of examinations shall be as given in the respective syllabi of the diploma and degree programmes.",
-      "retrieved_chunks": [
-        "examination-policy.md#31",
-        "examination-policy.md#30",
-        "examination-policy.md#32"
-      ],
-      "cited_sources": [
-        "examination-policy.md#31",
-        "examination-policy.md#30",
-        "examination-policy.md#32"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 13.09,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 33), what exact number, percentage, or duration applies to duration programme less year semester examinations?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 33,
-      "expected_evidence": "If the duration of the programme is less than one year, the end semester examinations can be conducted at the department or college levels.",
-      "abstained": false,
-      "predicted_answer": "If the duration of the programme is less than one year, the end semester examinations can be conducted at the department or college levels. If two or more students secure same percentage of marks / CGPA during the entire programme, all the students irrespective of numbers shall be provided with medals and ranks. The students who have enrolled in the various diploma or degree programmes at the University, on their successful completion and passing of prescribed examinations, shall become entitled to receive the award of the corresponding diploma or degree for that programme, as the case may be, as provided in the relevant Ordinance / regulations for the respective diploma and degree programmes 4.",
-      "retrieved_chunks": [
-        "examination-policy.md#32",
-        "examination-policy.md#34",
-        "examination-policy.md#22"
-      ],
-      "cited_sources": [
-        "examination-policy.md#32",
-        "examination-policy.md#34",
-        "examination-policy.md#22"
-      ],
-      "recall_hit": true,
-      "reciprocal_rank": 1.0,
-      "answer_ok": true,
-      "citation_ok": true,
-      "faithfulness": 1.0,
-      "latency_ms": 13.79,
-      "tokens": 0,
-      "cost_usd": 0.0,
-      "passed": true,
-      "failure_reason": null
-    },
-    {
-      "question": "In SRMIST Ordinance for Examinations (page 34), what exact number, percentage, or duration applies to university convocation ordinarily held every academic?",
-      "category": "numeric",
-      "answerable": true,
-      "expected_doc": "examination-policy.md",
-      "expected_page": 34,
-      "expected_evidence": "The University convocation shall ordinarily be held every academic year and the dates for the convocation shall be notified by the Registrar well in advance to all the graduands (At least three weeks before the date of convocation) and the invitees with concurrence of the Chancellor.",
-      "abstained": false,
-      "predicted_answer": "The University convocation shall ordinarily be held every academic year and the dates for the convocation shall be notified by the Registrar well in advance to all the graduands (At least three weeks before the date of convocation) and the invitees with concurrence of the Chancellor. The provisional certificate, to be issued in lieu of original degree on payment of such fee as prescribed by the University, shall be issued by the Controller of Examinations. The number and value of scholarships, medals and prizes to be awarded shall be determined by the Board of Management of the University, either on its own initiative or on the recommendation of Standing Committee for Fee Concessions/ Scholarships.",
-      "retrieved_chunks": [
-        "examination-policy.md#33",
-        "examination-policy.md#35",
-        "examination-policy.md#30"
-      ],
-      "cited_sources": [
-        "examination-policy.md#33",
-        "examination-policy.md#35",
-        "examination-policy.md#30"
+        "examination-policy.md#15"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
@@ -1222,6 +674,482 @@
       "failure_reason": null
     },
     {
+      "question": "In SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 17,
+      "expected_evidence": "Duties of Hall Superintendent: (a) HS should report to duty well in advance at least one hour prior to the commencement of Examinations.",
+      "abstained": false,
+      "predicted_answer": "Duties of Hall Superintendent: (a) HS should report to duty well in advance at least one hour prior to the commencement of Examinations. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#16",
+        "examination-policy.md#18",
+        "examination-policy.md#13"
+      ],
+      "cited_sources": [
+        "examination-policy.md#16"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 14.06,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 18), what is the official rule or procedure regarding make frequent announcement examinee check themselves?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 18,
+      "expected_evidence": "(b) HS shall make frequent announcement to the examinee\u2019s, to check themselves for mobile phones, bit materials, programmable calculators etc., inside the Examination Hall before the commencement of Examinations.",
+      "abstained": false,
+      "predicted_answer": "(b) HS shall make frequent announcement to the examinee\u2019s, to check themselves for mobile phones, bit materials, programmable calculators etc., inside the Examination Hall before the commencement of Examinations. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#17",
+        "examination-policy.md#21",
+        "examination-policy.md#20"
+      ],
+      "cited_sources": [
+        "examination-policy.md#17"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 10.92,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 19), what is the official rule or procedure regarding instruct candidates signatures write answer booklet?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 19,
+      "expected_evidence": "(m) HS shall instruct the candidates to put their signatures and to write the answer booklet serial number against their names.",
+      "abstained": false,
+      "predicted_answer": "(m) HS shall instruct the candidates to put their signatures and to write the answer booklet serial number against their names. [1] Also, check the total in the attendance OMR sheet with that of the student writing examination in the hall. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#18",
+        "examination-policy.md#21",
+        "examination-policy.md#17"
+      ],
+      "cited_sources": [
+        "examination-policy.md#18"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 11.38,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 20), what is the official rule or procedure regarding examination collected answer books arranged order?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 20,
+      "expected_evidence": "(x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent.",
+      "abstained": false,
+      "predicted_answer": "(x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#19",
+        "examination-policy.md#21",
+        "examination-policy.md#22"
+      ],
+      "cited_sources": [
+        "examination-policy.md#19"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 14.01,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+      "category": "single-fact",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 21,
+      "expected_evidence": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees.",
+      "abstained": false,
+      "predicted_answer": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#20",
+        "examination-policy.md#21",
+        "examination-policy.md#8"
+      ],
+      "cited_sources": [
+        "examination-policy.md#20"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 11.78,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 22), what is the official rule or procedure regarding students supposed write register number name?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 22,
+      "expected_evidence": "Students are not supposed to WRITE Their REGISTER NUMBER OR NAME INSIDE THE ANSWER BOOK / ADDITIONAL BOOK / DRAWING SHEET/ GRAPH SHEET.",
+      "abstained": false,
+      "predicted_answer": "Students are not supposed to WRITE Their REGISTER NUMBER OR NAME INSIDE THE ANSWER BOOK / ADDITIONAL BOOK / DRAWING SHEET/ GRAPH SHEET. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#21",
+        "examination-policy.md#17",
+        "examination-policy.md#18"
+      ],
+      "cited_sources": [
+        "examination-policy.md#21"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 12.12,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 24), what exact number, percentage, or duration applies to case person physical handicap render incapable?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 24,
+      "expected_evidence": "In case a person\u2019s Physical handicap is such as to render him/her incapable of answering the paper in the prescribed time, an extra time up to one hour for a paper may be allowed.",
+      "abstained": false,
+      "predicted_answer": "In case a person\u2019s Physical handicap is such as to render him/her incapable of answering the paper in the prescribed time, an extra time up to one hour for a paper may be allowed. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#23",
+        "examination-policy.md#22",
+        "examination-policy.md#25"
+      ],
+      "cited_sources": [
+        "examination-policy.md#23"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 11.77,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 25), what is the official rule or procedure regarding candidate other blind person asking writer?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 25,
+      "expected_evidence": "The candidate other than blind person asking for writer on genuine medical grounds shall pay in advance to the University an additional prescribed fee per paper.",
+      "abstained": false,
+      "predicted_answer": "The candidate other than blind person asking for writer on genuine medical grounds shall pay in advance to the University an additional prescribed fee per paper. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#24",
+        "examination-policy.md#23",
+        "examination-policy.md#22"
+      ],
+      "cited_sources": [
+        "examination-policy.md#24"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 12.66,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 26), what is the official rule or procedure regarding committee consider report person detecting unfair?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 26,
+      "expected_evidence": "The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority.",
+      "abstained": false,
+      "predicted_answer": "The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#25",
+        "examination-policy.md#24",
+        "examination-policy.md#12"
+      ],
+      "cited_sources": [
+        "examination-policy.md#25"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 10.48,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 27), what is the official rule or procedure regarding evaluation answer books done internal external?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 27,
+      "expected_evidence": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course.",
+      "abstained": false,
+      "predicted_answer": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#26",
+        "examination-policy.md#25",
+        "examination-policy.md#21"
+      ],
+      "cited_sources": [
+        "examination-policy.md#26"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 14.08,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 28), what exact number, percentage, or duration applies to award grace marks candidate fails more?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 28,
+      "expected_evidence": "Award of grace marks: (i) A candidate who fails in one or more paper(s)/subject(s) (Written, /internal Assessment) and/or in the Aggregate shall be given Grace Marks to a maximum of 5 marks.",
+      "abstained": false,
+      "predicted_answer": "Award of grace marks: (i) A candidate who fails in one or more paper(s)/subject(s) (Written, /internal Assessment) and/or in the Aggregate shall be given Grace Marks to a maximum of 5 marks. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#27",
+        "examination-policy.md#32",
+        "examination-policy.md#34"
+      ],
+      "cited_sources": [
+        "examination-policy.md#27"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 15.16,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 29), what exact number, percentage, or duration applies to grievances students express dissatisfaction grievances regarding?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 29,
+      "expected_evidence": "GRIEVANCES Students can express their dissatisfaction or grievances regarding their evaluation under three categories: \"Review, Revaluation, and Retotaling\u201d within 7 days from the date of declaration of results.",
+      "abstained": false,
+      "predicted_answer": "GRIEVANCES Students can express their dissatisfaction or grievances regarding their evaluation under three categories: \"Review, Revaluation, and Retotaling\u201d within 7 days from the date of declaration of results. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#28",
+        "examination-policy.md#22",
+        "examination-policy.md#18"
+      ],
+      "cited_sources": [
+        "examination-policy.md#28"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 19.85,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 30), what exact number, percentage, or duration applies to storage answer scripts answer scripts theory?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 30,
+      "expected_evidence": "STORAGE OF ANSWER SCRIPTS All the answer scripts of theory and practical are stored at University for the purpose of review / re-totaling / re-valuation / any other issues related to the conduct of examinations for a period of one year (two semesters).",
+      "abstained": false,
+      "predicted_answer": "STORAGE OF ANSWER SCRIPTS All the answer scripts of theory and practical are stored at University for the purpose of review / re-totaling / re-valuation / any other issues related to the conduct of examinations for a period of one year (two semesters). [1] Further grievance redressal based on the appeal made by students includes a committee consisting of senior faculty, which will recommend the course of action as guided by Statutory Bodies as well as SRMIST\u2019s Statues, Rules, and Regulations The above-outlined process ensures that transparency is maintained in the grievance redressal mechanism and that students\u2019 interests are safeguarded. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#29",
+        "examination-policy.md#22",
+        "examination-policy.md#26"
+      ],
+      "cited_sources": [
+        "examination-policy.md#29"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 24.58,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 31), what exact number, percentage, or duration applies to normal time printing distributing grade cards?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 31,
+      "expected_evidence": "Normal time for printing and distributing the grade cards is one month from the date of declaration review/ revaluation/ retotaling results.",
+      "abstained": false,
+      "predicted_answer": "Normal time for printing and distributing the grade cards is one month from the date of declaration review/ revaluation/ retotaling results. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#30",
+        "examination-policy.md#29",
+        "examination-policy.md#31"
+      ],
+      "cited_sources": [
+        "examination-policy.md#30"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 16.88,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 32), what is the official rule or procedure regarding student deemed have successfully completed programme?",
+      "category": "procedural",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 32,
+      "expected_evidence": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc.",
+      "abstained": false,
+      "predicted_answer": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc. [1] The procedure for award of diplomas, degrees and other academic distinctions by the University shall be as follows: 1. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#31",
+        "examination-policy.md#30",
+        "examination-policy.md#32"
+      ],
+      "cited_sources": [
+        "examination-policy.md#31"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 19.98,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 33), what exact number, percentage, or duration applies to duration programme less year semester examinations?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 33,
+      "expected_evidence": "If the duration of the programme is less than one year, the end semester examinations can be conducted at the department or college levels.",
+      "abstained": false,
+      "predicted_answer": "If the duration of the programme is less than one year, the end semester examinations can be conducted at the department or college levels. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#32",
+        "examination-policy.md#34",
+        "examination-policy.md#22"
+      ],
+      "cited_sources": [
+        "examination-policy.md#32"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 20.47,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
+      "question": "In SRMIST Ordinance for Examinations (page 34), what exact number, percentage, or duration applies to university convocation ordinarily held every academic?",
+      "category": "numeric",
+      "answerable": true,
+      "expected_doc": "examination-policy.md",
+      "expected_page": 34,
+      "expected_evidence": "The University convocation shall ordinarily be held every academic year and the dates for the convocation shall be notified by the Registrar well in advance to all the graduands (At least three weeks before the date of convocation) and the invitees with concurrence of the Chancellor.",
+      "abstained": false,
+      "predicted_answer": "The University convocation shall ordinarily be held every academic year and the dates for the convocation shall be notified by the Registrar well in advance to all the graduands (At least three weeks before the date of convocation) and the invitees with concurrence of the Chancellor. [1]",
+      "retrieved_chunks": [
+        "examination-policy.md#33",
+        "examination-policy.md#35",
+        "examination-policy.md#30"
+      ],
+      "cited_sources": [
+        "examination-policy.md#33"
+      ],
+      "recall_hit": true,
+      "reciprocal_rank": 1.0,
+      "answer_ok": true,
+      "citation_ok": true,
+      "faithfulness": 1.0,
+      "latency_ms": 20.51,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "passed": true,
+      "failure_reason": null
+    },
+    {
       "question": "In SRMIST Ordinance for Examinations (page 35), what is the official rule or procedure regarding students have registered eligible regular semester?",
       "category": "procedural",
       "answerable": true,
@@ -1229,23 +1157,21 @@
       "expected_page": 35,
       "expected_evidence": "Students who have registered and eligible for regular end semester examinations but couldn\u2019t able to attend the same due to any one of the following reasons are considered for ranks and medals as they are permitted to take up in the subsequent University end semester examinations as a first appearance.",
       "abstained": false,
-      "predicted_answer": "Students who have registered and eligible for regular end semester examinations but couldn\u2019t able to attend the same due to any one of the following reasons are considered for ranks and medals as they are permitted to take up in the subsequent University end semester examinations as a first appearance. SECTION \u2013 A RULES AND REGULATIONS FOR THE CONDUCT OF EXAMINATIONS The following are the procedure for conducting the internal assessment (in \u2013 semester, continuous evaluation) and end semester (University) examinations.",
+      "predicted_answer": "Students who have registered and eligible for regular end semester examinations but couldn\u2019t able to attend the same due to any one of the following reasons are considered for ranks and medals as they are permitted to take up in the subsequent University end semester examinations as a first appearance. [1]",
       "retrieved_chunks": [
         "examination-policy.md#34",
         "examination-policy.md#14",
         "examination-policy.md#1"
       ],
       "cited_sources": [
-        "examination-policy.md#34",
-        "examination-policy.md#14",
-        "examination-policy.md#1"
+        "examination-policy.md#34"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.33,
+      "latency_ms": 19.17,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1259,23 +1185,21 @@
       "expected_page": 36,
       "expected_evidence": "Not less than three weeks, notice shall be given to the recipients of degrees, diplomas and certificates by the Registrar.",
       "abstained": false,
-      "predicted_answer": "Not less than three weeks, notice shall be given to the recipients of degrees, diplomas and certificates by the Registrar. If the duration of the programme is less than one year, the end semester examinations can be conducted at the department or college levels. (d) Where the number of chances for passing a particular examination is limited, a candidate who fails to pass the examination within the limited chances even after exhausting all the chances, may be considered for an additional chance by the Vice-Chancellor on his/her written prayer on genuine reasons/medical grounds and on payment of such fee as prescribed from time to time.",
+      "predicted_answer": "Not less than three weeks, notice shall be given to the recipients of degrees, diplomas and certificates by the Registrar. [1]",
       "retrieved_chunks": [
         "examination-policy.md#35",
         "examination-policy.md#32",
         "examination-policy.md#31"
       ],
       "cited_sources": [
-        "examination-policy.md#35",
-        "examination-policy.md#32",
-        "examination-policy.md#31"
+        "examination-policy.md#35"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 12.71,
+      "latency_ms": 17.1,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1289,23 +1213,21 @@
       "expected_page": 38,
       "expected_evidence": "UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood",
       "abstained": false,
-      "predicted_answer": "UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood A candidate who- (a) Fails to present himself/herself for an examination; or (b) Has appeared in an examination provisionally and is subsequently declared ineligible by the Controller of Examinations, according to the Ordinances, shall not be entitled to refund of the fee or to have it kept in deposit for a subsequent examination.",
+      "predicted_answer": "UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood [1]",
       "retrieved_chunks": [
         "examination-policy.md#37",
         "examination-policy.md#36",
         "examination-policy.md#6"
       ],
       "cited_sources": [
-        "examination-policy.md#37",
-        "examination-policy.md#36",
-        "examination-policy.md#6"
+        "examination-policy.md#37"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 10.44,
+      "latency_ms": 14.91,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1319,7 +1241,7 @@
       "expected_page": 39,
       "expected_evidence": "ANNEXURE - I Format for pre-audit question papers.",
       "abstained": false,
-      "predicted_answer": "ANNEXURE - I Format for pre-audit question papers. In the case of an ex-student, the application for admission to an examination shall be accompanied by a certificate signed by the Dean/Head/ Director/ Faculty/ institution, last attended, that the candidate has completed the prescribed course of lecturers and earned the credits, within the period specified in the Ordinance governing the examination concerned.",
+      "predicted_answer": "ANNEXURE - I Format for pre-audit question papers. [1] In the case of an ex-student, the application for admission to an examination shall be accompanied by a certificate signed by the Dean/Head/ Director/ Faculty/ institution, last attended, that the candidate has completed the prescribed course of lecturers and earned the credits, within the period specified in the Ordinance governing the examination concerned. [2]",
       "retrieved_chunks": [
         "examination-policy.md#38",
         "examination-policy.md#12",
@@ -1327,7 +1249,6 @@
       ],
       "cited_sources": [
         "examination-policy.md#38",
-        "examination-policy.md#12",
         "examination-policy.md#2"
       ],
       "recall_hit": true,
@@ -1335,7 +1256,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.74,
+      "latency_ms": 13.11,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1349,7 +1270,7 @@
       "expected_page": 40,
       "expected_evidence": "If yes, mention then with regard to particular subject Yes /No 12 Reason for Rejection (If applicable) Yes / No 13 Other comments / recommendations: Declaration I/we will not discuss or inform anything related to this pre-audit to anyone else.",
       "abstained": false,
-      "predicted_answer": "If yes, mention then with regard to particular subject Yes /No 12 Reason for Rejection (If applicable) Yes / No 13 Other comments / recommendations: Declaration I/we will not discuss or inform anything related to this pre-audit to anyone else. Notwithstanding anything contained in any other Ordinance for the time being in force, the Controller of Examinations /ViceChancellor in consultation with the Chairperson of the Board of Studies concerned shall have the power to remove permanently for a specified period, any Paper- Setter/Examiner in any Faculty for any examination, if his/her work is found unsatisfactory as to standard of marking or who was found to have committed irregularities or caused inordinate delay in the submission of Awards/Question-paper etc., or there is some doubt with regard to his/her integrity or was otherwise unable to perform the work or to conform to directions of the University.",
+      "predicted_answer": "If yes, mention then with regard to particular subject Yes /No 12 Reason for Rejection (If applicable) Yes / No 13 Other comments / recommendations: Declaration I/we will not discuss or inform anything related to this pre-audit to anyone else. [1] Notwithstanding anything contained in any other Ordinance for the time being in force, the Controller of Examinations /ViceChancellor in consultation with the Chairperson of the Board of Studies concerned shall have the power to remove permanently for a specified period, any Paper- Setter/Examiner in any Faculty for any examination, if his/her work is found unsatisfactory as to standard of marking or who was found to have committed irregularities or caused inordinate delay in the submission of Awards/Question-paper etc., or there is some doubt with regard to his/her integrity or was otherwise unable to perform the work or to conform to directions of the University. [2]",
       "retrieved_chunks": [
         "examination-policy.md#39",
         "examination-policy.md#10",
@@ -1357,15 +1278,14 @@
       ],
       "cited_sources": [
         "examination-policy.md#39",
-        "examination-policy.md#10",
-        "examination-policy.md#40"
+        "examination-policy.md#10"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.84,
+      "latency_ms": 13.78,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1379,23 +1299,21 @@
       "expected_page": 41,
       "expected_evidence": "ANNEXURE \u2013 II Malpractices and Punishments: Nature of Malpractices Punishments Appeal/ threats/ bribe offers to the Examiner, Use of abusive, obscene language or threatening remarks in the answer book etc.",
       "abstained": false,
-      "predicted_answer": "ANNEXURE \u2013 II Malpractices and Punishments: Nature of Malpractices Punishments Appeal/ threats/ bribe offers to the Examiner, Use of abusive, obscene language or threatening remarks in the answer book etc. The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority.",
+      "predicted_answer": "ANNEXURE \u2013 II Malpractices and Punishments: Nature of Malpractices Punishments Appeal/ threats/ bribe offers to the Examiner, Use of abusive, obscene language or threatening remarks in the answer book etc. [1]",
       "retrieved_chunks": [
         "examination-policy.md#40",
         "examination-policy.md#41",
         "examination-policy.md#25"
       ],
       "cited_sources": [
-        "examination-policy.md#40",
-        "examination-policy.md#41",
-        "examination-policy.md#25"
+        "examination-policy.md#40"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.71,
+      "latency_ms": 9.74,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1409,23 +1327,21 @@
       "expected_page": 42,
       "expected_evidence": "Debarred for three years (both impersonator and beneficiary).",
       "abstained": false,
-      "predicted_answer": "Debarred for three years (both impersonator and beneficiary). STUDENTS SHALL BE REMINDED THAT CHEATING IS REGARDED AS AN ACT OF GRAVE MISCONDUCT FOR WHICH THERE ARE HEAVY PENALTIES APPLIED, INCLUDING A FAIL IN THE SUBJECT/ CANCELLATION OF ALL SUBJECTS WRITTEN IN THE SEMESTER / DEBARRING FROM THE EXAMINATION AND POSSIBLE EXPULSION FROM THE UNIVERSITY XIII. Students are not allowed to leave the hall during the examination and sit for the whole duration.",
+      "predicted_answer": "Debarred for three years (both impersonator and beneficiary). [1]",
       "retrieved_chunks": [
         "examination-policy.md#41",
         "examination-policy.md#22",
         "examination-policy.md#40"
       ],
       "cited_sources": [
-        "examination-policy.md#41",
-        "examination-policy.md#22",
-        "examination-policy.md#40"
+        "examination-policy.md#41"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 12.56,
+      "latency_ms": 9.31,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1439,23 +1355,21 @@
       "expected_page": 43,
       "expected_evidence": "ANNEXURE \u2013 III THE PROCEDURE FOR THE CONDUCTION OF CONVOCATION: The Vice-Chancellor the Pro-Vice Chancellors and the Registrar will assemble in the room opposite to the Mini Auditorium at the Dr.",
       "abstained": false,
-      "predicted_answer": "ANNEXURE \u2013 III THE PROCEDURE FOR THE CONDUCTION OF CONVOCATION: The Vice-Chancellor the Pro-Vice Chancellors and the Registrar will assemble in the room opposite to the Mini Auditorium at the Dr. Arrival of the Chancellor, SRMIST: The Vice-Chancellor, Pro-Vice Chancellors and the Registrar will receive the Chancellor on his arrival. The provisional certificate, to be issued in lieu of original degree on payment of such fee as prescribed by the University, shall be issued by the Controller of Examinations.",
+      "predicted_answer": "ANNEXURE \u2013 III THE PROCEDURE FOR THE CONDUCTION OF CONVOCATION: The Vice-Chancellor the Pro-Vice Chancellors and the Registrar will assemble in the room opposite to the Mini Auditorium at the Dr. [1]",
       "retrieved_chunks": [
         "examination-policy.md#42",
         "examination-policy.md#35",
         "examination-policy.md#33"
       ],
       "cited_sources": [
-        "examination-policy.md#42",
-        "examination-policy.md#35",
-        "examination-policy.md#33"
+        "examination-policy.md#42"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.32,
+      "latency_ms": 10.63,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1469,23 +1383,21 @@
       "expected_page": 44,
       "expected_evidence": "\u201cRespected Chancellor, I move that the grace of the Academic Council be passed and that be conferred the Degree of Doctor of Literature (D.",
       "abstained": false,
-      "predicted_answer": "\u201cRespected Chancellor, I move that the grace of the Academic Council be passed and that be conferred the Degree of Doctor of Literature (D. If a candidate after admission to an examination- (a) Commits an immoral act; or (b) Is discovered to have committed an immoral act which in the opinion of the Academic Council is such that had it come to their knowledge in time, they would have excluded him/her from the examination. Ganesan Auditorium after wearing the Academic Robes and wait for the Chancellor, the Pro-Chancellor (Administration), the ProChancellor (Academics), the President, SRMIST to arrive.",
+      "predicted_answer": "\u201cRespected Chancellor, I move that the grace of the Academic Council be passed and that be conferred the Degree of Doctor of Literature (D. [1]",
       "retrieved_chunks": [
         "examination-policy.md#43",
         "examination-policy.md#42",
         "examination-policy.md#3"
       ],
       "cited_sources": [
-        "examination-policy.md#43",
-        "examination-policy.md#42",
-        "examination-policy.md#3"
+        "examination-policy.md#43"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.81,
+      "latency_ms": 13.71,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1499,23 +1411,21 @@
       "expected_page": 45,
       "expected_evidence": "INVOCATION The Chancellor shall announce: \u201cInvocation\u201d \u201cThamizh Thai Vazhthu\u201d - Recorded Music will be played.",
       "abstained": false,
-      "predicted_answer": "INVOCATION The Chancellor shall announce: \u201cInvocation\u201d \u201cThamizh Thai Vazhthu\u201d - Recorded Music will be played. The information regarding curriculum and scheme of examinations shall be as given in the respective syllabi of the diploma and degree programmes. ANNEXURE \u2013 III THE PROCEDURE FOR THE CONDUCTION OF CONVOCATION: The Vice-Chancellor the Pro-Vice Chancellors and the Registrar will assemble in the room opposite to the Mini Auditorium at the Dr.",
+      "predicted_answer": "INVOCATION The Chancellor shall announce: \u201cInvocation\u201d \u201cThamizh Thai Vazhthu\u201d - Recorded Music will be played. [1]",
       "retrieved_chunks": [
         "examination-policy.md#44",
         "examination-policy.md#31",
         "examination-policy.md#42"
       ],
       "cited_sources": [
-        "examination-policy.md#44",
-        "examination-policy.md#31",
-        "examination-policy.md#42"
+        "examination-policy.md#44"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 18.53,
+      "latency_ms": 10.72,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1529,23 +1439,21 @@
       "expected_page": 46,
       "expected_evidence": "INVITING THE VICE CHANCELLOR TO DELIVER THE WELCOME ADDRESS AND ANNUAL REPORT The Chancellor shall say: \u201cI invite the Vice Chancellor of SRMIST to deliver the Welcome Address and Annual Report\u201d The Vice \u2013 Chancellor will deliver the welcome address and annual report.",
       "abstained": false,
-      "predicted_answer": "INVITING THE VICE CHANCELLOR TO DELIVER THE WELCOME ADDRESS AND ANNUAL REPORT The Chancellor shall say: \u201cI invite the Vice Chancellor of SRMIST to deliver the Welcome Address and Annual Report\u201d The Vice \u2013 Chancellor will deliver the welcome address and annual report. The information regarding curriculum and scheme of examinations shall be as given in the respective syllabi of the diploma and degree programmes. The procedure for award of diplomas, degrees and other academic distinctions by the University shall be as follows: 1.",
+      "predicted_answer": "INVITING THE VICE CHANCELLOR TO DELIVER THE WELCOME ADDRESS AND ANNUAL REPORT The Chancellor shall say: \u201cI invite the Vice Chancellor of SRMIST to deliver the Welcome Address and Annual Report\u201d The Vice \u2013 Chancellor will deliver the welcome address and annual report. [1]",
       "retrieved_chunks": [
         "examination-policy.md#45",
         "examination-policy.md#31",
         "examination-policy.md#28"
       ],
       "cited_sources": [
-        "examination-policy.md#45",
-        "examination-policy.md#31",
-        "examination-policy.md#28"
+        "examination-policy.md#45"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.5,
+      "latency_ms": 11.44,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1559,23 +1467,21 @@
       "expected_page": 47,
       "expected_evidence": "INVITING THE CHIEF GUEST TO DELIVER THE CONVOCATION ADDRESS The Chancellor shall say: \u201cI invite the Chief Guest to deliver the Convocation Address\u201d xii.",
       "abstained": false,
-      "predicted_answer": "INVITING THE CHIEF GUEST TO DELIVER THE CONVOCATION ADDRESS The Chancellor shall say: \u201cI invite the Chief Guest to deliver the Convocation Address\u201d xii. INVITING THE VICE CHANCELLOR TO DELIVER THE WELCOME ADDRESS AND ANNUAL REPORT The Chancellor shall say: \u201cI invite the Vice Chancellor of SRMIST to deliver the Welcome Address and Annual Report\u201d The Vice \u2013 Chancellor will deliver the welcome address and annual report. PRESENTER: Dean (Engineering & Technology) \u201cRespected Chancellor, I present unto you candidates of Doctor of Philosophy, candidates of Bachelor of Technology and candidates of Master of Technology in person and in absentia and whose names are given in the list, who have successfully completed the programmes and have been certified after the examination to be duly qualified to receive the same and I request that the Degrees be awarded to them\u201d.",
+      "predicted_answer": "INVITING THE CHIEF GUEST TO DELIVER THE CONVOCATION ADDRESS The Chancellor shall say: \u201cI invite the Chief Guest to deliver the Convocation Address\u201d xii. [1] PRESENTER : Dean (Science and Humanities ) \u201cRespected Chancellor, I present unto you candidates of Doctor of Philosophy candidates of Bachelor of Arts and Science and candidates of Master of Arts and Science in person and in absentia whose names are given in the list, who have successfully completed the programmes and have been certified after examination to be duly qualified to receive the same and I request that the Degrees be awarded to them\u201d. [1]",
       "retrieved_chunks": [
         "examination-policy.md#46",
         "examination-policy.md#45",
         "examination-policy.md#44"
       ],
       "cited_sources": [
-        "examination-policy.md#46",
-        "examination-policy.md#45",
-        "examination-policy.md#44"
+        "examination-policy.md#46"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.07,
+      "latency_ms": 12.41,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1589,23 +1495,21 @@
       "expected_page": 49,
       "expected_evidence": "The Candidates who have been awarded Medals and Ranks shall go up to the dais when called and receive the same from the Chancellor.",
       "abstained": false,
-      "predicted_answer": "The Candidates who have been awarded Medals and Ranks shall go up to the dais when called and receive the same from the Chancellor. PRESENTER: Dean (Engineering & Technology) \u201cRespected Chancellor, I present unto you candidates of Doctor of Philosophy, candidates of Bachelor of Technology and candidates of Master of Technology in person and in absentia and whose names are given in the list, who have successfully completed the programmes and have been certified after the examination to be duly qualified to receive the same and I request that the Degrees be awarded to them\u201d. A PROCEDURE FOR RANKS AND MEDALS DURING CONVOCATION: The following is the procedure for the award of ranks and medals during convocation: 1.",
+      "predicted_answer": "The Candidates who have been awarded Medals and Ranks shall go up to the dais when called and receive the same from the Chancellor. [1]",
       "retrieved_chunks": [
         "examination-policy.md#48",
         "examination-policy.md#46",
         "examination-policy.md#33"
       ],
       "cited_sources": [
-        "examination-policy.md#48",
-        "examination-policy.md#46",
-        "examination-policy.md#33"
+        "examination-policy.md#48"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.89,
+      "latency_ms": 10.97,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1619,23 +1523,21 @@
       "expected_page": 50,
       "expected_evidence": "ii.SIGNING THE REGISTER OF GRADUATES The Registrar shall lay the records of the Degrees that have been conferred before the Chancellor, who shall sign the same.",
       "abstained": false,
-      "predicted_answer": "ii.SIGNING THE REGISTER OF GRADUATES The Registrar shall lay the records of the Degrees that have been conferred before the Chancellor, who shall sign the same. The information regarding curriculum and scheme of examinations shall be as given in the respective syllabi of the diploma and degree programmes. The procedure for award of diplomas, degrees and other academic distinctions by the University shall be as follows: 1.",
+      "predicted_answer": "ii.SIGNING THE REGISTER OF GRADUATES The Registrar shall lay the records of the Degrees that have been conferred before the Chancellor, who shall sign the same. [1]",
       "retrieved_chunks": [
         "examination-policy.md#49",
         "examination-policy.md#31",
         "examination-policy.md#33"
       ],
       "cited_sources": [
-        "examination-policy.md#49",
-        "examination-policy.md#31",
-        "examination-policy.md#33"
+        "examination-policy.md#49"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.43,
+      "latency_ms": 23.8,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1649,23 +1551,21 @@
       "expected_page": 51,
       "expected_evidence": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations.",
       "abstained": false,
-      "predicted_answer": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations. SECTION \u2013 A RULES AND REGULATIONS FOR THE CONDUCT OF EXAMINATIONS The following are the procedure for conducting the internal assessment (in \u2013 semester, continuous evaluation) and end semester (University) examinations. The SRMIST shall notify all assessment tools to be used for the Formative and Summative assessments.",
+      "predicted_answer": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations. [1]",
       "retrieved_chunks": [
         "examination-policy.md#50",
         "mca_pg_regulations.md#19",
         "examination-policy.md#1"
       ],
       "cited_sources": [
-        "examination-policy.md#50",
-        "mca_pg_regulations.md#19",
-        "examination-policy.md#1"
+        "examination-policy.md#50"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.14,
+      "latency_ms": 19.34,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1679,15 +1579,13 @@
       "expected_page": 1,
       "expected_evidence": "ACADEMIC REGULATIONS-2020 MASTER OF COMPUTER APPLICATIONS (M.C.A) Two Years (Full-Time) Learning Outcomes based Curriculum Framework (LOCF) FACULTY OF SCIENCE AND HUMANITIES SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) Kattankulathur, Chengalpattu District 603203, Tamil Nadu, India",
       "abstained": false,
-      "predicted_answer": "R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 \u2013 21. C) The Minimum Percentage of Marks / CGPA prescribed by SRMIST. R.1.0 Admission R.1.1 Number of Seats: The number of seats in Master of Computer Applications (M.C.A) programme for which admission is to be made in the Faculty of Science and Humanities will be decided by the Board of Management of SRM Institute of Science and Technology.",
+      "predicted_answer": "R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 \u2013 21. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#7",
         "mca_pg_regulations.md#2",
         "mca_pg_regulations.md#8"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#7",
-        "mca_pg_regulations.md#2",
         "mca_pg_regulations.md#8"
       ],
       "recall_hit": false,
@@ -1695,7 +1593,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 1.0,
-      "latency_ms": 10.19,
+      "latency_ms": 29.06,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -1709,23 +1607,21 @@
       "expected_page": 7,
       "expected_evidence": "Preliminary Definitions and Nomenclature In these regulations, unless the context otherwise requires: i.",
       "abstained": false,
-      "predicted_answer": "Preliminary Definitions and Nomenclature In these regulations, unless the context otherwise requires: i. MASTER OF COMPUTER APPLICATIONS REGULATIONS \u2013 2020 (For Students admitted from the academic year 2020-2021 onwards) The regulations for the M.C.A., Degree program is prepared with the recommendation, guidelines and directions from the National Knowledge Commission, University Grants Commission (UGC) and All India Council for Technical Education (AICTE) on: (a) Learning Outcome Based Curriculum Framework (LOCF) by UGC (b) Choice Based Credit System (CBCS) by UGC (c) Evaluation Reforms in Higher Education Institutions in India by UGC (d) Examinations Reform Policy by AICTE In addition to the above documents, the best practices of SRMIST such as promoting enhanced learning and research capabilities through (a) Critical Thinking (b) Problem Solving (c) Analytical Reasoning (d) Scientific Reasoning (e) Reflective Thinking (f) Design thinking etc., are integrated into the Curricula.",
+      "predicted_answer": "Preliminary Definitions and Nomenclature In these regulations, unless the context otherwise requires: i. [1] MASTER OF COMPUTER APPLICATIONS REGULATIONS \u2013 2020 (For Students admitted from the academic year 2020-2021 onwards) The regulations for the M.C.A., Degree program is prepared with the recommendation, guidelines and directions from the National Knowledge Commission, University Grants Commission (UGC) and All India Council for Technical Education (AICTE) on: (a) Learning Outcome Based Curriculum Framework (LOCF) by UGC (b) Choice Based Credit System (CBCS) by UGC (c) Evaluation Reforms in Higher Education Institutions in India by UGC (d) Examinations Reform Policy by AICTE In addition to the above documents, the best practices of SRMIST such as promoting enhanced learning and research capabilities through (a) Critical Thinking (b) Problem Solving (c) Analytical Reasoning (d) Scientific Reasoning (e) Reflective Thinking (f) Design thinking etc., are integrated into the Curricula. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#6",
         "mca_pg_regulations.md#2",
         "mca_pg_regulations.md#4"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#6",
-        "mca_pg_regulations.md#2",
-        "mca_pg_regulations.md#4"
+        "mca_pg_regulations.md#6"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.65,
+      "latency_ms": 22.85,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1739,23 +1635,21 @@
       "expected_page": 10,
       "expected_evidence": "Category Code Course Category and Description Generic courses are specialized courses offered as Elective Courses.",
       "abstained": false,
-      "predicted_answer": "Category Code Course Category and Description Generic courses are specialized courses offered as Elective Courses. R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 \u2013 21.",
+      "predicted_answer": "Category Code Course Category and Description Generic courses are specialized courses offered as Elective Courses. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#9",
         "mca_pg_regulations.md#8",
         "mca_pg_regulations.md#2"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#9",
-        "mca_pg_regulations.md#8",
-        "mca_pg_regulations.md#2"
+        "mca_pg_regulations.md#9"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.76,
+      "latency_ms": 20.16,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1769,23 +1663,21 @@
       "expected_page": 12,
       "expected_evidence": "R.2.10 Internship and Project (A) Internship: Students shall undergo Internship (either in an Industry [or] Industrial setting [or] in a Research Centre [or] in a Laboratory within SRMIST) for duration of 4 to 6 weeks during the summer vacation after II semester.",
       "abstained": false,
-      "predicted_answer": "R.2.10 Internship and Project (A) Internship: Students shall undergo Internship (either in an Industry [or] Industrial setting [or] in a Research Centre [or] in a Laboratory within SRMIST) for duration of 4 to 6 weeks during the summer vacation after II semester. R.2.9 Massive Open Online Courses (MOOCs) SRMIST strongly encourages the use of SWAYAM (Study Web of Active Learning by Young and Aspiring Minds) platform.",
+      "predicted_answer": "R.2.10 Internship and Project (A) Internship: Students shall undergo Internship (either in an Industry [or] Industrial setting [or] in a Research Centre [or] in a Laboratory within SRMIST) for duration of 4 to 6 weeks during the summer vacation after II semester. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#3",
         "mca_pg_regulations.md#11",
         "mca_pg_regulations.md#5"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#3",
-        "mca_pg_regulations.md#11",
-        "mca_pg_regulations.md#5"
+        "mca_pg_regulations.md#11"
       ],
       "recall_hit": true,
       "reciprocal_rank": 0.5,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.24,
+      "latency_ms": 18.34,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1799,23 +1691,21 @@
       "expected_page": 21,
       "expected_evidence": "b) A student should definitely attend the Final Examination to be eligible to \u201cPass\u201d the course.",
       "abstained": false,
-      "predicted_answer": "b) A student should definitely attend the Final Examination to be eligible to \u201cPass\u201d the course. R12.5 Computation of Semester Grade Point Average (SGPA) and Cumulative Grade Point Average (CGPA) (i) The SGPA will be calculated according to the formula",
+      "predicted_answer": "b) A student should definitely attend the Final Examination to be eligible to \u201cPass\u201d the course. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#20",
         "mca_pg_regulations.md#26",
         "mca_pg_regulations.md#27"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#20",
-        "mca_pg_regulations.md#26",
-        "mca_pg_regulations.md#27"
+        "mca_pg_regulations.md#20"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.01,
+      "latency_ms": 19.69,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1829,23 +1719,21 @@
       "expected_page": 22,
       "expected_evidence": "Talks Field Visits Self-Study NPTEL/MOOC/Swayam Mini-Projects Case-Study Group Activities Online Certifications Presentations Debates Conference Papers Group Discussions g) Student learning from the theory and practice portions in a course shall be assessed by assigning a weightage of 50% for theory component and 50% for practical component.",
       "abstained": false,
-      "predicted_answer": "Talks Field Visits Self-Study NPTEL/MOOC/Swayam Mini-Projects Case-Study Group Activities Online Certifications Presentations Debates Conference Papers Group Discussions g) Student learning from the theory and practice portions in a course shall be assessed by assigning a weightage of 50% for theory component and 50% for practical component. e) For the Practice Part of a course or a pure Practice course; Continuous Learning Assessments CLA-1, CLA-2 and CLA-3 are generally conducted at periodic intervals, and for certain courses that need learning verification of oral and skill demonstrative abilities, there would be appropriate oral tests and tests for demonstrations, such as online aptitude tests, classroom activities, case studies, poster presentations, power-point presentations, mini talks, group discussions, mock interviews etc.",
+      "predicted_answer": "Talks Field Visits Self-Study NPTEL/MOOC/Swayam Mini-Projects Case-Study Group Activities Online Certifications Presentations Debates Conference Papers Group Discussions g) Student learning from the theory and practice portions in a course shall be assessed by assigning a weightage of 50% for theory component and 50% for practical component. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#21",
         "mca_pg_regulations.md#5",
         "mca_pg_regulations.md#3"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#21",
-        "mca_pg_regulations.md#5",
-        "mca_pg_regulations.md#3"
+        "mca_pg_regulations.md#21"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.7,
+      "latency_ms": 19.48,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1859,23 +1747,21 @@
       "expected_page": 23,
       "expected_evidence": "The nature of the end semester final examination shall be informed to the students at the commencement of the course.",
       "abstained": false,
-      "predicted_answer": "The nature of the end semester final examination shall be informed to the students at the commencement of the course. R.10.0 Learning Assessment Procedure R.10.1 Assessment Design: The learning of a student is assessed and evaluated in-house by the course facilitating faculty member/ department except in the case of project work where an external examiner shall be nominated for conducting the viva voce.",
+      "predicted_answer": "The nature of the end semester final examination shall be informed to the students at the commencement of the course. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#5",
         "mca_pg_regulations.md#22",
         "mca_pg_regulations.md#19"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#5",
-        "mca_pg_regulations.md#22",
-        "mca_pg_regulations.md#19"
+        "mca_pg_regulations.md#22"
       ],
       "recall_hit": true,
       "reciprocal_rank": 0.5,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 11.98,
+      "latency_ms": 18.55,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1889,23 +1775,21 @@
       "expected_page": 30,
       "expected_evidence": "Appropriate penalty or punishment will be awarded to the student and communication sent to the concerned Head of the",
       "abstained": false,
-      "predicted_answer": "Appropriate penalty or punishment will be awarded to the student and communication sent to the concerned Head of the R.15.0 Revision of Regulation and Curriculum The Institution may from time to time revise, amend or change the regulations, scheme of examinations and syllabi as found necessary with the approval of the Academic Council of SRMIST. R.14.0 Deviation in Procedure: Whenever there is a deviation from procedures as warranted by the unique nature of the course, the same will be specified by the concerned Course Coordinator and approved by the concerned Head of the Institution.",
+      "predicted_answer": "Appropriate penalty or punishment will be awarded to the student and communication sent to the concerned Head of the [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#29",
         "mca_pg_regulations.md#30",
         "mca_pg_regulations.md#5"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#29",
-        "mca_pg_regulations.md#30",
-        "mca_pg_regulations.md#5"
+        "mca_pg_regulations.md#29"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.63,
+      "latency_ms": 15.51,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1931,7 +1815,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 11.06,
+      "latency_ms": 14.22,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -1945,15 +1829,13 @@
       "expected_page": 2,
       "expected_evidence": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds).",
       "abstained": false,
-      "predicted_answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). If the Unfair Means adopted by a candidate come to the notice of the University after the Examination, his/her case will be decided by the Unfair Means Committee on such evidence as may be available after giving the candidate reasonable opportunity to defend himself/herself. This include arrear / failed courses to which the student will be appearing.",
+      "predicted_answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1]",
       "retrieved_chunks": [
         "examination-policy.md#25",
         "examination-policy.md#5",
         "examination-policy.md#1"
       ],
       "cited_sources": [
-        "examination-policy.md#25",
-        "examination-policy.md#5",
         "examination-policy.md#1"
       ],
       "recall_hit": false,
@@ -1961,7 +1843,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 1.0,
-      "latency_ms": 28.86,
+      "latency_ms": 14.7,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -1975,7 +1857,7 @@
       "expected_page": 4,
       "expected_evidence": "If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations.",
       "abstained": false,
-      "predicted_answer": "The hall tickets are printed and sent to the students through college concerned, who in turn distribute them to the eligible candidates as per the regulations, at least one week prior to the commencement of examinations. If a candidate, before issue of hall ticket or before appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations. Students have to identify the seat number from the seating arrangement notice displayed outside the examination hall.",
+      "predicted_answer": "The hall tickets are printed and sent to the students through college concerned, who in turn distribute them to the eligible candidates as per the regulations, at least one week prior to the commencement of examinations. [1] If a candidate, subsequent to the issue of hall ticket or subsequent to appearance in an examination, is found to be ineligible to take the examination, his/her candidature shall be cancelled by the Controller of Examinations. [2] 4. [1]",
       "retrieved_chunks": [
         "examination-policy.md#8",
         "examination-policy.md#3",
@@ -1983,15 +1865,14 @@
       ],
       "cited_sources": [
         "examination-policy.md#8",
-        "examination-policy.md#3",
-        "examination-policy.md#20"
+        "examination-policy.md#3"
       ],
       "recall_hit": true,
       "reciprocal_rank": 0.5,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 35.5,
+      "latency_ms": 15.92,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2005,7 +1886,7 @@
       "expected_page": 6,
       "expected_evidence": "The examination fee dues are raised through online at least six weeks before the commencement of examinations.",
       "abstained": false,
-      "predicted_answer": "External Paper-Setters and External Examiners shall be appointed on semester to semester basis, but no such person will ordinarily continue to act as such for a period of more than two successive examinations continuously in the same paper and shall not be eligible for re-appointment unless there is a gap of at least one semester. The examination fee dues are raised through online at least six weeks before the commencement of examinations. The Board of studies for a programme / specialization shall recommend for each examination, alternate names for appointment as Paper-Setters and a list of requisite number of Examiners.",
+      "predicted_answer": "External Paper-Setters and External Examiners shall be appointed on semester to semester basis, but no such person will ordinarily continue to act as such for a period of more than two successive examinations continuously in the same paper and shall not be eligible for re-appointment unless there is a gap of at least one semester. [1] The examination fee dues are raised through online at least six weeks before the commencement of examinations. [2] 6. [1]",
       "retrieved_chunks": [
         "examination-policy.md#10",
         "examination-policy.md#5",
@@ -2013,15 +1894,14 @@
       ],
       "cited_sources": [
         "examination-policy.md#10",
-        "examination-policy.md#5",
-        "examination-policy.md#9"
+        "examination-policy.md#5"
       ],
       "recall_hit": true,
       "reciprocal_rank": 0.5,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 33.25,
+      "latency_ms": 15.51,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2047,7 +1927,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 25.71,
+      "latency_ms": 8.57,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2073,7 +1953,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 23.03,
+      "latency_ms": 7.42,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2099,7 +1979,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 22.65,
+      "latency_ms": 7.04,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2125,7 +2005,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 26.63,
+      "latency_ms": 7.32,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2139,7 +2019,7 @@
       "expected_page": 20,
       "expected_evidence": "(x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent.",
       "abstained": false,
-      "predicted_answer": "The candidate other than blind person asking for writer on genuine medical grounds shall pay in advance to the University an additional prescribed fee per paper. (x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent. STUDENTS SHALL BE REMINDED THAT CHEATING IS REGARDED AS AN ACT OF GRAVE MISCONDUCT FOR WHICH THERE ARE HEAVY PENALTIES APPLIED, INCLUDING A FAIL IN THE SUBJECT/ CANCELLATION OF ALL SUBJECTS WRITTEN IN THE SEMESTER / DEBARRING FROM THE EXAMINATION AND POSSIBLE EXPULSION FROM THE UNIVERSITY XIII.",
+      "predicted_answer": "The candidate other than blind person asking for writer on genuine medical grounds shall pay in advance to the University an additional prescribed fee per paper. [1] (x) At the end of examination, collected answer books are to be arranged in the order of Register Number and hand over to the Chief Superintendent. [2]",
       "retrieved_chunks": [
         "examination-policy.md#24",
         "examination-policy.md#22",
@@ -2147,7 +2027,6 @@
       ],
       "cited_sources": [
         "examination-policy.md#24",
-        "examination-policy.md#22",
         "examination-policy.md#19"
       ],
       "recall_hit": true,
@@ -2155,7 +2034,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 46.11,
+      "latency_ms": 18.02,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2169,15 +2048,13 @@
       "expected_page": null,
       "expected_evidence": "",
       "abstained": false,
-      "predicted_answer": "b) The student has successfully completed the course requirements and has passed all the prescribed examinations in all the four semesters within a maximum period of FOUR years reckoned from the commencement of the first semester to which candidate was admitted. R.3.4 Eligibility for Enrolment: A student will be eligible for enrolment only if he/she satisfies the enrolment requirement specified in R.3.0 and will be permitted to enroll only if he/she has cleared all dues to the SRMIST, Hostel, Library, NCC etc. However a student may complete the programme at a slower pace by taking more time but in any case not more than",
+      "predicted_answer": "b) The student has successfully completed the course requirements and has passed all the prescribed examinations in all the four semesters within a maximum period of FOUR years reckoned from the commencement of the first semester to which candidate was admitted. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#13",
         "examination-policy.md#33",
         "mca_pg_regulations.md#30"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#13",
-        "examination-policy.md#33",
         "mca_pg_regulations.md#30"
       ],
       "recall_hit": null,
@@ -2185,7 +2062,7 @@
       "answer_ok": false,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 35.15,
+      "latency_ms": 14.22,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2211,7 +2088,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 22.89,
+      "latency_ms": 8.21,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2237,7 +2114,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 18.25,
+      "latency_ms": 8.77,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2263,7 +2140,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 20.49,
+      "latency_ms": 8.41,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2277,15 +2154,13 @@
       "expected_page": null,
       "expected_evidence": "",
       "abstained": false,
-      "predicted_answer": "Arrival of the Chancellor, SRMIST: The Vice-Chancellor, Pro-Vice Chancellors and the Registrar will receive the Chancellor on his arrival. Each award of Degree at undergraduate and postgraduate levels and post graduate diploma for online mode shall be assigned a Unique Identification Number and shall have photograph and Aadhaar number or other government recognized identifier or Passport number, as applicable, with other relevant details of the learner along with the Programme name.",
+      "predicted_answer": "Arrival of the Chancellor, SRMIST: The Vice-Chancellor, Pro-Vice Chancellors and the Registrar will receive the Chancellor on his arrival. [1]",
       "retrieved_chunks": [
         "examination-policy.md#50",
         "examination-policy.md#5",
         "examination-policy.md#42"
       ],
       "cited_sources": [
-        "examination-policy.md#50",
-        "examination-policy.md#5",
         "examination-policy.md#42"
       ],
       "recall_hit": null,
@@ -2293,7 +2168,7 @@
       "answer_ok": false,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 38.01,
+      "latency_ms": 9.97,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2307,23 +2182,21 @@
       "expected_page": null,
       "expected_evidence": "",
       "abstained": false,
-      "predicted_answer": "R.5.0 Temporary Break of Study from a Programme R.5.1 Temporary Break: A student may be permitted by the Head of the Institution to withdraw from the programme for a semester or longer for reasons of ill health or other valid reasons. He/she shall apply to the Head of the Institution in advance but not later than the last date of registering for the end semester examinations of the year in question.",
+      "predicted_answer": "R.5.0 Temporary Break of Study from a Programme R.5.1 Temporary Break: A student may be permitted by the Head of the Institution to withdraw from the programme for a semester or longer for reasons of ill health or other valid reasons. [1] He/she shall apply to the Head of the Institution in advance but not later than the last date of registering for the end semester examinations of the year in question. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#14",
         "mca_pg_regulations.md#15",
         "mca_pg_regulations.md#13"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#14",
-        "mca_pg_regulations.md#15",
-        "mca_pg_regulations.md#13"
+        "mca_pg_regulations.md#14"
       ],
       "recall_hit": null,
       "reciprocal_rank": null,
       "answer_ok": false,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 35.52,
+      "latency_ms": 12.72,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2349,7 +2222,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 27.09,
+      "latency_ms": 6.09,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2375,7 +2248,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 25.27,
+      "latency_ms": 7.82,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2401,7 +2274,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 27.05,
+      "latency_ms": 6.64,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2427,7 +2300,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 32.29,
+      "latency_ms": 6.79,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2453,7 +2326,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 33.87,
+      "latency_ms": 6.17,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2479,7 +2352,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 30.38,
+      "latency_ms": 5.86,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2505,7 +2378,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 25.22,
+      "latency_ms": 5.91,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2531,7 +2404,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 26.22,
+      "latency_ms": 6.42,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2545,23 +2418,21 @@
       "expected_page": 1,
       "expected_evidence": "I Year UG and PG 1 1 25/06/2025 09/07/2025",
       "abstained": false,
-      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean R.2.2 Category of Courses: The complete Master of Computer Applications (M.C.A) programme of study will consist of 7 categories of courses distributed over four semesters with two semesters per year as listed below: Sr.",
+      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean [1]",
       "retrieved_chunks": [
         "academic-calendar-2025-2026-fsh.md#0",
         "academic-calendar-2025-2026-fsh.md#1",
-        "mca_pg_regulations.md#8"
+        "examination-policy.md#36"
       ],
       "cited_sources": [
-        "academic-calendar-2025-2026-fsh.md#0",
-        "academic-calendar-2025-2026-fsh.md#1",
-        "mca_pg_regulations.md#8"
+        "academic-calendar-2025-2026-fsh.md#0"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 24.64,
+      "latency_ms": 17.46,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2575,23 +2446,21 @@
       "expected_page": 1,
       "expected_evidence": "I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025",
       "abstained": false,
-      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean \u00b7 The reopening date for the subsequent semester should be decided based on the number of courses in regular and lower semester arrears. The hall tickets are printed and sent to the students through college concerned, who in turn distribute them to the eligible candidates as per the regulations, at least one week prior to the commencement of examinations.",
+      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean [1]",
       "retrieved_chunks": [
         "academic-calendar-2025-2026-fsh.md#0",
         "academic-calendar-2025-2026-fsh.md#1",
         "examination-policy.md#8"
       ],
       "cited_sources": [
-        "academic-calendar-2025-2026-fsh.md#0",
-        "academic-calendar-2025-2026-fsh.md#1",
-        "examination-policy.md#8"
+        "academic-calendar-2025-2026-fsh.md#0"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 26.62,
+      "latency_ms": 16.55,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2605,23 +2474,21 @@
       "expected_page": 1,
       "expected_evidence": "II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025",
       "abstained": false,
-      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean R.2.2 Category of Courses: The complete Master of Computer Applications (M.C.A) programme of study will consist of 7 categories of courses distributed over four semesters with two semesters per year as listed below: Sr.",
+      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean [1]",
       "retrieved_chunks": [
         "academic-calendar-2025-2026-fsh.md#0",
         "academic-calendar-2025-2026-fsh.md#1",
-        "mca_pg_regulations.md#8"
+        "examination-policy.md#32"
       ],
       "cited_sources": [
-        "academic-calendar-2025-2026-fsh.md#0",
-        "academic-calendar-2025-2026-fsh.md#1",
-        "mca_pg_regulations.md#8"
+        "academic-calendar-2025-2026-fsh.md#0"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 20.67,
+      "latency_ms": 15.86,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2635,23 +2502,21 @@
       "expected_page": 1,
       "expected_evidence": "I Year UG and PG 1 2 26/11/2025 01/12/2025",
       "abstained": false,
-      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean R.11.2 Conduct of examinations: The examinations at the end of the particular semester will be conducted for the courses of all odd and even semesters.",
+      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean [1]",
       "retrieved_chunks": [
         "academic-calendar-2025-2026-fsh.md#0",
         "academic-calendar-2025-2026-fsh.md#1",
-        "mca_pg_regulations.md#23"
+        "examination-policy.md#32"
       ],
       "cited_sources": [
-        "academic-calendar-2025-2026-fsh.md#0",
-        "academic-calendar-2025-2026-fsh.md#1",
-        "mca_pg_regulations.md#23"
+        "academic-calendar-2025-2026-fsh.md#0"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 27.59,
+      "latency_ms": 16.16,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2665,23 +2530,21 @@
       "expected_page": 1,
       "expected_evidence": "II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026",
       "abstained": false,
-      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean The results will be declared within fifteen working days from the last date of the end semester examinations.",
+      "predicted_answer": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) SRM Nagar, Kattankulathur \u2013 603 203 ACADEMIC CALENDAR Faculty : Faculty of science and humanities College : College of Science and Humanities, Kattankulathur Academic Year : 2025/26 Planned Dates (DD/MM/YYYY) Programs Year Sem Course Enrolment Classes Commence- ment Internal Assessment \u2013 I Internal Assessment \u2013 II Intern al Assess ment \u2013 III Model Exam Univ Practical Exam Last Working Day Commencem ent University Theory Exam I Year UG and PG 1 1 25/06/2025 09/07/2025 06/08/2025 17/09/2025 - 22/10/2025 30/10/2025 29/10/2025 12/11/2025 II & III Year UG and II Year PG 2 & 3 3 16/06/2025 23/06/2025 28/07/2025 08/09/2025 - 08/10/2025 21/10/2025 15/10/2025 06/11/2025 I Year UG and PG 1 2 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 II & III Year UG and II Year PG 2 & 3 4 26/11/2025 01/12/2025 21/01/2026 02/03/2026 - 26/03/2026 06/04/2026 02/04/2026 22/04/2026 Dean [1]",
       "retrieved_chunks": [
         "academic-calendar-2025-2026-fsh.md#0",
-        "mca_pg_regulations.md#22",
-        "examination-policy.md#27"
+        "examination-policy.md#27",
+        "academic-calendar-2025-2026-fsh.md#1"
       ],
       "cited_sources": [
-        "academic-calendar-2025-2026-fsh.md#0",
-        "mca_pg_regulations.md#22",
-        "examination-policy.md#27"
+        "academic-calendar-2025-2026-fsh.md#0"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 42.14,
+      "latency_ms": 16.03,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2695,27 +2558,25 @@
       "expected_page": 18,
       "expected_evidence": "A student must maintain an attendance record of at least 75% in all courses added together.",
       "abstained": false,
-      "predicted_answer": "Without the minimum attendance of 75%, students become ineligible to write the end semester examination. An attendance of 75% is considered to be the minimum required for a student to get just enough input on the course syllabus through class room contact hours to make him/ her eligible to appear in the end semester examination. However, the minimum attendance requirement of 75% allows a student the facility to use the balance 25% to account for illnesses, permitted assignments such as job interviews, inter-university sports meets, inter-collegiate/interuniversity competitions, accidents, unforeseen emergencies etc.",
+      "predicted_answer": "Without the minimum attendance of 75%, students become ineligible to write the end semester examination. [1] R.8.5 Condonation of Attendance: In rare and genuine cases, a committee consisting of the concerned Head of the Institution and Head of the concerned Department will examine the case and recommend suitably to the Vice Chancellor, who may give condonation of attendance in deserving cases, but not more than 10%. [1] However, the minimum attendance requirement of 75% allows a student the facility to use the balance 25% to account for illnesses, permitted assignments such as job interviews, inter-university sports meets, inter-collegiate/interuniversity competitions, accidents, unforeseen emergencies etc. [1]",
       "retrieved_chunks": [
         "mca_pg_regulations.md#17",
         "mca_pg_regulations.md#4",
         "mca_pg_regulations.md#23"
       ],
       "cited_sources": [
-        "mca_pg_regulations.md#17",
-        "mca_pg_regulations.md#4",
-        "mca_pg_regulations.md#23"
+        "mca_pg_regulations.md#17"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
-      "answer_ok": false,
+      "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 35.19,
+      "latency_ms": 16.74,
       "tokens": 0,
       "cost_usd": 0.0,
-      "passed": false,
-      "failure_reason": "Missing fact(s) in answer: 10%"
+      "passed": true,
+      "failure_reason": null
     },
     {
       "question": "Which route numbers do SRM shuttle buses take between Potheri railway station and campus?",
@@ -2737,7 +2598,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 27.75,
+      "latency_ms": 6.43,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
