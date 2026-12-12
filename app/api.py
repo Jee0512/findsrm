@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from src.guard import check_user_question
 from src.pipeline import RAG
 
 logging.basicConfig(
@@ -131,8 +132,10 @@ class FeedbackRequest(BaseModel):
 @app.post("/ask", response_model=AskResponse, dependencies=[Depends(enforce_rate_limit)])
 def ask(payload: AskRequest):
     question = payload.question.strip()
-    if not question:
-        raise HTTPException(status_code=422, detail="Question must not be empty.")
+    ok, reason = check_user_question(question)
+    if not ok:
+        status = 422 if reason == "Question must not be empty." else 400
+        raise HTTPException(status_code=status, detail=reason)
 
     out = rag.ask(question, topic=payload.topic)
     request_id = out["request_id"]
