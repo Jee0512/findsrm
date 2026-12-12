@@ -509,12 +509,15 @@ def main():
     golden = load_golden(args.golden)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
+    old_comparisons = []
     if args.only_neural:
         neural_res = run_ablation(golden, seeds=tuple(args.seeds), factors=[NEURAL_FACTOR], include_samples=args.include_samples)
         existing = []
         if os.path.isfile("results/ablation.json"):
             with open("results/ablation.json", encoding="utf-8") as f:
-                existing = [fac for fac in json.load(f).get("factors", []) if fac["id"] != "neural_models"]
+                old_json = json.load(f)
+            existing = [fac for fac in old_json.get("factors", []) if fac["id"] != "neural_models"]
+            old_comparisons = [cp for cp in old_json.get("paired_comparisons", []) if cp.get("factor") != "neural_models"]
         ablation_results = existing + neural_res
         write_headline_summary(neural_res[0], timestamp, out_dir="results")
     else:
@@ -524,10 +527,18 @@ def main():
             write_headline_summary(ablation_results[-1], timestamp, out_dir="results")
         elif args.keep_neural and os.path.isfile("results/ablation.json"):
             with open("results/ablation.json", encoding="utf-8") as f:
-                old_neural = [fac for fac in json.load(f).get("factors", []) if fac["id"] == "neural_models"]
+                old_json = json.load(f)
+            old_neural = [fac for fac in old_json.get("factors", []) if fac["id"] == "neural_models"]
+            old_comparisons = [cp for cp in old_json.get("paired_comparisons", []) if cp.get("factor") == "neural_models"]
             ablation_results.extend(old_neural)
 
-    comparisons = compute_ablation_comparisons(ablation_results)
+    new_comparisons = compute_ablation_comparisons(ablation_results)
+    if args.only_neural:
+        comparisons = old_comparisons + new_comparisons
+    elif args.keep_neural:
+        comparisons = new_comparisons + old_comparisons
+    else:
+        comparisons = new_comparisons
     abstain_curve = build_abstain_curve(golden, include_samples=args.include_samples)
     cleaned_results = _strip_internal(ablation_results)
     md = format_ablation_markdown(cleaned_results, timestamp, args.golden, len(golden), comparisons=comparisons, curve=abstain_curve)
