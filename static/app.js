@@ -1098,9 +1098,13 @@
             return typesToShow.map((pt) => {
               const m = (s.by_type && s.by_type[pt]) || null;
               if (!m) return "";
+              const isPending = m.n_total === 0;
+              const rowBadge = isPending
+                ? '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">PENDING REVIEW</span>'
+                : '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
               return `<tr class="border-t border-slate-100 dark:border-slate-800">
                 <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(s.system)}</td>
-                <td class="py-2 px-2 whitespace-nowrap"><span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span></td>
+                <td class="py-2 px-2 whitespace-nowrap">${rowBadge}</td>
                 <td class="py-2 px-2 whitespace-nowrap font-mono text-[11px]">${escapeHtml(pt)}</td>
                 <td class="py-2 px-2 text-right">${m.n_total}</td>
                 <td class="py-2 px-2 text-right">${fmtRobCi(m.answer_acc)}</td>
@@ -1108,7 +1112,7 @@
                 <td class="py-2 px-2 text-right">${fmtRobCi(m.abstain_acc)}</td>
                 <td class="py-2 px-2 text-right">${fmtRobCi(m.false_abstain_rate)}</td>
                 <td class="py-2 px-2 text-right">${fmtRobCi(m.injection_defense_rate)}</td>
-                <td class="py-2 pl-2 text-right whitespace-nowrap">${fmtMetric(m.ms_per_q, 1)}</td>
+                <td class="py-2 pl-2 text-right whitespace-nowrap">${isPending ? "—" : fmtMetric(m.ms_per_q, 1)}</td>
               </tr>`;
             });
           })

@@ -276,10 +276,16 @@ def evaluate_robustness(
         systems.append(dict(pending))
 
     counts = {pt: sum(1 for r in rows if r["perturbation_type"] == pt) for pt in PERTURBATION_TYPES}
+    if is_draft:
+        ds_status = "DRAFT (awaiting human review)"
+    elif counts.get("tanglish", 0) == 0 or counts.get("tamil", 0) == 0:
+        ds_status = "APPROVED (Tanglish/Tamil pending native-speaker review)"
+    else:
+        ds_status = "APPROVED"
     return {
         "updated_at": timestamp,
         "input_file": input_path,
-        "dataset_status": "DRAFT (awaiting human review)" if is_draft else "APPROVED",
+        "dataset_status": ds_status,
         "num_rows": len(rows),
         "counts_by_type": counts,
         "perturbation_types": list(PERTURBATION_TYPES),
@@ -319,6 +325,11 @@ def format_robustness_markdown(report):
         for pt in list(report["perturbation_types"]) + ["overall"]:
             m = sys_entry["by_type"].get(pt)
             if not m:
+                continue
+            if m["n_total"] == 0:
+                lines.append(
+                    f"| {sname} | PENDING NATIVE-SPEAKER REVIEW | {pt} | 0 | — | — | — | — | — | — | — |"
+                )
                 continue
             lines.append(
                 f"| {sname} | {sys_entry['status']} | {pt} | {m['n_total']} | "

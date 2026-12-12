@@ -132,6 +132,9 @@ def test_committed_robustness_results_exist_and_label_source():
     assert os.path.isfile("results/robustness.json")
     assert os.path.isfile("results/robustness.md")
     js = json.loads(open("results/robustness.json", encoding="utf-8").read())
+    assert js["input_file"] == "data/robustness.jsonl"
+    assert js["num_rows"] == 76
+    assert "APPROVED" in js["dataset_status"]
     sys_names = {s["system"]: s["status"] for s in js["systems"]}
     assert sys_names.get("Offline (Hybrid RRF + heuristic)") == "REAL (measured)"
     assert any("MiniLM" in k and v == "REAL (measured)" for k, v in sys_names.items())
@@ -142,6 +145,11 @@ def test_committed_robustness_results_exist_and_label_source():
         if s["status"] == "REAL (measured)":
             for pt in PERTURBATION_TYPES:
                 assert pt in s["by_type"]
+            assert s["by_type"]["tanglish"]["n_total"] == 0
+            assert s["by_type"]["tamil"]["n_total"] == 0
+    md_text = open("results/robustness.md", encoding="utf-8").read()
+    assert "PENDING NATIVE-SPEAKER REVIEW" in md_text
+    assert "NOT YET RUN" in md_text
 
 
 def test_api_and_ui_robustness_table():
