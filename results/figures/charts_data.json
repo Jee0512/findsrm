@@ -327,5 +327,59 @@
         0.2
       ]
     }
+  },
+  "neural_models": {
+    "title": "Offline vs Neural Embeddings & Cross-Encoder Reranker",
+    "labels": [
+      "TF-IDF+SVD + heuristic",
+      "MiniLM + heuristic",
+      "TF-IDF+SVD + CrossEncoder",
+      "MiniLM + CrossEncoder",
+      "Hybrid (BM25+MiniLM) + CrossEncoder"
+    ],
+    "series": {
+      "recall_at_k": [
+        0.9718,
+        0.8451,
+        0.8873,
+        0.7887,
+        0.8451
+      ],
+      "mrr": [
+        0.928,
+        0.8451,
+        0.8545,
+        0.7934,
+        0.831
+      ],
+      "answer_acc": [
+        0.8732,
+        0.7887,
+        0.8169,
+        0.7465,
+        0.7887
+      ],
+      "citation_acc": [
+        0.9014,
+        0.8028,
+        0.8592,
+        0.7746,
+        0.831
+      ],
+      "abstain_acc": [
+        0.8,
+        0.8667,
+        0.8,
+        0.8667,
+        0.8
+      ],
+      "hallucination": [
+        0.2,
+        0.1333,
+        0.2,
+        0.1333,
+        0.2
+      ]
+    }
   }
 }

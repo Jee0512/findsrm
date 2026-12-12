@@ -1,0 +1,42 @@
+{
+  "updated_at": "2026-12-12 04:22:28 UTC",
+  "rows": [
+    {
+      "system": "Offline RAG (TF-IDF+SVD + heuristic)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.9718,
+      "mrr": 0.928,
+      "answer_acc": 0.8732,
+      "citation_acc": 0.9014,
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "ms_per_q": 26.1991
+    },
+    {
+      "system": "Best Neural RAG (TF-IDF+SVD + CrossEncoder)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.8873,
+      "mrr": 0.8545,
+      "answer_acc": 0.8169,
+      "citation_acc": 0.8592,
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "ms_per_q": 3696.8551
+    },
+    {
+      "system": "LLM RAG (strict [n] citations)",
+      "status": "NOT YET RUN",
+      "note": "Requires LLM_PROVIDER != none (API key or local Ollama)"
+    },
+    {
+      "system": "No-RAG LLM Baseline (no documents)",
+      "status": "NOT YET RUN",
+      "note": "Requires LLM_PROVIDER != none (API key or local Ollama)"
+    },
+    {
+      "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
+      "status": "NOT YET RUN",
+      "note": "Requires LLM_PROVIDER != none and scored data/human_scores_15.csv"
+    }
+  ]
+}

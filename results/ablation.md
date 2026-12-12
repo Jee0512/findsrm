@@ -1,6 +1,6 @@
 # FindSRM Ablation Study
 
-_Generated: 2026-12-11 15:20:51 UTC | Golden: `data/golden.jsonl` (86 questions) | Default baseline: `{'chunking': 'paragraph', 'retriever': 'hybrid', 'rerank': True, 'top_k': 3, 'min_coverage': 0.5, 'min_score': 0.2, 'seed': 0, 'query_rewrite': False}`_
+_Generated: 2026-12-12 04:22:28 UTC | Golden: `data/golden.jsonl` (86 questions) | Default baseline: `{'chunking': 'paragraph', 'retriever': 'hybrid', 'rerank': True, 'top_k': 3, 'min_coverage': 0.5, 'min_score': 0.2, 'seed': 0, 'query_rewrite': False, 'cache_dir': 'data/cache'}`_
 
 ## Chunking Strategy
 
@@ -64,3 +64,15 @@ _Generated: 2026-12-11 15:20:51 UTC | Golden: `data/golden.jsonl` (86 questions)
 |---|---|---|---|---|---|---|---|---|
 | rewrite=False | 3 | 0.96 | 0.92 | 0.89 | 0.90 | 0.80 | 0.20 | 22.3±1.1 |
 | rewrite=True | 3 | 0.93 | 0.91 | 0.87 | 0.87 | 0.80 | 0.20 | 22.4±1.9 |
+
+## Offline vs Neural Embeddings & Cross-Encoder Reranker
+
+| variant | seeds | recall_at_k | mrr | answer_acc | citation_acc | abstain_acc | hallucination | ms_per_q |
+|---|---|---|---|---|---|---|---|---|
+| TF-IDF+SVD + heuristic | 3 | 0.97 | 0.93 | 0.87 | 0.90 | 0.80 | 0.20 | 26.2±4.1 |
+| MiniLM + heuristic | 1 | 0.85 | 0.85 | 0.79 | 0.80 | 0.87 | 0.13 | 763.6 |
+| TF-IDF+SVD + CrossEncoder | 3 | 0.89 | 0.85 | 0.82 | 0.86 | 0.80 | 0.20 | 3696.9±679.0 |
+| MiniLM + CrossEncoder | 1 | 0.79 | 0.79 | 0.75 | 0.77 | 0.87 | 0.13 | 2486.2 |
+| Hybrid (BM25+MiniLM) + CrossEncoder | 1 | 0.85 | 0.83 | 0.79 | 0.83 | 0.80 | 0.20 | 2095.7 |
+| LLM RAG (strict citations) | 0 | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN |
+| No-RAG LLM Baseline | 0 | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN | NOT YET RUN |

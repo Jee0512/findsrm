@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 15:20:51 UTC",
+  "updated_at": "2026-12-12 04:22:28 UTC",
   "golden_file": "data/golden.jsonl",
   "num_questions": 86,
   "seeds": [
@@ -1353,6 +1353,336 @@
             "ms_per_q": {
               "mean": 22.3892,
               "std": 1.9468
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "neural_models",
+      "title": "Offline vs Neural Embeddings & Cross-Encoder Reranker",
+      "rows": [
+        {
+          "label": "TF-IDF+SVD + heuristic",
+          "overrides": {
+            "retriever": "dense",
+            "rerank": true
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "status": "COMPLETED",
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.9718,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.928,
+              "std": 0.0029
+            },
+            "answer_acc": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9249,
+              "std": 0.0066
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 26.1991,
+              "std": 4.1091
+            }
+          }
+        },
+        {
+          "label": "MiniLM + heuristic",
+          "overrides": {
+            "retriever": "minilm",
+            "rerank": true
+          },
+          "num_seeds": 1,
+          "seeds": [
+            0
+          ],
+          "status": "COMPLETED",
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.7887,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8028,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.1333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 763.6286,
+              "std": 0.0
+            }
+          }
+        },
+        {
+          "label": "TF-IDF+SVD + CrossEncoder",
+          "overrides": {
+            "retriever": "dense",
+            "rerank": "cross_encoder"
+          },
+          "num_seeds": 3,
+          "seeds": [
+            0,
+            1,
+            2
+          ],
+          "status": "COMPLETED",
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.8545,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.8169,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.8592,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8873,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 3696.8551,
+              "std": 679.0104
+            }
+          }
+        },
+        {
+          "label": "MiniLM + CrossEncoder",
+          "overrides": {
+            "retriever": "minilm",
+            "rerank": "cross_encoder"
+          },
+          "num_seeds": 1,
+          "seeds": [
+            0
+          ],
+          "status": "COMPLETED",
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.7887,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.7934,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.7465,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.7746,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.8732,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8667,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.1333,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 2486.1691,
+              "std": 0.0
+            }
+          }
+        },
+        {
+          "label": "Hybrid (BM25+MiniLM) + CrossEncoder",
+          "overrides": {
+            "retriever": "hybrid_minilm",
+            "rerank": "cross_encoder"
+          },
+          "num_seeds": 1,
+          "seeds": [
+            0
+          ],
+          "status": "COMPLETED",
+          "metrics": {
+            "recall_at_k": {
+              "mean": 0.8451,
+              "std": 0.0
+            },
+            "mrr": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "answer_acc": {
+              "mean": 0.7887,
+              "std": 0.0
+            },
+            "citation_acc": {
+              "mean": 0.831,
+              "std": 0.0
+            },
+            "faithfulness": {
+              "mean": 0.9014,
+              "std": 0.0
+            },
+            "abstain_acc": {
+              "mean": 0.8,
+              "std": 0.0
+            },
+            "hallucination": {
+              "mean": 0.2,
+              "std": 0.0
+            },
+            "ms_per_q": {
+              "mean": 2095.6992,
+              "std": 0.0
+            }
+          }
+        },
+        {
+          "label": "LLM RAG (strict citations)",
+          "overrides": {
+            "_not_yet_run": true,
+            "note": "Requires LLM_PROVIDER != none"
+          },
+          "num_seeds": 0,
+          "seeds": [],
+          "status": "NOT YET RUN",
+          "note": "Requires LLM_PROVIDER != none",
+          "metrics": {
+            "recall_at_k": {
+              "mean": null,
+              "std": null
+            },
+            "mrr": {
+              "mean": null,
+              "std": null
+            },
+            "answer_acc": {
+              "mean": null,
+              "std": null
+            },
+            "citation_acc": {
+              "mean": null,
+              "std": null
+            },
+            "faithfulness": {
+              "mean": null,
+              "std": null
+            },
+            "abstain_acc": {
+              "mean": null,
+              "std": null
+            },
+            "hallucination": {
+              "mean": null,
+              "std": null
+            },
+            "ms_per_q": {
+              "mean": null,
+              "std": null
+            }
+          }
+        },
+        {
+          "label": "No-RAG LLM Baseline",
+          "overrides": {
+            "_not_yet_run": true,
+            "note": "Requires LLM_PROVIDER != none"
+          },
+          "num_seeds": 0,
+          "seeds": [],
+          "status": "NOT YET RUN",
+          "note": "Requires LLM_PROVIDER != none",
+          "metrics": {
+            "recall_at_k": {
+              "mean": null,
+              "std": null
+            },
+            "mrr": {
+              "mean": null,
+              "std": null
+            },
+            "answer_acc": {
+              "mean": null,
+              "std": null
+            },
+            "citation_acc": {
+              "mean": null,
+              "std": null
+            },
+            "faithfulness": {
+              "mean": null,
+              "std": null
+            },
+            "abstain_acc": {
+              "mean": null,
+              "std": null
+            },
+            "hallucination": {
+              "mean": null,
+              "std": null
+            },
+            "ms_per_q": {
+              "mean": null,
+              "std": null
             }
           }
         }
