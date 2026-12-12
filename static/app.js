@@ -312,6 +312,48 @@
     const detailsWrap = document.createElement("div");
     detailsWrap.className = "pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5 opacity-0 transition-opacity duration-300";
 
+    if (data.freshness && data.freshness.is_stale && data.freshness.warning) {
+      const staleBox = document.createElement("div");
+      staleBox.className =
+        "stale-warning rounded-lg border border-rose-200 dark:border-rose-800/80 bg-rose-50/80 dark:bg-rose-950/50 px-3 py-2 text-xs text-rose-900 dark:text-rose-200 font-medium";
+      staleBox.textContent = data.freshness.warning;
+      detailsWrap.appendChild(staleBox);
+    }
+
+    // Conflict comparison card when sources disagree
+    if (data.conflicts && data.conflicts.length > 0) {
+      const cf = data.conflicts[0];
+      const conflictBox = document.createElement("div");
+      conflictBox.className =
+        "conflict-card rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/40 p-3.5 space-y-2.5";
+      const cfHead = document.createElement("div");
+      cfHead.className = "flex items-center justify-between gap-2 text-xs font-semibold text-amber-950 dark:text-amber-200";
+      cfHead.innerHTML = '<span>Sources differ on this rule — compare both versions</span><span class="px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-900 text-[10px]">Conflict detected</span>';
+      conflictBox.appendChild(cfHead);
+
+      const grid = document.createElement("div");
+      grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+      (cf.versions || []).forEach((v, idx) => {
+        const vCard = document.createElement("div");
+        vCard.className = "rounded-lg border border-amber-200 dark:border-amber-800/70 bg-white dark:bg-slate-900 p-2.5 text-xs space-y-1";
+        const vals = (v.values || []).join(", ");
+        const link = v.url
+          ? `<a href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer" class="text-indigo-700 dark:text-indigo-300 underline">PDF</a>`
+          : "";
+        vCard.innerHTML = `
+          <div class="flex items-center justify-between gap-1 font-semibold text-slate-900 dark:text-slate-100">
+            <span>Version ${idx + 1}: ${escapeHtml(v.title || v.doc)}</span>
+            ${link}
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">Page ${v.page || 1} &middot; Updated ${escapeHtml(v.updated || "unknown")} &middot; Values: <strong>${escapeHtml(vals)}</strong></div>
+          <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${escapeHtml(v.sentence || "")}</p>
+        `;
+        grid.appendChild(vCard);
+      });
+      conflictBox.appendChild(grid);
+      detailsWrap.appendChild(conflictBox);
+    }
+
     // Source chips + Last updated
     if (data.sources && data.sources.length > 0) {
       const srcRow = document.createElement("div");
@@ -340,8 +382,17 @@
       const dates = data.sources.map((s) => s.updated).filter(Boolean).sort();
       const latestDate = dates.length ? dates[dates.length - 1] : null;
       const metaRow = document.createElement("div");
-      metaRow.className = "flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 dark:text-slate-400";
-      if (latestDate) {
+      metaRow.className = "flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400";
+      const fresh = data.freshness || null;
+      if (fresh && fresh.latest_updated) {
+        const ageSpan = document.createElement("span");
+        const ageTxt = typeof fresh.max_age_days === "number" ? `${fresh.max_age_days}d old` : "";
+        ageSpan.className = fresh.is_stale
+          ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200 border border-rose-200 dark:border-rose-800"
+          : "inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70";
+        ageSpan.textContent = `Last updated: ${fresh.latest_updated}${ageTxt ? ` (${ageTxt})` : ""}`;
+        metaRow.appendChild(ageSpan);
+      } else if (latestDate) {
         const dateSpan = document.createElement("span");
         dateSpan.textContent = `Last updated: ${latestDate}`;
         metaRow.appendChild(dateSpan);

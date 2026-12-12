@@ -182,6 +182,24 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
             assert not chat_checks["overflow"], "Desktop chat horizontal overflow"
             await cdp.screenshot(os.path.join(out_dir, "desktop_chat.png"))
 
+            # 1b. Query triggering real cross-doc conflict (10 marks vs 10%)
+            await cdp.eval_js(
+                """(() => {
+                    const inp = document.getElementById("question-input");
+                    inp.value = "If the valuation mark difference is more than 10, when is a third examiner evaluation taken?";
+                    document.getElementById("ask-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+                })()"""
+            )
+            await wait_until(
+                cdp,
+                'document.querySelector(".conflict-card") && !document.querySelector("#chat-log article:last-child .opacity-0")',
+                desc="conflict comparison card revealed",
+            )
+            await asyncio.sleep(0.3)
+            await cdp.eval_js('document.querySelector(".conflict-card").scrollIntoView({ block: "center" })')
+            await asyncio.sleep(0.4)
+            await cdp.screenshot(os.path.join(out_dir, "desktop_conflict.png"))
+
             # 2. Switch to Evaluation tab
             await cdp.eval_js('document.getElementById("tab-btn-eval").click()')
             await wait_until(
@@ -264,12 +282,74 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
         shutil.rmtree(user_data, ignore_errors=True)
 
 
+async def capture_stale_demo(base_url: str, out_path: str, port: int = 9226):
+    browser = find_browser()
+    user_data = tempfile.mkdtemp(prefix="findsrm_stale_")
+    proc = subprocess.Popen(
+        [
+            browser,
+            "--headless=new",
+            "--disable-gpu",
+            "--no-first-run",
+            "--no-default-browser-check",
+            f"--remote-debugging-port={port}",
+            f"--user-data-dir={user_data}",
+            "about:blank",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        ws_url = None
+        for _ in range(40):
+            try:
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list", timeout=1) as r:
+                    pages = json.loads(r.read().decode("utf-8"))
+                    if pages:
+                        ws_url = pages[0]["webSocketDebuggerUrl"]
+                        break
+            except Exception:
+                time.sleep(0.2)
+        async with websockets.connect(ws_url, max_size=20 * 1024 * 1024) as ws:
+            cdp = CDPClient(ws)
+            await cdp.call("Page.enable")
+            await cdp.call("Runtime.enable")
+            await cdp.call(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": 1280, "height": 800, "deviceScaleFactor": 1, "mobile": False},
+            )
+            await cdp.call("Page.navigate", {"url": base_url})
+            await wait_until(cdp, 'document.querySelectorAll("#examples-grid button").length === 6', desc="stale landing")
+            await cdp.eval_js(
+                """(() => {
+                    const sel = document.getElementById("batch-select");
+                    sel.value = "2020";
+                    sel.dispatchEvent(new Event("change"));
+                    document.querySelector("#examples-grid button").click();
+                })()"""
+            )
+            await wait_until(
+                cdp,
+                'document.querySelector(".stale-warning") && !document.querySelector("#chat-log article:last-child .opacity-0")',
+                desc="stale warning banner",
+            )
+            await asyncio.sleep(0.4)
+            await cdp.eval_js('document.querySelector(".stale-warning").scrollIntoView({ block: "center" })')
+            await asyncio.sleep(0.3)
+            await cdp.screenshot(out_path)
+            await cdp.close()
+    finally:
+        proc.terminate()
+        shutil.rmtree(user_data, ignore_errors=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="http://127.0.0.1:8000")
     ap.add_argument("--out-dir", default="results/screenshots")
     ap.add_argument("--port", type=int, default=9225)
     ap.add_argument("--start-server", action="store_true", help="Spawn temporary uvicorn server during the smoke run")
+    ap.add_argument("--stale-shot", default="", help="Optional path to capture a STALE_DOC_DAYS=0 stale-source warning screenshot")
     args = ap.parse_args()
     srv = None
     try:
@@ -290,6 +370,29 @@ def main():
                 except Exception:
                     time.sleep(0.25)
         asyncio.run(run_smoke(args.url, args.out_dir, args.port))
+        if args.stale_shot:
+            stale_env = {**os.environ, "STALE_DOC_DAYS": "0"}
+            stale_srv = subprocess.Popen(
+                [sys.executable, "-m", "uvicorn", "app.api:app", "--host", "127.0.0.1", "--port", "8018"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                env=stale_env,
+            )
+            try:
+                for _ in range(60):
+                    try:
+                        with urllib.request.urlopen("http://127.0.0.1:8018/health", timeout=1) as r:
+                            if r.status == 200:
+                                break
+                    except Exception:
+                        time.sleep(0.25)
+                asyncio.run(capture_stale_demo("http://127.0.0.1:8018", args.stale_shot, args.port + 1))
+            finally:
+                stale_srv.terminate()
+                try:
+                    stale_srv.wait(timeout=5)
+                except Exception:
+                    stale_srv.kill()
     finally:
         if srv is not None:
             srv.terminate()

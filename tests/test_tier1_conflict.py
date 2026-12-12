@@ -116,3 +116,19 @@ def test_api_ask_returns_freshness_and_conflicts():
     assert len(body["conflicts"]) >= 1
     docs = {v["doc"] for v in body["conflicts"][0]["versions"]}
     assert docs == {"mca_pg_regulations.md", "examination-policy.md"}
+
+
+def test_ui_renders_conflicts_and_freshness_warning():
+    import app.api as api
+
+    client = TestClient(api.app)
+    js = client.get("/static/app.js").text
+    for token in (
+        "data.conflicts",
+        "Sources differ on this rule",
+        "data.freshness",
+        "freshness.is_stale",
+        "max_age_days",
+        "stale-warning",
+    ):
+        assert token in js
