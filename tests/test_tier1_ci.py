@@ -48,3 +48,26 @@ def test_validate_committed_results_checks_schema_and_catches_corruption(tmp_pat
 
     missing_res = validate_committed_results(str(tmp_path / "nope.json"), str(tmp_path / "nope.md"))
     assert missing_res["passed"] is False
+
+
+def test_ci_workflow_and_requirements_are_lightweight_and_secret_free():
+    import os
+
+    assert os.path.isfile("requirements-ci.txt")
+    req_lines = [
+        ln.strip().lower()
+        for ln in open("requirements-ci.txt", encoding="utf-8")
+        if ln.strip() and not ln.strip().startswith("#")
+    ]
+    req_ci = "\n".join(req_lines)
+    assert "torch" not in req_ci
+    assert "sentence-transformers" not in req_ci
+    assert "httpx" in req_ci
+
+    wf_path = ".github/workflows/ci.yml"
+    assert os.path.isfile(wf_path)
+    wf = open(wf_path, encoding="utf-8").read()
+    for token in ("RAG_OFFLINE", "CI_SKIP_NEURAL", "pytest", "scripts/ci_check.py", "requirements-ci.txt"):
+        assert token in wf
+    assert "ANTHROPIC_API_KEY" not in wf
+    assert "GEMINI_API_KEY" not in wf
