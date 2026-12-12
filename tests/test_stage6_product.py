@@ -157,3 +157,21 @@ def test_static_ui_shell_and_tabs():
     assert "Revaluation, and Retotaling" in res_js.text or "grace marks" in res_js.text.lower()
 
 
+def test_evaluation_tab_wiring_and_no_fake_llm_metrics():
+    import app.api as api
+
+    client = TestClient(api.app)
+    js_text = client.get("/static/app.js").text
+    for token in (
+        "/api/evaluation",
+        "eval-chart-main",
+        "eval-chart-neural",
+        "NOT YET RUN",
+        "failure_category",
+        "expected_evidence",
+        "ablation-factor-select",
+    ):
+        assert token in js_text
+
+
+

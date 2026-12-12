@@ -38,6 +38,9 @@
   let isBusy = false;
   let activeTab = "chat";
   let evalLoaded = false;
+  let evalCache = null;
+  let chartMain = null;
+  let chartNeural = null;
   let designLoaded = false;
 
   const landingEl = document.getElementById("landing");
@@ -461,6 +464,9 @@
   themeToggleEl.addEventListener("click", () => {
     const isDark = document.documentElement.classList.toggle("dark");
     localStorage.setItem("findsrm-theme", isDark ? "dark" : "light");
+    if (evalLoaded && evalCache) {
+      renderEvaluationContent(evalCache);
+    }
     if (designLoaded) {
       designLoaded = false;
       renderSystemDesignTab();
@@ -480,10 +486,288 @@
     }
   });
 
+  function fmtMetric(val, digits = 2) {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+    return Number(val).toFixed(digits);
+  }
+
+  function renderChartOrFallback(canvasId, labels, datasets) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas) return null;
+    if (typeof Chart === "undefined") {
+      const parent = canvas.parentElement;
+      if (parent) {
+        parent.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">Chart.js CDN unavailable offline — see exact numbers in the tables below.</p>';
+      }
+      return null;
+    }
+    const isDark = document.documentElement.classList.contains("dark");
+    const textColor = isDark ? "#cbd5e1" : "#334155";
+    const gridColor = isDark ? "rgba(148,163,184,0.16)" : "rgba(15,23,42,0.08)";
+    return new Chart(canvas.getContext("2d"), {
+      type: "bar",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: textColor, boxWidth: 12, font: { size: 11 } } },
+        },
+        scales: {
+          x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+          y: { min: 0, max: 1, ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } },
+        },
+      },
+    });
+  }
+
+  function renderEvaluationContent(data) {
+    const el = document.getElementById("eval-content");
+    const metaEl = document.getElementById("eval-meta");
+    const res = data.results;
+    const headline = data.headline;
+    const ablation = data.ablation;
+    const failures = data.failures;
+
+    if (res && res.golden_counts) {
+      const c = res.golden_counts;
+      metaEl.textContent = `Updated ${res.updated_at} · Golden set: ${c.total} questions (${c.answerable} answerable incl. ${c.multi_fact} multi-fact, ${c.unanswerable} unanswerable)`;
+    } else {
+      metaEl.textContent = "Evaluation results loaded from /api/evaluation";
+    }
+
+    const headlineRowsHtml = (headline && headline.rows ? headline.rows : [])
+      .map((r) => {
+        const unrun = r.status === "NOT YET RUN";
+        const badge = unrun
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">NOT YET RUN</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
+        return `
+          <tr class="border-t border-slate-100 dark:border-slate-800">
+            <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(r.system)}</td>
+            <td class="py-2.5 px-2">${badge}</td>
+            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.recall_at_k)}</td>
+            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.mrr)}</td>
+            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.answer_acc)}</td>
+            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.citation_acc)}</td>
+            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.abstain_acc)}</td>
+            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.hallucination)}</td>
+            <td class="py-2.5 pl-2 text-right">${unrun ? "—" : fmtMetric(r.ms_per_q, 1)}</td>
+          </tr>`;
+      })
+      .join("");
+
+    const expRowsHtml = (res && res.experiments ? res.experiments : [])
+      .map(([name, m]) => `
+        <tr class="border-t border-slate-100 dark:border-slate-800">
+          <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(name)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.recall_at_k)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.mrr)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.answer_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.citation_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.faithfulness)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.abstain_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtMetric(m.hallucination)}</td>
+          <td class="py-2 pl-2 text-right">${fmtMetric(m.p50_ms, 1)} / ${fmtMetric(m.p95_ms, 1)}</td>
+        </tr>`)
+      .join("");
+
+    const factors = ablation && ablation.factors ? ablation.factors : [];
+    const factorOptions = factors
+      .map((f, idx) => `<option value="${escapeHtml(f.id)}"${f.id === "neural_models" || (!factors.some((x) => x.id === "neural_models") && idx === 0) ? " selected" : ""}>${escapeHtml(f.title)}</option>`)
+      .join("");
+
+    const failCategories = failures && failures.counts_by_category ? Object.entries(failures.counts_by_category) : [];
+    const failBadges = failCategories
+      .map(([cat, cnt]) => `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200 dark:border-rose-800/70">${escapeHtml(cat)}: ${cnt}</span>`)
+      .join("");
+    const failSelectOpts = ['<option value="all">All categories</option>']
+      .concat(failCategories.map(([cat]) => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`))
+      .join("");
+
+    el.innerHTML = `
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Headline Comparison (No-RAG vs Offline RAG vs Neural RAG)</h2>
+          <span class="text-xs text-slate-500 dark:text-slate-400">Source: headline_results.json</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="text-left text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="pb-2 pr-3">System</th>
+                <th class="pb-2 px-2">Status</th>
+                <th class="pb-2 px-2 text-right">Recall@k</th>
+                <th class="pb-2 px-2 text-right">MRR</th>
+                <th class="pb-2 px-2 text-right">Answer Acc</th>
+                <th class="pb-2 px-2 text-right">Cite Acc</th>
+                <th class="pb-2 px-2 text-right">Abstain Acc</th>
+                <th class="pb-2 px-2 text-right">Halluc.</th>
+                <th class="pb-2 pl-2 text-right">ms/q</th>
+              </tr>
+            </thead>
+            <tbody>${headlineRowsHtml}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-3">Pipeline Progression (results.json)</h2>
+          <div class="h-64"><canvas id="eval-chart-main" aria-label="Pipeline progression metrics chart"></canvas></div>
+        </section>
+        <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+          <h2 class="text-sm sm:text-base font-semibold text-slate-900 dark:text-white mb-3">Offline vs MiniLM &amp; CrossEncoder</h2>
+          <div class="h-64"><canvas id="eval-chart-neural" aria-label="Neural comparison metrics chart"></canvas></div>
+        </section>
+      </div>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+        <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-3">Core Retrieval Experiments (results.json)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="text-left text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="pb-2 pr-3">Configuration</th>
+                <th class="pb-2 px-2 text-right">Recall@k</th>
+                <th class="pb-2 px-2 text-right">MRR</th>
+                <th class="pb-2 px-2 text-right">Answer Acc</th>
+                <th class="pb-2 px-2 text-right">Cite Acc</th>
+                <th class="pb-2 px-2 text-right">Faithful</th>
+                <th class="pb-2 px-2 text-right">Abstain</th>
+                <th class="pb-2 px-2 text-right">Halluc.</th>
+                <th class="pb-2 pl-2 text-right">p50 / p95 ms</th>
+              </tr>
+            </thead>
+            <tbody>${expRowsHtml}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Ablation Factor Explorer (ablation.json)</h2>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span>Factor:</span>
+            <select id="ablation-factor-select" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+              ${factorOptions}
+            </select>
+          </label>
+        </div>
+        <div id="ablation-table-wrap" class="overflow-x-auto"></div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Failure Analysis (${failures ? failures.total_failures : 0} failed cases)</h2>
+            <div class="flex flex-wrap gap-1.5 mt-2">${failBadges}</div>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <span>Filter:</span>
+            <select id="failure-cat-select" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+              ${failSelectOpts}
+            </select>
+          </label>
+        </div>
+        <div id="failures-table-wrap" class="overflow-x-auto"></div>
+      </section>
+    `;
+
+    // Render Chart.js charts
+    if (chartMain) chartMain.destroy();
+    if (chartNeural) chartNeural.destroy();
+
+    if (res && res.experiments) {
+      const labels = res.experiments.map(([n]) => n);
+      chartMain = renderChartOrFallback("eval-chart-main", labels, [
+        { label: "Recall@k", data: res.experiments.map(([, m]) => m.recall_at_k), backgroundColor: "#4f46e5" },
+        { label: "MRR", data: res.experiments.map(([, m]) => m.mrr), backgroundColor: "#0ea5e9" },
+        { label: "Answer Acc", data: res.experiments.map(([, m]) => m.answer_acc), backgroundColor: "#10b981" },
+        { label: "Hallucination", data: res.experiments.map(([, m]) => m.hallucination), backgroundColor: "#f43f5e" },
+      ]);
+    }
+
+    const neuralFactor = factors.find((f) => f.id === "neural_models");
+    if (neuralFactor) {
+      const doneRows = neuralFactor.rows.filter((r) => r.status !== "NOT YET RUN");
+      chartNeural = renderChartOrFallback("eval-chart-neural", doneRows.map((r) => r.label), [
+        { label: "Recall@k", data: doneRows.map((r) => r.metrics.recall_at_k.mean), backgroundColor: "#4f46e5" },
+        { label: "MRR", data: doneRows.map((r) => r.metrics.mrr.mean), backgroundColor: "#0ea5e9" },
+        { label: "Answer Acc", data: doneRows.map((r) => r.metrics.answer_acc.mean), backgroundColor: "#10b981" },
+        { label: "Hallucination", data: doneRows.map((r) => r.metrics.hallucination.mean), backgroundColor: "#f43f5e" },
+      ]);
+    }
+
+    const factorSelectEl = document.getElementById("ablation-factor-select");
+    const renderFactorTable = () => {
+      const f = factors.find((x) => x.id === factorSelectEl.value) || factors[0];
+      const wrap = document.getElementById("ablation-table-wrap");
+      if (!f || !wrap) return;
+      const body = f.rows
+        .map((r) => {
+          if (r.status === "NOT YET RUN") {
+            return `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-2 pr-3 font-medium">${escapeHtml(r.label)}</td><td class="py-2 px-2 text-right">0</td><td colspan="7" class="py-2 px-2 text-center text-amber-700 dark:text-amber-300 font-semibold">NOT YET RUN</td></tr>`;
+          }
+          const m = r.metrics;
+          return `<tr class="border-t border-slate-100 dark:border-slate-800">
+            <td class="py-2 pr-3 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(r.label)}</td>
+            <td class="py-2 px-2 text-right">${r.num_seeds}</td>
+            <td class="py-2 px-2 text-right">${fmtMetric(m.recall_at_k.mean)}</td>
+            <td class="py-2 px-2 text-right">${fmtMetric(m.mrr.mean)}</td>
+            <td class="py-2 px-2 text-right">${fmtMetric(m.answer_acc.mean)}</td>
+            <td class="py-2 px-2 text-right">${fmtMetric(m.citation_acc.mean)}</td>
+            <td class="py-2 px-2 text-right">${fmtMetric(m.abstain_acc.mean)}</td>
+            <td class="py-2 px-2 text-right">${fmtMetric(m.hallucination.mean)}</td>
+            <td class="py-2 pl-2 text-right">${fmtMetric(m.ms_per_q.mean, 1)}</td>
+          </tr>`;
+        })
+        .join("");
+      wrap.innerHTML = `<table class="w-full text-xs sm:text-sm"><thead class="text-left text-slate-500 dark:text-slate-400"><tr><th class="pb-2 pr-3">Variant</th><th class="pb-2 px-2 text-right">Seeds</th><th class="pb-2 px-2 text-right">Recall@k</th><th class="pb-2 px-2 text-right">MRR</th><th class="pb-2 px-2 text-right">Answer Acc</th><th class="pb-2 px-2 text-right">Cite Acc</th><th class="pb-2 px-2 text-right">Abstain</th><th class="pb-2 px-2 text-right">Halluc.</th><th class="pb-2 pl-2 text-right">ms/q</th></tr></thead><tbody>${body}</tbody></table>`;
+    };
+    if (factorSelectEl) {
+      factorSelectEl.addEventListener("change", renderFactorTable);
+      renderFactorTable();
+    }
+
+    const failSelectEl = document.getElementById("failure-cat-select");
+    const renderFailuresTable = () => {
+      const wrap = document.getElementById("failures-table-wrap");
+      if (!wrap || !failures || !failures.failures) return;
+      const filterCat = failSelectEl ? failSelectEl.value : "all";
+      const rows = failures.failures.filter((x) => filterCat === "all" || x.failure_category === filterCat);
+      const htmlRows = rows
+        .map((x) => {
+          const chunks = (x.retrieved_chunks || []).map((c) => `${c.id} (p.${c.page})`).join(", ");
+          return `<tr class="border-t border-slate-100 dark:border-slate-800 align-top">
+            <td class="py-2.5 pr-3 text-slate-800 dark:text-slate-100 max-w-xs">${escapeHtml(x.question)}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">${escapeHtml(x.failure_category)}</span></td>
+            <td class="py-2.5 px-2 text-slate-600 dark:text-slate-300 max-w-xs">${escapeHtml((x.expected_evidence || "(unanswerable — expected abstain)").slice(0, 140))}${x.expected_doc ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(x.expected_doc)} p.${escapeHtml(x.expected_page || "")}</div>` : ""}</td>
+            <td class="py-2.5 px-2 text-slate-600 dark:text-slate-300 max-w-xs">${escapeHtml(chunks || "—")}</td>
+            <td class="py-2.5 pl-2 text-slate-600 dark:text-slate-300 max-w-xs">${escapeHtml((x.answer || "").slice(0, 140))}</td>
+          </tr>`;
+        })
+        .join("");
+      wrap.innerHTML = `<table class="w-full text-xs"><thead class="text-left text-slate-500 dark:text-slate-400"><tr><th class="pb-2 pr-3">Question</th><th class="pb-2 px-2">Category</th><th class="pb-2 px-2">Expected Evidence</th><th class="pb-2 px-2">Retrieved Chunks</th><th class="pb-2 pl-2">System Answer</th></tr></thead><tbody>${htmlRows}</tbody></table>`;
+    };
+    if (failSelectEl) {
+      failSelectEl.addEventListener("change", renderFailuresTable);
+      renderFailuresTable();
+    }
+  }
+
   async function loadEvaluationTab() {
     evalLoaded = true;
     const el = document.getElementById("eval-content");
     el.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-500">Loading evaluation metrics...</div>';
+    try {
+      const res = await fetch("/api/evaluation");
+      if (!res.ok) throw new Error("Failed to load evaluation endpoint");
+      evalCache = await res.json();
+      renderEvaluationContent(evalCache);
+    } catch {
+      el.innerHTML = '<div class="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/60 p-4 text-sm text-rose-700 dark:text-rose-200">Unable to load evaluation JSON files from /api/evaluation.</div>';
+    }
   }
 
   function renderSystemDesignTab() {
