@@ -269,8 +269,9 @@ def write_headline_summary(neural_factor, timestamp, out_dir="results"):
     """Write headline comparison table marking real neural runs vs NOT YET RUN LLM items."""
     completed = [r for r in neural_factor["rows"] if r.get("status", "COMPLETED") == "COMPLETED"]
     offline_row = next((r for r in completed if "TF-IDF+SVD + heuristic" in r["label"]), completed[0])
+    neural_only = [r for r in completed if ("MiniLM" in r["label"] or "CrossEncoder" in r["label"])] or completed
     best_neural = max(
-        completed,
+        neural_only,
         key=lambda r: (r["metrics"]["answer_acc"]["mean"], r["metrics"]["mrr"]["mean"], r["metrics"]["recall_at_k"]["mean"]),
     )
 
