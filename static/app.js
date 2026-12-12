@@ -70,8 +70,8 @@
       const active = btn.dataset.tab === name;
       btn.setAttribute("aria-selected", String(active));
       btn.className = active
-        ? "tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
-        : "tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition";
+        ? "tab-btn whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+        : "tab-btn whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition";
     });
     topicBarWrapEl.classList.toggle("hidden", name !== "chat");
     formEl.classList.toggle("hidden", name !== "chat");
@@ -540,19 +540,19 @@
       .map((r) => {
         const unrun = r.status === "NOT YET RUN";
         const badge = unrun
-          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">NOT YET RUN</span>'
-          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
+          ? '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">NOT YET RUN</span>'
+          : '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
         return `
           <tr class="border-t border-slate-100 dark:border-slate-800">
             <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(r.system)}</td>
-            <td class="py-2.5 px-2">${badge}</td>
-            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.recall_at_k)}</td>
-            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.mrr)}</td>
-            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.answer_acc)}</td>
-            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.citation_acc)}</td>
-            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.abstain_acc)}</td>
-            <td class="py-2.5 px-2 text-right">${unrun ? "NOT YET RUN" : fmtMetric(r.hallucination)}</td>
-            <td class="py-2.5 pl-2 text-right">${unrun ? "—" : fmtMetric(r.ms_per_q, 1)}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap">${badge}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${unrun ? "NOT YET RUN" : fmtMetric(r.recall_at_k)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${unrun ? "NOT YET RUN" : fmtMetric(r.mrr)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${unrun ? "NOT YET RUN" : fmtMetric(r.answer_acc)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${unrun ? "NOT YET RUN" : fmtMetric(r.citation_acc)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${unrun ? "NOT YET RUN" : fmtMetric(r.abstain_acc)}</td>
+            <td class="py-2.5 px-2 text-right whitespace-nowrap">${unrun ? "NOT YET RUN" : fmtMetric(r.hallucination)}</td>
+            <td class="py-2.5 pl-2 text-right whitespace-nowrap">${unrun ? "—" : fmtMetric(r.ms_per_q, 1)}</td>
           </tr>`;
       })
       .join("");

@@ -34,8 +34,8 @@
   <div class="min-h-full flex flex-col">
     <!-- Top Navigation -->
     <header class="sticky top-0 z-20 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-900/95 backdrop-blur">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
-        <a href="/" class="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg shrink-0">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 sm:py-0 sm:h-14 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+        <a href="/" class="order-1 flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg shrink-0">
           <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm" aria-hidden="true">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="7"></circle>
@@ -44,13 +44,13 @@
             </svg>
           </span>
           <span class="font-semibold tracking-tight text-base sm:text-lg text-slate-900 dark:text-white">FindSRM</span>
-          <span class="hidden sm:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
+          <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 dark:bg-amber-950/80 dark:text-amber-200 border border-amber-200 dark:border-amber-800/60">
             Unofficial
           </span>
         </a>
 
         <!-- Main Tabs -->
-        <nav class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80" role="tablist" aria-label="Workspace sections">
+        <nav class="order-3 sm:order-2 w-full sm:w-auto flex items-center justify-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-1 rounded-xl border border-slate-200/80 dark:border-slate-700/80" role="tablist" aria-label="Workspace sections">
           <button
             id="tab-btn-chat"
             type="button"
@@ -58,7 +58,7 @@
             aria-selected="true"
             aria-controls="panel-chat"
             data-tab="chat"
-            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+            class="tab-btn whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
           >
             Chat
           </button>
@@ -69,7 +69,7 @@
             aria-selected="false"
             aria-controls="panel-eval"
             data-tab="eval"
-            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+            class="tab-btn whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
           >
             Evaluation
           </button>
@@ -80,13 +80,13 @@
             aria-selected="false"
             aria-controls="panel-design"
             data-tab="design"
-            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+            class="tab-btn whitespace-nowrap px-3 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
           >
             System design
           </button>
         </nav>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="order-2 sm:order-3 flex items-center gap-1.5 shrink-0">
           <button
             id="new-chat-btn"
             type="button"
