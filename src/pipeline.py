@@ -45,6 +45,23 @@ def rewrite_query(query):
     return f"{query} {' '.join(extras)}".strip() if extras else query
 
 
+def normalize_batch(batch):
+    """Normalize user batch selection (e.g. '2020 admissions' -> '2020', 'All'/empty -> None)."""
+    if not batch:
+        return None
+    raw = str(batch).strip()
+    if not raw or raw.lower() in ("all", "any", "none", "not selected"):
+        return None
+    m = re.search(r"\b(20\d{2})\b", raw)
+    return m.group(1) if m else raw
+
+
+def query_mentions_batch(query):
+    """Extract an explicit regulation/calendar year if mentioned directly in the query."""
+    m = re.search(r"\b(20\d{2})\b", query or "")
+    return m.group(1) if m else None
+
+
 class RAG:
     def __init__(self, docs_dir="data/docs", include_samples=False, sample_dir="data/sample_docs", llm_client=None, **cfg):
         self.docs_dir = docs_dir
@@ -85,23 +102,19 @@ class RAG:
         extras = sorted(found - set(ordered))
         return ["All"] + ordered + extras
 
+    def batches(self):
+        """Return sorted distinct regulation years present in indexed chunks."""
+        years = {
+            getattr(c, "regulation_year", "All")
+            for c in self.chunks
+            if getattr(c, "regulation_year", "All") not in ("", "All")
+        }
+        return sorted(years)
+
     # ---------- retrieval ----------
-    def retrieve(self, query, k=None, topic=None, return_pool=False):
-        if not self.chunks:
-            return ([], []) if return_pool else []
-        k = k or self.cfg["top_k"]
+    def _rank_candidates(self, query, allowed, pool=10):
         mode = self.cfg["retriever"]
-        pool = 10
         eff_query = rewrite_query(query) if self.cfg.get("query_rewrite") else query
-
-        if topic and topic.strip().lower() != "all":
-            want = topic.strip().lower()
-            allowed = [i for i, c in enumerate(self.chunks) if c.topic.lower() == want]
-            if not allowed:
-                return ([], []) if return_pool else []
-        else:
-            allowed = list(range(len(self.chunks)))
-
         b = self.bm25.scores(eff_query)
         d = self.dense.scores(eff_query)
         rank = lambda s: sorted(allowed, key=lambda i: -s[i])[:pool]
@@ -126,6 +139,58 @@ class RAG:
             ids = cross_encoder_rerank(eff_query, ids, self.chunks)
         elif rerank_mode:
             ids = rerank_chunks(eff_query, ids, self.chunks)
+        return ids
+
+    def retrieve(self, query, k=None, topic=None, batch=None, return_pool=False):
+        if not self.chunks:
+            return ([], []) if return_pool else []
+        k = k or self.cfg["top_k"]
+        pool = 10
+
+        if topic and topic.strip().lower() != "all":
+            want = topic.strip().lower()
+            allowed = [i for i, c in enumerate(self.chunks) if c.topic.lower() == want]
+            if not allowed:
+                return ([], []) if return_pool else []
+        else:
+            allowed = list(range(len(self.chunks)))
+
+        eff_batch = normalize_batch(batch) or query_mentions_batch(query)
+        all_ids = self._rank_candidates(query, allowed, pool=pool)
+        if eff_batch:
+            batch_allowed = [
+                i
+                for i in allowed
+                if getattr(self.chunks[i], "regulation_year", "All") in (eff_batch, "All", "")
+            ]
+            ids_batch = self._rank_candidates(query, batch_allowed, pool=pool) if batch_allowed else []
+            top_batch_cov = max((coverage(query, self.chunks[i].text) for i in ids_batch[:k]), default=0.0)
+            top_batch_rr = rerank_score(query, self.chunks[ids_batch[0]].text) if ids_batch else 0.0
+            top_all_rr = rerank_score(query, self.chunks[all_ids[0]].text) if all_ids else 0.0
+            exact_batch_hit = any(
+                getattr(self.chunks[i], "regulation_year", "All") == eff_batch
+                and coverage(query, self.chunks[i].text) >= self.cfg["min_coverage"]
+                for i in ids_batch[:k]
+            )
+            competitive = top_batch_rr >= (top_all_rr - 0.15)
+            if ids_batch and top_batch_cov >= self.cfg["min_coverage"] and (exact_batch_hit or competitive):
+                # Prefer exact matching regulation_year chunks ahead of general "All" chunks when both match well
+                ids = sorted(
+                    ids_batch,
+                    key=lambda idx: (
+                        0
+                        if (
+                            getattr(self.chunks[idx], "regulation_year", "All") == eff_batch
+                            and coverage(query, self.chunks[idx].text) >= self.cfg["min_coverage"]
+                        )
+                        else 1
+                    ),
+                )
+            else:
+                ids = all_ids
+        else:
+            ids = all_ids
+
         top_k_chunks = [self.chunks[i] for i in ids[:k]]
         if return_pool:
             return top_k_chunks, [self.chunks[i] for i in ids]
@@ -150,6 +215,8 @@ class RAG:
                 "page": getattr(c, "page", 1),
                 "doc": c.doc,
                 "topic": c.topic,
+                "regulation_year": getattr(c, "regulation_year", "All"),
+                "programme": getattr(c, "programme", "All"),
             }
             for c in ctx
             if getattr(c, "source_type", "official") != "sample"
@@ -175,15 +242,18 @@ class RAG:
                     "topic": c.topic,
                     "updated": c.updated,
                     "page": getattr(c, "page", 1),
+                    "regulation_year": getattr(c, "regulation_year", "All"),
+                    "programme": getattr(c, "programme", "All"),
                 }
             )
         return docs
 
-    def ask(self, query, topic=None):
-        """Retrieve relevant chunks, apply abstention gate, and generate an answer."""
+    def ask(self, query, topic=None, batch=None, require_batch_when_specific=False):
+        """Retrieve relevant chunks, apply batch & abstention gates, and generate an answer."""
         t0 = time.perf_counter()
         request_id = uuid.uuid4().hex[:12]
-        ctx = self.retrieve(query, topic=topic)
+        eff_batch = normalize_batch(batch) or query_mentions_batch(query)
+        ctx, pool_ctx = self.retrieve(query, topic=topic, batch=batch, return_pool=True)
         top_cov = max((coverage(query, c.text) for c in ctx), default=0.0)
         top_rerank = max((rerank_score(query, c.text) for c in ctx), default=0.0)
 
@@ -192,6 +262,10 @@ class RAG:
             return dict(
                 answer="I don't know. The public documents do not cover this.",
                 abstained=True,
+                needs_batch=False,
+                available_batches=self.batches(),
+                applied_batch=eff_batch,
+                batch_note="",
                 sources=[],
                 source_docs=[],
                 context=ctx,
@@ -200,6 +274,55 @@ class RAG:
                 tokens=0,
                 cost_usd=0.0,
             )
+
+        pool_years = sorted(
+            {
+                getattr(c, "regulation_year", "All")
+                for c in pool_ctx
+                if getattr(c, "regulation_year", "All") not in ("", "All")
+                and coverage(query, c.text) >= self.cfg["min_coverage"]
+            }
+        )
+        ctx_years = sorted(
+            {
+                getattr(c, "regulation_year", "All")
+                for c in ctx
+                if getattr(c, "regulation_year", "All") not in ("", "All")
+            }
+        )
+        if eff_batch is None and (
+            len(pool_years) >= 2 or (require_batch_when_specific and len(ctx_years) >= 1)
+        ):
+            opts = pool_years if len(pool_years) >= 2 else (ctx_years or self.batches())
+            latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+            return dict(
+                answer=(
+                    "Which admission batch are you in? SRMIST rules and schedules can differ by regulation year. "
+                    f"Please choose your batch ({', '.join(sorted(set(opts) | {'2024', '2025'})) if len(opts) == 1 else ', '.join(opts)}) so I pick the matching document."
+                ),
+                abstained=False,
+                needs_batch=True,
+                available_batches=opts,
+                applied_batch=None,
+                batch_note="",
+                sources=[],
+                source_docs=[],
+                context=[],
+                latency=latency_ms,
+                request_id=request_id,
+                tokens=0,
+                cost_usd=0.0,
+            )
+
+        batch_note = ""
+        if eff_batch and ctx:
+            top_year = getattr(ctx[0], "regulation_year", "All")
+            if top_year not in ("", "All", eff_batch):
+                prog = getattr(ctx[0], "programme", "All")
+                batch_note = (
+                    f"Note: No {eff_batch}-specific {prog} document is indexed yet; "
+                    f"showing the closest available document ({top_year} {prog}). Confirm with your department if regulations changed."
+                )
 
         client = self.llm_client or LLMClient()
         use_llm = client.is_enabled() and not os.getenv("RAG_OFFLINE")
@@ -210,6 +333,10 @@ class RAG:
                 return dict(
                     answer=llm_out["answer"],
                     abstained=True,
+                    needs_batch=False,
+                    available_batches=self.batches(),
+                    applied_batch=eff_batch,
+                    batch_note="",
                     sources=[],
                     source_docs=[],
                     context=ctx,
@@ -221,6 +348,10 @@ class RAG:
             return dict(
                 answer=llm_out["answer"],
                 abstained=False,
+                needs_batch=False,
+                available_batches=self.batches(),
+                applied_batch=eff_batch,
+                batch_note=batch_note,
                 sources=self._chunk_sources(ctx),
                 source_docs=self._unique_source_docs(ctx),
                 context=ctx,
@@ -235,6 +366,10 @@ class RAG:
         return dict(
             answer=answer,
             abstained=False,
+            needs_batch=False,
+            available_batches=self.batches(),
+            applied_batch=eff_batch,
+            batch_note=batch_note,
             sources=self._chunk_sources(ctx),
             source_docs=self._unique_source_docs(ctx),
             context=ctx,

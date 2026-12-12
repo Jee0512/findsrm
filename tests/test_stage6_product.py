@@ -84,7 +84,10 @@ def test_api_endpoints_metrics_evaluation_and_rate_limit(tmp_path, monkeypatch):
     assert t.status_code == 200
     assert "All" in t.json()["topics"]
 
-    r_ok = client.post("/ask", json={"question": "What is the minimum attendance required to write the end semester exam?"})
+    r_ok = client.post(
+        "/ask",
+        json={"question": "What is the minimum attendance required to write the end semester exam?", "batch": "2020"},
+    )
     assert r_ok.status_code == 200
     body_ok = r_ok.json()
     assert body_ok["abstained"] is False

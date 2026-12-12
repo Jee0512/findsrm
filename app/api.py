@@ -171,6 +171,7 @@ rag = RAG()
 class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=500)
     topic: Optional[str] = Field(default=None, max_length=64)
+    batch: Optional[str] = Field(default=None, max_length=32)
 
 
 class SourceOut(BaseModel):
@@ -180,6 +181,8 @@ class SourceOut(BaseModel):
     topic: str = ""
     id: str = ""
     page: int = 1
+    regulation_year: str = "All"
+    programme: str = "All"
 
 
 class ContextChunkOut(BaseModel):
@@ -188,12 +191,19 @@ class ContextChunkOut(BaseModel):
     topic: str = ""
     url: str = ""
     updated: str = ""
+    page: int = 1
+    regulation_year: str = "All"
+    programme: str = "All"
     text: str
 
 
 class AskResponse(BaseModel):
     answer: str
     abstained: bool
+    needs_batch: bool = False
+    available_batches: list[str] = Field(default_factory=list)
+    applied_batch: Optional[str] = None
+    batch_note: str = ""
     sources: list[SourceOut]
     context: list[ContextChunkOut]
     latency_ms: float
@@ -215,7 +225,12 @@ def ask(payload: AskRequest):
         status = 422 if reason == "Question must not be empty." else 400
         raise HTTPException(status_code=status, detail=reason)
 
-    out = rag.ask(question, topic=payload.topic)
+    out = rag.ask(
+        question,
+        topic=payload.topic,
+        batch=payload.batch,
+        require_batch_when_specific=(payload.batch is None),
+    )
     request_id = out["request_id"]
     latency_ms = out["latency"]
     runtime_metrics.record_ask(out["abstained"], latency_ms)
@@ -228,6 +243,8 @@ def ask(payload: AskRequest):
             topic=s.get("topic", ""),
             id=s.get("id", ""),
             page=s.get("page", 1),
+            regulation_year=s.get("regulation_year", "All"),
+            programme=s.get("programme", "All"),
         )
         for s in out["source_docs"]
     ]
@@ -238,16 +255,21 @@ def ask(payload: AskRequest):
             topic=c.topic,
             url=c.url,
             updated=c.updated,
+            page=getattr(c, "page", 1),
+            regulation_year=getattr(c, "regulation_year", "All"),
+            programme=getattr(c, "programme", "All"),
             text=c.text,
         )
         for c in out["context"]
     ]
 
     logger.info(
-        "request_id=%s topic=%s abstained=%s latency_ms=%.1f question=%r",
+        "request_id=%s topic=%s batch=%s abstained=%s needs_batch=%s latency_ms=%.1f question=%r",
         request_id,
         payload.topic or "All",
+        payload.batch or "None",
         out["abstained"],
+        out.get("needs_batch", False),
         latency_ms,
         question[:120],
     )
@@ -255,6 +277,10 @@ def ask(payload: AskRequest):
     return AskResponse(
         answer=out["answer"],
         abstained=out["abstained"],
+        needs_batch=out.get("needs_batch", False),
+        available_batches=out.get("available_batches", []),
+        applied_batch=out.get("applied_batch"),
+        batch_note=out.get("batch_note", ""),
         sources=sources,
         context=context,
         latency_ms=latency_ms,
@@ -297,6 +323,7 @@ def health():
         "chunks": len(rag.chunks),
         "docs": len(docs),
         "topics": rag.topics(),
+        "batches": rag.batches(),
         "offline": offline,
         "llm_provider": "none" if offline else provider,
     }
@@ -305,6 +332,13 @@ def health():
 @app.get("/topics")
 def topics():
     return {"topics": rag.topics()}
+
+
+@app.get("/batches")
+def batches():
+    indexed = rag.batches()
+    options = sorted(set(indexed) | {"2020", "2024", "2025"})
+    return {"indexed_batches": indexed, "selector_options": options}
 
 
 @app.get("/metrics")

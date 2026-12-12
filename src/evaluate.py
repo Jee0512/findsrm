@@ -279,6 +279,51 @@ def format_failure_report(failures, exp_name):
     return "\n".join(lines)
 
 
+def eval_batch_accuracy(rag, batch_cases):
+    """Measure how often batch-aware retrieval picks the right regulation or asks for batch."""
+    correct = 0
+    per_case = []
+    for case in batch_cases:
+        out = rag.ask(
+            case["question"],
+            batch=case.get("batch"),
+            require_batch_when_specific=True,
+        )
+        if case.get("expect_needs_batch"):
+            ok = bool(out.get("needs_batch"))
+            got_reg = None
+        else:
+            srcs = out.get("sources") or []
+            got_reg = srcs[0].get("regulation_year") if srcs else None
+            got_doc = srcs[0].get("doc") if srcs else None
+            fact = case.get("expected_fact")
+            ok = (
+                not out.get("needs_batch")
+                and not out.get("abstained")
+                and got_reg == case.get("expected_regulation_year")
+                and (not case.get("expected_doc") or got_doc == case.get("expected_doc"))
+                and (not fact or str(fact).lower() in out.get("answer", "").lower())
+            )
+        correct += int(ok)
+        per_case.append(
+            {
+                "question": case["question"],
+                "batch": case.get("batch"),
+                "expected_regulation_year": case.get("expected_regulation_year"),
+                "got_regulation_year": got_reg,
+                "needs_batch": out.get("needs_batch"),
+                "passed": ok,
+            }
+        )
+    total = len(batch_cases)
+    return {
+        "total": total,
+        "correct": correct,
+        "regulation_accuracy": round(correct / total, 4) if total else 0.0,
+        "per_case": per_case,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
