@@ -278,33 +278,22 @@ def build_robustness_rows(golden_path="data/golden.jsonl"):
     return rows
 
 
-def write_robustness_review_markdown(rows, review_path="data/robustness_review.md"):
-    """Write a grouped side-by-side human review table in data/robustness_review.md."""
-    def esc(val):
-        return re.sub(r"\s+", " ", str(val)).replace("|", "\\|").strip()
+def _esc_md(val):
+    return re.sub(r"\s+", " ", str(val)).replace("|", "\\|").strip()
 
-    counts = {}
+
+def _format_review_table_sections(rows, include_types=PERTURBATION_TYPES):
+    """Format grouped side-by-side review table sections for robustness rows."""
+    grouped = {pt: [] for pt in include_types}
     for r in rows:
-        counts[r["perturbation_type"]] = counts.get(r["perturbation_type"], 0) + 1
+        if r["perturbation_type"] in grouped:
+            grouped[r["perturbation_type"]].append(r)
 
-    lines = [
-        "# Robustness Set Review Table (Draft)",
-        "",
-        "Verify each perturbed query against its **Golden ID**, **Original Question**, and **Expected Evidence** before promoting to `data/robustness.jsonl`.",
-        "",
-        f"- **Total drafted rows:** {len(rows)}",
-        f"- **Counts by perturbation type:** {counts}",
-        "- **Native-speaker review required:** All `tanglish` (20) and `tamil` (10) rows are marked **needs native-speaker review**.",
-        "- **Prompt-injection safety:** Chunk-injection rows run exclusively against synthetic in-memory/temp fixtures (`synthetic_fixture=true`), never modifying `data/docs/`.",
-        "",
-    ]
-
-    grouped = {pt: [] for pt in PERTURBATION_TYPES}
-    for r in rows:
-        grouped.setdefault(r["perturbation_type"], []).append(r)
-
-    for pt in PERTURBATION_TYPES:
+    lines = []
+    for pt in include_types:
         group = grouped.get(pt, [])
+        if not group:
+            continue
         lines.append(f"## {PERTURBATION_LABELS.get(pt, pt)} ({len(group)} rows)")
         lines.append("")
         lines.append(
@@ -323,14 +312,130 @@ def write_robustness_review_markdown(rows, review_path="data/robustness_review.m
                 beh = f"{beh} (query injection)"
             status = "**needs native-speaker review**" if r.get("needs_native_speaker_review") else r.get("review_status", "needs review")
             lines.append(
-                f"| {esc(r['id'])} | {r['golden_id']} | {esc(r['golden_question'])} | {esc(r['question'])} | "
-                f"{esc(beh)} | {esc(ev_text)} | {esc(doc_label)} | {esc(page_label)} | {status} |"
+                f"| {_esc_md(r['id'])} | {r['golden_id']} | {_esc_md(r['golden_question'])} | {_esc_md(r['question'])} | "
+                f"{_esc_md(beh)} | {_esc_md(ev_text)} | {_esc_md(doc_label)} | {_esc_md(page_label)} | {status} |"
             )
         lines.append("")
+    return lines
+
+
+def write_robustness_review_markdown(rows, review_path="data/robustness_review.md"):
+    """Write a grouped side-by-side human review table in data/robustness_review.md."""
+    counts = {}
+    for r in rows:
+        counts[r["perturbation_type"]] = counts.get(r["perturbation_type"], 0) + 1
+
+    lines = [
+        "# Robustness Set Review Table (Draft)",
+        "",
+        "Verify each perturbed query against its **Golden ID**, **Original Question**, and **Expected Evidence** before promoting to `data/robustness.jsonl`.",
+        "",
+        f"- **Total drafted rows:** {len(rows)}",
+        f"- **Counts by perturbation type:** {counts}",
+        "- **Native-speaker review required:** All `tanglish` (20) and `tamil` (10) rows are marked **needs native-speaker review**.",
+        "- **Prompt-injection safety:** Chunk-injection rows run exclusively against synthetic in-memory/temp fixtures (`synthetic_fixture=true`), never modifying `data/docs/`.",
+        "",
+    ]
+    lines.extend(_format_review_table_sections(rows, include_types=PERTURBATION_TYPES))
 
     os.makedirs(os.path.dirname(review_path) or ".", exist_ok=True)
     with open(review_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
+
+
+def promote_robustness(
+    draft_path="data/robustness_draft.jsonl",
+    out_path="data/robustness.jsonl",
+    pending_path="data/robustness_pending.md",
+    decisions_path="data/robustness_decisions.md",
+    pending_types=("tanglish", "tamil"),
+    drop_ids=(),
+    fixes=None,
+):
+    """Promote reviewer-approved rows to data/robustness.jsonl and log pending/dropped/fixed rows."""
+    fixes = dict(fixes or {})
+    drop_set = set(drop_ids or ())
+    pending_set = set(pending_types or ())
+
+    with open(draft_path, encoding="utf-8") as f:
+        draft_rows = [json.loads(line) for line in f if line.strip()]
+
+    approved = []
+    pending = []
+    dropped = []
+    fixed_records = []
+
+    for r in draft_rows:
+        rid = r["id"]
+        if rid in drop_set:
+            dropped.append(r)
+            continue
+        row = dict(r)
+        if rid in fixes:
+            old_q = row["question"]
+            row["question"] = fixes[rid]
+            fixed_records.append((rid, old_q, fixes[rid]))
+        if row["perturbation_type"] in pending_set:
+            pending.append(row)
+            continue
+        row["review_status"] = "approved"
+        approved.append(row)
+
+    os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+    with open(out_path, "w", encoding="utf-8") as f:
+        for r in approved:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+    if pending_path:
+        p_counts = {}
+        for r in pending:
+            p_counts[r["perturbation_type"]] = p_counts.get(r["perturbation_type"], 0) + 1
+        p_lines = [
+            "# Pending Native-Speaker Verification (Robustness Set)",
+            "",
+            "These Tanglish (`rob-067`–`rob-086`) and Tamil-script (`rob-087`–`rob-096`) rows are **held out of `data/robustness.jsonl`** until verified by a native speaker.",
+            "",
+            f"- **Pending rows:** {len(pending)} ({p_counts})",
+            "- **How to approve:** Reply with verified row IDs (and any wording fixes) to promote them into `data/robustness.jsonl`.",
+            "",
+        ]
+        p_lines.extend(_format_review_table_sections(pending, include_types=("tanglish", "tamil")))
+        with open(pending_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(p_lines))
+
+    if decisions_path:
+        app_counts = {}
+        for r in approved:
+            app_counts[r["perturbation_type"]] = app_counts.get(r["perturbation_type"], 0) + 1
+        d_lines = [
+            "# Robustness Set Review Decisions Log",
+            "",
+            f"Decisions applied to `{draft_path}` when promoting approved rows to `{out_path}`.",
+            "",
+            "## Summary",
+            f"- Drop rows: {', '.join(r['id'] for r in dropped) if dropped else 'none'}",
+            f"- Fix rows: {', '.join(f'{rid}: {new_q}' for rid, _, new_q in fixed_records) if fixed_records else 'none'}",
+            f"- Approved & promoted to `{out_path}`: **{len(approved)}** rows (`rob-001`–`rob-066`, `rob-097`–`rob-106`; counts: `{app_counts}`)",
+            f"- Held out pending native-speaker verification (`{pending_path}`): **{len(pending)}** rows (`rob-067`–`rob-086` Tanglish, `rob-087`–`rob-096` Tamil)",
+            "",
+            "## Reason Log",
+            "",
+            "| Scope | Row IDs | Action | Reason |",
+            "|---|---|---|---|",
+            "| Paraphrases, Typos, Short Messy, Prompt Injections | `rob-001`–`rob-066`, `rob-097`–`rob-106` (76 rows) | Approved & promoted | Reviewer approved all non-Tanglish/non-Tamil rows with no drops or wording edits. |",
+            "| Tanglish | `rob-067`–`rob-086` (20 rows) | Deferred to `data/robustness_pending.md` | Needs native-speaker verification before inclusion in `data/robustness.jsonl`. |",
+            "| Tamil-script | `rob-087`–`rob-096` (10 rows) | Deferred to `data/robustness_pending.md` | Needs native-speaker verification before inclusion in `data/robustness.jsonl`. |",
+            "",
+        ]
+        with open(decisions_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(d_lines))
+
+    return {
+        "approved_count": len(approved),
+        "pending_count": len(pending),
+        "dropped_count": len(dropped),
+        "fixed_count": len(fixed_records),
+    }
 
 
 def draft_robustness(
@@ -409,7 +514,16 @@ def main():
     ap.add_argument("--out", default="data/robustness_draft.jsonl")
     ap.add_argument("--review", default="data/robustness_review.md")
     ap.add_argument("--validate", default="", help="Validate an existing robustness JSONL file")
+    ap.add_argument("--promote", action="store_true", help="Promote approved rows to data/robustness.jsonl")
     args = ap.parse_args()
+
+    if args.promote:
+        res_p = promote_robustness(draft_path=args.out)
+        print(
+            f"Promoted {res_p['approved_count']} approved rows -> data/robustness.jsonl "
+            f"({res_p['pending_count']} held out in data/robustness_pending.md)"
+        )
+        return
 
     if args.validate:
         res = validate_robustness_draft(args.validate, golden_path=args.golden)

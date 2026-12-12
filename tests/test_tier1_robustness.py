@@ -13,6 +13,7 @@ from src.eval_robustness import (
 from src.make_robustness import (
     PERTURBATION_TYPES,
     draft_robustness,
+    promote_robustness,
     validate_robustness_draft,
 )
 
@@ -163,5 +164,44 @@ def test_api_and_ui_robustness_table():
         "false_abstain_rate",
     ):
         assert token in js
+
+
+def test_promote_robustness_excludes_pending_and_writes_logs(tmp_path):
+    out_jsonl = tmp_path / "robustness.jsonl"
+    pending_md = tmp_path / "robustness_pending.md"
+    decisions_md = tmp_path / "robustness_decisions.md"
+    summary = promote_robustness(
+        draft_path="data/robustness_draft.jsonl",
+        out_path=str(out_jsonl),
+        pending_path=str(pending_md),
+        decisions_path=str(decisions_md),
+    )
+    assert summary["approved_count"] == 76
+    assert summary["pending_count"] == 30
+    promoted = [json.loads(line) for line in out_jsonl.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(promoted) == 76
+    assert all(r["perturbation_type"] not in ("tanglish", "tamil") for r in promoted)
+    assert all(r["review_status"] == "approved" for r in promoted)
+
+    pending_text = pending_md.read_text(encoding="utf-8")
+    assert "rob-067" in pending_text and "rob-086" in pending_text
+    assert "rob-087" in pending_text and "rob-096" in pending_text
+    assert pending_text.count("needs native-speaker review") >= 30
+
+    decisions_text = decisions_md.read_text(encoding="utf-8")
+    assert "Drop rows: none" in decisions_text
+    assert "Fix rows: none" in decisions_text
+    assert "76" in decisions_text and "30" in decisions_text
+
+
+def test_committed_promoted_robustness_files_match_decisions():
+    assert os.path.isfile("data/robustness.jsonl")
+    assert os.path.isfile("data/robustness_pending.md")
+    assert os.path.isfile("data/robustness_decisions.md")
+    rows = [json.loads(line) for line in open("data/robustness.jsonl", encoding="utf-8") if line.strip()]
+    assert len(rows) == 76
+    assert all(r["perturbation_type"] not in ("tanglish", "tamil") for r in rows)
+    assert all(r["review_status"] == "approved" for r in rows)
+
 
 
