@@ -1,0 +1,12 @@
+{
+  "_comment": "Baseline floors and allowed regression margin for offline synthetic fixture CI gate.",
+  "margin": 0.05,
+  "baselines": {
+    "recall_at_k": 0.90,
+    "mrr": 0.85,
+    "answer_acc": 0.85,
+    "citation_acc": 0.85,
+    "abstain_acc": 0.85
+  },
+  "max_hallucination": 0.15
+}

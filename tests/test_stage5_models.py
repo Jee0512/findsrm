@@ -2,10 +2,13 @@
 
 NOTE: All LLM tests here use FakeLLMProvider in tmp_path and NEVER write to results/ tables.
 """
+import importlib.util
 import json
 import os
 import sys
 import urllib.error
+
+import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -18,6 +21,14 @@ from src.rerank import cross_encoder_rerank
 from src.retrieval import MiniLMDense
 
 
+def _has_neural_deps():
+    return importlib.util.find_spec("torch") is not None and importlib.util.find_spec("sentence_transformers") is not None
+
+
+@pytest.mark.skipif(
+    os.getenv("CI_SKIP_NEURAL") == "1" or not _has_neural_deps(),
+    reason="Skipped in CI: MiniLM/CrossEncoder tests require torch/sentence-transformers and HuggingFace weight downloads.",
+)
 def test_minilm_disk_cache_and_cross_encoder(tmp_path):
     chunks = [
         Chunk(id="c1", doc="reg.md", text="Students must maintain at least 75% attendance in all courses."),
