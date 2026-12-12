@@ -1,19 +1,30 @@
 {
-  "updated_at": "2026-12-12 08:01:25 UTC",
+  "updated_at": "2026-12-12 14:43:01 UTC",
   "rows": [
     {
-      "system": "Offline RAG (TF-IDF+SVD + heuristic)",
+      "system": "No-RAG LLM Baseline (no documents)",
       "status": "REAL (measured)",
-      "recall_at_k": 0.9718,
-      "mrr": 0.9249,
-      "answer_acc": 0.8873,
-      "citation_acc": 0.8873,
-      "abstain_acc": 0.8,
-      "hallucination": 0.2,
-      "ms_per_q": 43.4193
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "answer_acc": 0.0,
+      "citation_acc": 0.0,
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "ms_per_q": 5057.09
     },
     {
-      "system": "Best Neural RAG (TF-IDF+SVD + CrossEncoder)",
+      "system": "Offline Extractive RAG (+ reranker (final))",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.9577,
+      "mrr": 0.9249,
+      "answer_acc": 0.9014,
+      "citation_acc": 0.9014,
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "ms_per_q": 35.55
+    },
+    {
+      "system": "Best Offline Neural RAG (TF-IDF+SVD + CrossEncoder)",
       "status": "REAL (measured)",
       "recall_at_k": 0.8873,
       "mrr": 0.8545,
@@ -21,22 +32,33 @@
       "citation_acc": 0.831,
       "abstain_acc": 0.8,
       "hallucination": 0.2,
-      "ms_per_q": 1128.1335
+      "ms_per_q": 1128.13
     },
     {
-      "system": "LLM RAG (strict [n] citations)",
-      "status": "NOT YET RUN",
-      "note": "Requires LLM_PROVIDER != none (API key or local Ollama)"
+      "system": "LLM RAG (Hybrid + heuristic)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.9577,
+      "mrr": 0.9249,
+      "answer_acc": 0.8451,
+      "citation_acc": 0.9014,
+      "abstain_acc": 1.0,
+      "hallucination": 0.0,
+      "ms_per_q": 4322.63
     },
     {
-      "system": "No-RAG LLM Baseline (no documents)",
+      "system": "LLM RAG (MiniLM + heuristic)",
       "status": "NOT YET RUN",
-      "note": "Requires LLM_PROVIDER != none (API key or local Ollama)"
+      "note": "Deferred until approved after core 241-call run"
+    },
+    {
+      "system": "LLM RAG (MiniLM + CrossEncoder)",
+      "status": "NOT YET RUN",
+      "note": "Deferred until approved after core 241-call run"
     },
     {
       "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
-      "status": "NOT YET RUN",
-      "note": "Requires LLM_PROVIDER != none and scored data/human_scores_15.csv"
+      "status": "REAL (measured) \u2014 Agreement NOT YET VALIDATED",
+      "note": "Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv."
     }
   ]
 }

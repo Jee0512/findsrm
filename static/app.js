@@ -722,6 +722,7 @@
     const ablation = data.ablation;
     const failures = data.failures;
     const robustness = data.robustness;
+    const llmEval = data.llm_eval;
 
     if (res && res.golden_counts) {
       const c = res.golden_counts;
@@ -811,6 +812,128 @@
     const robStatusText = robustness
       ? `${robustness.dataset_status || "DRAFT"} · ${robustness.num_rows || 0} queries`
       : "No robustness results yet";
+
+    let llmSectionHtml = "";
+    if (llmEval && llmEval.llm_run) {
+      const lr = llmEval.llm_run;
+      const lrSettings = lr.settings || {};
+      const rateLimitText = Array.isArray(lr.rate_limit_hits) && lr.rate_limit_hits.length
+        ? lr.rate_limit_hits.map((x) => String(x)).join("; ")
+        : "None";
+      const llmCompRowsHtml = (llmEval.comparison || [])
+        .map((row) => {
+          const isUnrun = row.status === "NOT YET RUN";
+          const statusBadge = isUnrun
+            ? '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">NOT YET RUN</span>'
+            : '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
+          if (isUnrun) {
+            return `<tr class="border-t border-slate-100 dark:border-slate-800">
+              <td class="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(row.system)}</td>
+              <td class="py-2 px-2 whitespace-nowrap">${statusBadge}</td>
+              <td colspan="9" class="py-2 px-2 text-center text-amber-700 dark:text-amber-300 font-semibold">NOT YET RUN (${escapeHtml(row.note || "Deferred")})</td>
+            </tr>`;
+          }
+          const m = row.metrics || {};
+          const cis = row.cis || {};
+          return `<tr class="border-t border-slate-100 dark:border-slate-800">
+            <td class="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(row.system)}</td>
+            <td class="py-2 px-2 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2 px-2 text-right">${fmtWithCi(m.recall_at_k, cis.recall_at_k)}</td>
+            <td class="py-2 px-2 text-right">${fmtWithCi(m.answer_acc, cis.answer_acc)}</td>
+            <td class="py-2 px-2 text-right">${fmtWithCi(m.citation_acc, cis.citation_acc)}</td>
+            <td class="py-2 px-2 text-right">${fmtWithCi(m.faithfulness, cis.faithfulness)}</td>
+            <td class="py-2 px-2 text-right">${fmtWithCi(m.abstain_acc, cis.abstain_acc)}</td>
+            <td class="py-2 px-2 text-right">${fmtWithCi(m.hallucination, cis.hallucination)}</td>
+            <td class="py-2 px-2 text-right whitespace-nowrap">${fmtMetric(m.ms_per_q, 1)}</td>
+            <td class="py-2 px-2 text-right whitespace-nowrap">${Number(m.tokens || 0).toLocaleString()}</td>
+            <td class="py-2 pl-2 text-right whitespace-nowrap">$${Number(m.cost_usd || 0).toFixed(4)}</td>
+          </tr>`;
+        })
+        .join("");
+
+      const j = llmEval.judge || {};
+      const jf = j.faithfulness_1_to_5 || {};
+      const jr = j.relevance_1_to_5 || {};
+      const agreeStatus = j.agreement_status || llmEval.judge_agreement_status || "NOT YET VALIDATED";
+      const ea = llmEval.error_analysis || {};
+      const eaCounts = ea.counts_by_cause || {};
+      const eaCauses = ["bad retrieval", "model ignored context", "wrong refusal", "answered out of scope", "rate limit / api error"];
+      const eaBadges = eaCauses
+        .map((c) => `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200 border border-rose-200 dark:border-rose-800/70">${escapeHtml(c)}: ${eaCounts[c] || 0}</span>`)
+        .join("");
+      const eaSelectOpts = ['<option value="all">All causes</option>']
+        .concat(eaCauses.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${eaCounts[c] || 0})</option>`))
+        .join("");
+
+      llmSectionHtml = `
+      <section id="llm-eval-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Live LLM Evaluation &amp; Judge Report</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">
+              <span class="font-semibold">LLM run:</span>
+              provider=<code>${escapeHtml(lr.provider || "")}</code> ·
+              model=<code>${escapeHtml(lr.model || "")}</code> ·
+              date=${escapeHtml(lr.date || "")} ·
+              settings=<code>temp=${escapeHtml(String(lrSettings.temperature ?? 0))}, min_interval=${escapeHtml(String(lrSettings.min_interval_s ?? ""))}s, retries=${escapeHtml(String(lrSettings.max_retries ?? ""))}</code> ·
+              calls=${Number(lr.total_calls_used || 0)} ·
+              tokens=${Number(lr.total_tokens || 0).toLocaleString()} ·
+              cost=$${Number(lr.total_cost_usd || 0).toFixed(6)} ·
+              rate limits=${escapeHtml(rateLimitText)}
+            </p>
+          </div>
+          <span class="inline-block whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">Judge Agreement: ${escapeHtml(agreeStatus)}</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm">
+            <thead class="text-left text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="pb-2 pr-3">System</th>
+                <th class="pb-2 px-2">Status</th>
+                <th class="pb-2 px-2 text-right">Recall@k (95% CI)</th>
+                <th class="pb-2 px-2 text-right">Answer Acc (95% CI)</th>
+                <th class="pb-2 px-2 text-right">Cite Acc (95% CI)</th>
+                <th class="pb-2 px-2 text-right">Faithfulness (95% CI)</th>
+                <th class="pb-2 px-2 text-right">Abstain Acc (95% CI)</th>
+                <th class="pb-2 px-2 text-right">Halluc. (95% CI)</th>
+                <th class="pb-2 px-2 text-right">ms/q</th>
+                <th class="pb-2 px-2 text-right">Tokens</th>
+                <th class="pb-2 pl-2 text-right">Cost</th>
+              </tr>
+            </thead>
+            <tbody>${llmCompRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+          <div class="space-y-1">
+            <div class="font-semibold text-slate-800 dark:text-slate-100">LLM-as-Judge (1–5 Rubric · ${Number(j.calls_used || 0)} calls · ${Number(j.tokens || 0).toLocaleString()} tokens)</div>
+            <div class="text-slate-600 dark:text-slate-300">
+              Faithfulness: <span class="font-semibold text-slate-900 dark:text-white">${fmtWithCi(jf.mean, jf)}</span> ·
+              Relevance: <span class="font-semibold text-slate-900 dark:text-white">${fmtWithCi(jr.mean, jr)}</span>
+            </div>
+          </div>
+          <div class="text-amber-800 dark:text-amber-300 font-medium">${escapeHtml(j.agreement_note || agreeStatus)}</div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-900 dark:text-white">LLM Error Analysis (${Number(ea.total_errors || 0)} cases grouped by cause)</h3>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">${eaBadges}</div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <span>Cause:</span>
+              <select id="llm-error-cause-select" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100">
+                ${eaSelectOpts}
+              </select>
+            </label>
+          </div>
+          <div id="llm-errors-wrap" class="overflow-x-auto"></div>
+        </div>
+      </section>`;
+    }
 
     el.innerHTML = `
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
@@ -948,6 +1071,7 @@
         </div>
         <div id="failures-table-wrap" class="overflow-x-auto"></div>
       </section>
+      ${llmSectionHtml}
     `;
 
     // Render Chart.js charts
@@ -1139,6 +1263,38 @@
         robSelectEl.addEventListener("change", renderRobustnessTable);
       }
       renderRobustnessTable();
+    }
+
+    const llmErrorSelectEl = document.getElementById("llm-error-cause-select");
+    const renderLlmErrorsTable = () => {
+      const wrap = document.getElementById("llm-errors-wrap");
+      if (!wrap || !llmEval || !llmEval.error_analysis) return;
+      const byCause = llmEval.error_analysis.by_cause || {};
+      const selected = llmErrorSelectEl ? llmErrorSelectEl.value : "all";
+      const causesToShow = selected === "all" ? Object.keys(byCause) : [selected];
+      const flatRows = [];
+      causesToShow.forEach((cause) => {
+        (byCause[cause] || []).forEach((item) => {
+          flatRows.push({ cause, item });
+        });
+      });
+      if (!flatRows.length) {
+        wrap.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 py-2">No error cases in this cause category.</p>';
+        return;
+      }
+      const rowsHtml = flatRows
+        .map(({ cause, item }) => `<tr class="border-t border-slate-100 dark:border-slate-800 align-top">
+          <td class="py-2 pr-3 text-slate-800 dark:text-slate-100 max-w-xs">${escapeHtml(item.question || "")}</td>
+          <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200">${escapeHtml(cause)}</span></td>
+          <td class="py-2 px-2 text-slate-600 dark:text-slate-300 max-w-xs">${escapeHtml((item.expected_evidence || "(out of scope — expected abstain)").slice(0, 140))}${item.expected_doc ? `<div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(item.expected_doc)} p.${escapeHtml(item.expected_page || "")}</div>` : ""}</td>
+          <td class="py-2 pl-2 text-slate-600 dark:text-slate-300 max-w-xs">${escapeHtml((item.answer || "").slice(0, 160))}</td>
+        </tr>`)
+        .join("");
+      wrap.innerHTML = `<table class="w-full text-xs"><thead class="text-left text-slate-500 dark:text-slate-400"><tr><th class="pb-2 pr-3">Question</th><th class="pb-2 px-2">Cause</th><th class="pb-2 px-2">Expected Evidence</th><th class="pb-2 pl-2">LLM Answer</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    };
+    if (llmErrorSelectEl) {
+      llmErrorSelectEl.addEventListener("change", renderLlmErrorsTable);
+      renderLlmErrorsTable();
     }
   }
 

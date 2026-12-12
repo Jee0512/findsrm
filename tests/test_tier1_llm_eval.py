@@ -218,3 +218,27 @@ def test_rag_pipeline_respects_rag_offline_zero_string(tmp_path, monkeypatch):
     assert out["tokens"] > 0
 
 
+def test_committed_llm_summary_and_ui_wiring():
+    from fastapi.testclient import TestClient
+    import app.api as api
+
+    assert os.path.isfile("results/llm_eval.json")
+    assert os.path.isfile("results/llm_eval.md")
+    llm_eval = json.load(open("results/llm_eval.json", encoding="utf-8"))
+    assert llm_eval["llm_run"]["model"] == "gemini-3.5-flash-lite"
+    assert llm_eval["llm_run"]["total_calls_used"] == 241
+    assert llm_eval["judge_agreement_status"] == "NOT YET VALIDATED"
+
+    client = TestClient(api.app)
+    ev = client.get("/api/evaluation")
+    assert ev.status_code == 200
+    evb = ev.json()
+    assert evb.get("llm_eval") is not None
+    assert evb["llm_eval"]["judge_agreement_status"] == "NOT YET VALIDATED"
+
+    js = client.get("/static/app.js").text
+    for token in ("llm-eval-section", "NOT YET VALIDATED", "llm-error-cause-select", "llm-errors-wrap"):
+        assert token in js
+
+
+

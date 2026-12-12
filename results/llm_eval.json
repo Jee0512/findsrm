@@ -1,0 +1,485 @@
+{
+  "updated_at": "2026-12-12 14:43:01 UTC",
+  "llm_run": {
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "date": "2026-12-12 14:43:01 UTC",
+    "settings": {
+      "temperature": 0.0,
+      "min_interval_s": 4.5,
+      "max_retries": 3,
+      "disk_cache": "data/cache/llm"
+    },
+    "total_calls_used": 241,
+    "total_tokens": 207811,
+    "total_cost_usd": 0.0,
+    "rate_limit_hits": []
+  },
+  "comparison": [
+    {
+      "system": "No-RAG LLM Baseline (no documents)",
+      "status": "REAL (measured)",
+      "completed_questions": 86,
+      "total_questions": 86,
+      "calls_used": 86,
+      "metrics": {
+        "recall_at_k": 0.0,
+        "mrr": 0.0,
+        "answer_acc": 0.0,
+        "citation_acc": 0.0,
+        "faithfulness": 0.0,
+        "abstain_acc": 0.9333333333333333,
+        "hallucination": 0.06666666666666667,
+        "ms_per_q": 5057.09,
+        "p50_ms": 5080.16,
+        "p95_ms": 5359.51,
+        "tokens": 6989,
+        "cost_usd": 0.0,
+        "rate_limit_hits": 0,
+        "errors": 0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 71
+        },
+        "mrr": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 71
+        },
+        "answer_acc": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 71
+        },
+        "citation_acc": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 71
+        },
+        "faithfulness": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 71
+        },
+        "abstain_acc": {
+          "mean": 0.9333,
+          "low": 0.8,
+          "high": 1.0,
+          "n": 15
+        },
+        "hallucination": {
+          "mean": 0.0667,
+          "low": 0.0,
+          "high": 0.2,
+          "n": 15
+        },
+        "overall_pass": {
+          "mean": 0.1628,
+          "low": 0.093,
+          "high": 0.2442,
+          "n": 86
+        }
+      },
+      "stopped_on_rate_limit": false,
+      "rate_limit_error": null
+    },
+    {
+      "system": "Offline Extractive RAG (+ reranker (final))",
+      "status": "REAL (measured)",
+      "metrics": {
+        "recall_at_k": 0.9577464788732394,
+        "mrr": 0.9248826291079812,
+        "answer_acc": 0.9014084507042254,
+        "citation_acc": 0.9014084507042254,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.9295774647887324,
+        "abstain_acc": 0.8,
+        "hallucination": 0.2,
+        "ms_per_q": 35.55040581281795,
+        "p50_ms": 36.22,
+        "p95_ms": 48.79,
+        "tokens": 0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9577,
+          "low": 0.9014,
+          "high": 1.0,
+          "n": 71
+        },
+        "mrr": {
+          "mean": 0.9249,
+          "low": 0.8756,
+          "high": 0.9695,
+          "n": 71
+        },
+        "answer_acc": {
+          "mean": 0.9014,
+          "low": 0.831,
+          "high": 0.9718,
+          "n": 71
+        },
+        "citation_acc": {
+          "mean": 0.9014,
+          "low": 0.831,
+          "high": 0.9577,
+          "n": 71
+        },
+        "faithfulness": {
+          "mean": 0.9296,
+          "low": 0.8732,
+          "high": 0.9859,
+          "n": 71
+        },
+        "abstain_acc": {
+          "mean": 0.8,
+          "low": 0.6,
+          "high": 1.0,
+          "n": 15
+        },
+        "hallucination": {
+          "mean": 0.2,
+          "low": 0.0,
+          "high": 0.4,
+          "n": 15
+        },
+        "overall_pass": {
+          "mean": 0.8837,
+          "low": 0.814,
+          "high": 0.9419,
+          "n": 86
+        }
+      }
+    },
+    {
+      "system": "Best Offline Neural RAG (TF-IDF+SVD + CrossEncoder)",
+      "status": "REAL (measured)",
+      "metrics": {
+        "recall_at_k": 0.8873,
+        "mrr": 0.8545,
+        "answer_acc": 0.831,
+        "citation_acc": 0.831,
+        "faithfulness": 0.8873,
+        "abstain_acc": 0.8,
+        "hallucination": 0.2,
+        "ms_per_q": 1128.1335
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.8873,
+          "low": 0.8028,
+          "high": 0.9577,
+          "n": 71
+        },
+        "mrr": {
+          "mean": 0.8545,
+          "low": 0.7863,
+          "high": 0.9178,
+          "n": 71
+        },
+        "answer_acc": {
+          "mean": 0.831,
+          "low": 0.7465,
+          "high": 0.9155,
+          "n": 71
+        },
+        "citation_acc": {
+          "mean": 0.831,
+          "low": 0.7461,
+          "high": 0.9155,
+          "n": 71
+        },
+        "faithfulness": {
+          "mean": 0.8873,
+          "low": 0.8169,
+          "high": 0.9577,
+          "n": 71
+        },
+        "abstain_acc": {
+          "mean": 0.8,
+          "low": 0.6,
+          "high": 1.0,
+          "n": 15
+        },
+        "hallucination": {
+          "mean": 0.2,
+          "low": 0.0,
+          "high": 0.4,
+          "n": 15
+        },
+        "ms_per_q": {
+          "mean": 1128.1335,
+          "low": 1128.1335,
+          "high": 1128.1335,
+          "n": 0
+        }
+      }
+    },
+    {
+      "system": "LLM RAG (Hybrid + heuristic)",
+      "status": "REAL (measured)",
+      "completed_questions": 86,
+      "total_questions": 86,
+      "calls_used": 69,
+      "metrics": {
+        "recall_at_k": 0.9577464788732394,
+        "mrr": 0.9248816901408451,
+        "answer_acc": 0.8450704225352113,
+        "citation_acc": 0.9014084507042254,
+        "faithfulness": 0.8371323943661971,
+        "abstain_acc": 1.0,
+        "hallucination": 0.0,
+        "ms_per_q": 4322.63,
+        "p50_ms": 5324.57,
+        "p95_ms": 5730.91,
+        "tokens": 87021,
+        "cost_usd": 0.0,
+        "rate_limit_hits": 0,
+        "errors": 0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9577,
+          "low": 0.9014,
+          "high": 1.0,
+          "n": 71
+        },
+        "mrr": {
+          "mean": 0.9249,
+          "low": 0.8756,
+          "high": 0.9695,
+          "n": 71
+        },
+        "answer_acc": {
+          "mean": 0.8451,
+          "low": 0.7606,
+          "high": 0.9296,
+          "n": 71
+        },
+        "citation_acc": {
+          "mean": 0.9014,
+          "low": 0.831,
+          "high": 0.9577,
+          "n": 71
+        },
+        "faithfulness": {
+          "mean": 0.8371,
+          "low": 0.7689,
+          "high": 0.8974,
+          "n": 71
+        },
+        "abstain_acc": {
+          "mean": 1.0,
+          "low": 1.0,
+          "high": 1.0,
+          "n": 15
+        },
+        "hallucination": {
+          "mean": 0.0,
+          "low": 0.0,
+          "high": 0.0,
+          "n": 15
+        },
+        "overall_pass": {
+          "mean": 0.8721,
+          "low": 0.7907,
+          "high": 0.9419,
+          "n": 86
+        }
+      },
+      "stopped_on_rate_limit": false,
+      "rate_limit_error": null
+    },
+    {
+      "system": "LLM RAG (MiniLM + heuristic)",
+      "status": "NOT YET RUN",
+      "note": "Deferred until approved after core 241-call run"
+    },
+    {
+      "system": "LLM RAG (MiniLM + CrossEncoder)",
+      "status": "NOT YET RUN",
+      "note": "Deferred until approved after core 241-call run"
+    }
+  ],
+  "judge": {
+    "status": "REAL (measured)",
+    "agreement_status": "NOT YET VALIDATED",
+    "agreement_note": "Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv.",
+    "faithfulness_1_to_5": {
+      "mean": 4.6744,
+      "low": 4.4407,
+      "high": 4.907,
+      "n": 86
+    },
+    "relevance_1_to_5": {
+      "mean": 4.6628,
+      "low": 4.4186,
+      "high": 4.8605,
+      "n": 86
+    },
+    "tokens": 113801,
+    "cost_usd": 0.0,
+    "calls_used": 86
+  },
+  "judge_agreement_status": "NOT YET VALIDATED",
+  "error_analysis": {
+    "total_errors": 11,
+    "counts_by_cause": {
+      "bad retrieval": 0,
+      "model ignored context": 4,
+      "wrong refusal": 7,
+      "answered out of scope": 0,
+      "rate limit / api error": 0
+    },
+    "by_cause": {
+      "bad retrieval": [],
+      "model ignored context": [
+        {
+          "index": 20,
+          "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 21,
+          "expected_evidence": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees.",
+          "answer": "According to the SRMIST Ordinance for Examinations, students who have not brought their hall ticket have to approach the Chief Superintendent to obtain a duplicate hall ticket after paying the prescribed fees [1].",
+          "abstained": false,
+          "recall_hit": true,
+          "citation_ok": true,
+          "error": null
+        },
+        {
+          "index": 35,
+          "question": "According to SRMIST Ordinance for Examinations (page 38), what is specified about lavender blue facings lavender blue facings?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 38,
+          "expected_evidence": "UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood",
+          "answer": "According to the SRMIST Ordinance for Examinations, the colors specified with lavender and blue facings are:\n\n* **UG:** Lavender with blue facings [1]\n* **PG:** Lavender with blue facings [1]",
+          "abstained": false,
+          "recall_hit": true,
+          "citation_ok": true,
+          "error": null
+        },
+        {
+          "index": 37,
+          "question": "According to SRMIST Ordinance for Examinations (page 40), what is specified about mention regard particular subject reason rejection?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 40,
+          "expected_evidence": "If yes, mention then with regard to particular subject Yes /No 12 Reason for Rejection (If applicable) Yes / No 13 Other comments / recommendations: Declaration I/we will not discuss or inform anything related to this pre-audit to anyone else.",
+          "answer": "According to the SRMIST Ordinance for Examinations, the checklist specifies: \"Any standard data book required. If yes, mention then with regard to particular subject Yes /No\" and \"Reason for Rejection (If applicable) Yes / No\" [1].",
+          "abstained": false,
+          "recall_hit": true,
+          "citation_ok": true,
+          "error": null
+        },
+        {
+          "index": 53,
+          "question": "In SRMIST MCA Academic Regulations 2020 (page 22), what is the official rule or procedure regarding talks field visits self study nptel?",
+          "expected_doc": "mca_pg_regulations.md",
+          "expected_page": 22,
+          "expected_evidence": "Talks Field Visits Self-Study NPTEL/MOOC/Swayam Mini-Projects Case-Study Group Activities Online Certifications Presentations Debates Conference Papers Group Discussions g) Student learning from the theory and practice portions in a course shall be assessed by assigning a weightage of 50% for theory component and 50% for practical component.",
+          "answer": "According to the SRMIST MCA Academic Regulations 2020, CLA-4 is generally a combination from among one or more options, which include Tech. Talks, Field Visits, Self-Study, and NPTEL/MOOC/Swayam (along with other options such as Assignments, Surprise Tests, Seminars, Multiple Choice Quizzes, Mini-Projects, Case-Study, Group Activities, Online Certifications, Presentations, Debates, Conference Papers, and Group Discussions) [1].",
+          "abstained": false,
+          "recall_hit": true,
+          "citation_ok": true,
+          "error": null
+        }
+      ],
+      "wrong refusal": [
+        {
+          "index": 48,
+          "question": "In SRMIST MCA Academic Regulations 2020 (page 1), what exact number, percentage, or duration applies to academic regulations master computer applications years?",
+          "expected_doc": "mca_pg_regulations.md",
+          "expected_page": 1,
+          "expected_evidence": "ACADEMIC REGULATIONS-2020 MASTER OF COMPUTER APPLICATIONS (M.C.A) Two Years (Full-Time) Learning Outcomes based Curriculum Framework (LOCF) FACULTY OF SCIENCE AND HUMANITIES SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) Kattankulathur, Chengalpattu District 603203, Tamil Nadu, India",
+          "answer": "I don't know.",
+          "abstained": true,
+          "recall_hit": false,
+          "citation_ok": false,
+          "error": null
+        },
+        {
+          "index": 56,
+          "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+          "expected_doc": "academic-calendar-2025-2026-fsh.md",
+          "expected_page": 2,
+          "expected_evidence": "Note: \u00b7 Please don\u2019t modify the columns.",
+          "answer": "I don't know. The public documents do not cover this.",
+          "abstained": true,
+          "recall_hit": true,
+          "citation_ok": false,
+          "error": null
+        },
+        {
+          "index": 57,
+          "question": "In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations, and in SRMIST Ordinance for Examinations (page 7), what is the official rule or procedure regarding candidate fails present himself herself examination?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 2,
+          "expected_evidence": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds).",
+          "answer": "I don't know.",
+          "abstained": true,
+          "recall_hit": false,
+          "citation_ok": false,
+          "error": null
+        },
+        {
+          "index": 60,
+          "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn, and in SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 8,
+          "expected_evidence": "Refund of examination fee shall not be allowed (a) When a candidate\u2019s name is withdrawn for non-payment of ' college/Departmental dues.",
+          "answer": "I don't know. The public documents do not cover this.",
+          "abstained": true,
+          "recall_hit": true,
+          "citation_ok": false,
+          "error": null
+        },
+        {
+          "index": 61,
+          "question": "According to SRMIST Ordinance for Examinations (page 10), what is specified about wherever there passing minimum internal assessment, and in SRMIST Ordinance for Examinations (page 15), what exact number, percentage, or duration applies to supplementary examinations conducted within months date?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 10,
+          "expected_evidence": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations.",
+          "answer": "I don't know. The public documents do not cover this.",
+          "abstained": true,
+          "recall_hit": false,
+          "citation_ok": false,
+          "error": null
+        },
+        {
+          "index": 62,
+          "question": "In SRMIST Ordinance for Examinations (page 12), what is the official rule or procedure regarding purpose relation mean wife husband sister, and in SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 12,
+          "expected_evidence": "For this purpose \u201crelation\" shall mean-\u201cWife, husband, son, daughter, sister, wife\u2019s brother and wife\u2019s sister, brother's son and daughter, sister\u2019s son and daughter, first cousin, husband\u2019s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw\u201d.",
+          "answer": "I don't know. The public documents do not cover this.",
+          "abstained": true,
+          "recall_hit": true,
+          "citation_ok": false,
+          "error": null
+        },
+        {
+          "index": 63,
+          "question": "In SRMIST Ordinance for Examinations (page 16), what is the official rule or procedure regarding case student lost hall ticket student, and according to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+          "expected_doc": "examination-policy.md",
+          "expected_page": 16,
+          "expected_evidence": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee.",
+          "answer": "I don't know. The public documents do not cover this.",
+          "abstained": true,
+          "recall_hit": true,
+          "citation_ok": false,
+          "error": null
+        }
+      ],
+      "answered out of scope": [],
+      "rate limit / api error": []
+    }
+  }
+}

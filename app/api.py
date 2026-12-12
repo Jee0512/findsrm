@@ -429,6 +429,7 @@ def evaluation():
         "abstain_curve": _read_json_if_exists("abstain_curve.json"),
         "failures": _read_json_if_exists("failure_report.json"),
         "robustness": _read_json_if_exists("robustness.json"),
+        "llm_eval": _read_json_if_exists("llm_eval.json"),
     }
 
 

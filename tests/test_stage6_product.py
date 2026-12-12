@@ -125,8 +125,9 @@ def test_api_endpoints_metrics_evaluation_and_rate_limit(tmp_path, monkeypatch):
     evb = ev.json()
     assert "headline" in evb and "results" in evb and "ablation" in evb and "failures" in evb
     statuses = {row["system"]: row["status"] for row in evb["headline"]["rows"]}
-    assert statuses["LLM RAG (strict [n] citations)"] == "NOT YET RUN"
-    assert statuses["No-RAG LLM Baseline (no documents)"] == "NOT YET RUN"
+    assert statuses["No-RAG LLM Baseline (no documents)"] == "REAL (measured)"
+    assert any("LLM RAG" in k and v == "REAL (measured)" for k, v in statuses.items())
+    assert any("NOT YET RUN" in v for v in statuses.values())
 
     # Rate limit triggers 429 after max_requests=5 hits on protected endpoints
     statuses_rl = [client.post("/ask", json={"question": "What is grace marks limit?"}).status_code for _ in range(4)]
