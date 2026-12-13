@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-13 11:59:31 UTC",
+  "updated_at": "2026-12-13 16:08:09 UTC",
   "status": "REAL (measured)",
   "url": "http://127.0.0.1:8001",
   "form_factor": "desktop",
   "lighthouse_version": "12.8.2",
   "categories": {
-    "performance": 0.87,
+    "performance": 0.89,
     "accessibility": 1.0,
     "best-practices": 0.96,
     "seo": 0.9
@@ -13,8 +13,8 @@
   "metrics": {
     "first-contentful-paint": "0.8\u00a0s",
     "largest-contentful-paint": "1.6\u00a0s",
-    "total-blocking-time": "200\u00a0ms",
+    "total-blocking-time": "180\u00a0ms",
     "cumulative-layout-shift": "0",
-    "speed-index": "1.0\u00a0s"
+    "speed-index": "0.8\u00a0s"
   }
 }

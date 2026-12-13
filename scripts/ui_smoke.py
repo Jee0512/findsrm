@@ -203,26 +203,69 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
             await asyncio.sleep(0.4)
             await cdp.screenshot(os.path.join(out_dir, "desktop_conflict.png"))
 
+            # 1c. Open Why-this-answer drawer
+            has_why = await cdp.eval_js(
+                """(() => {
+                    const d = document.querySelector(".why-answer-panel");
+                    if (!d) return false;
+                    d.open = true;
+                    d.scrollIntoView({ block: "center" });
+                    return true;
+                })()"""
+            )
+            assert has_why, "Expected Why this answer expandable panel"
+            await asyncio.sleep(0.4)
+            await cdp.screenshot(os.path.join(out_dir, "desktop_why_answer.png"))
+
+            # 1d. Compare mode side-by-side cards
+            await cdp.eval_js(
+                """(() => {
+                    document.getElementById("compare-mode-toggle").click();
+                    const inp = document.getElementById("question-input");
+                    inp.value = "What is the minimum attendance percentage required in MCA?";
+                    document.getElementById("ask-form").dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+                })()"""
+            )
+            await wait_until(
+                cdp,
+                'document.querySelectorAll(".compare-card").length >= 2',
+                desc="compare mode cards revealed",
+            )
+            await asyncio.sleep(0.4)
+            await cdp.eval_js('document.querySelector(".compare-card").scrollIntoView({ block: "center" })')
+            await asyncio.sleep(0.4)
+            await cdp.screenshot(os.path.join(out_dir, "desktop_compare.png"))
+            await cdp.eval_js('document.getElementById("compare-mode-toggle").click()')
+
             # 2. Switch to Evaluation tab
             await cdp.eval_js('document.getElementById("tab-btn-eval").click()')
             await wait_until(
                 cdp,
-                'document.getElementById("eval-content").innerText.includes("NOT YET RUN") && document.querySelectorAll("#failures-table-wrap tbody tr").length > 0',
+                'document.getElementById("eval-content").innerText.includes("NOT YET RUN") && document.querySelectorAll(".eval-inspect-btn").length > 0',
                 desc="evaluation tab render",
             )
             await asyncio.sleep(1.0)
+            await cdp.eval_js('document.querySelector(".eval-inspect-btn").click()')
+            await asyncio.sleep(0.3)
             eval_info = await cdp.eval_js(
                 """(() => ({
                     hasNotYetRun: document.getElementById("eval-content").innerText.includes("NOT YET RUN"),
                     canvases: document.querySelectorAll("#panel-eval canvas").length,
                     failureRows: document.querySelectorAll("#failures-table-wrap tbody tr").length,
+                    inspectorText: document.getElementById("failure-inspector-panel").innerText,
+                    hasCsvBtn: !!document.getElementById("eval-download-csv-btn"),
                     overflow: document.documentElement.scrollWidth > window.innerWidth + 2,
                 }))()"""
             )
             assert eval_info["hasNotYetRun"] is True
             assert eval_info["failureRows"] > 0
+            assert eval_info["hasCsvBtn"] is True
+            assert "Expected Evidence" in eval_info["inspectorText"]
             assert not eval_info["overflow"], "Desktop evaluation horizontal overflow"
             await cdp.screenshot(os.path.join(out_dir, "desktop_eval.png"))
+            await cdp.eval_js('document.getElementById("failure-inspector-panel").scrollIntoView({ block: "center" })')
+            await asyncio.sleep(0.3)
+            await cdp.screenshot(os.path.join(out_dir, "desktop_eval_inspector.png"))
             await cdp.eval_js('document.getElementById("eval-chart-abstain").scrollIntoView({ block: "center" })')
             await asyncio.sleep(0.4)
             await cdp.screenshot(os.path.join(out_dir, "desktop_abstain_curve.png"))
