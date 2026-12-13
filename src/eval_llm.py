@@ -28,7 +28,7 @@ from .guard import sanitize_document_text
 from .judge import RUBRIC_SYSTEM, judge_answer
 from .llm import LLMClient, compute_cost_usd, load_env_file
 from .pipeline import DEFAULT, RAG
-from .stats import bootstrap_ci, compute_experiment_cis, format_ci
+from .stats import bootstrap_ci, compute_experiment_cis, format_ci, paired_bootstrap_test
 
 PAID_EQUIV_PER_1M = {
     "gemini-3.5-flash-lite": (0.30, 2.50),
@@ -98,6 +98,60 @@ def classify_llm_error(row):
     if not row.get("abstained"):
         return "answered out of scope"
     return None
+
+
+def _format_rate_limit_hint(err_msg):
+    txt = str(err_msg or "")
+    low = txt.lower()
+    m = re.search(r"retrydelay['\":\s]+([0-9]+(?:\.[0-9]+)?s)", txt, flags=re.IGNORECASE)
+    if m:
+        return f"Retry delay reported by Gemini API: {m.group(1)}. If this is a daily quota (RPD), Gemini free-tier daily quotas reset at midnight Pacific Time (PT)."
+    if "day" in low or "daily" in low or "rpd" in low or "per_day" in low:
+        return "Daily quota (RPD) limit reached. Gemini free-tier daily quotas reset at midnight Pacific Time (PT)."
+    return "Per-minute rate limit (RPM/TPM) or quota reached; wait ~60s for per-minute limits or until midnight Pacific Time (PT) if the daily RPD cap was hit."
+
+
+NEURAL_VARIANT_SPECS = [
+    ("minilm-heuristic", 1, "LLM RAG (MiniLM + heuristic)", dict(chunking="paragraph", retriever="minilm", rerank=True), "rag_neural_1.jsonl", "llm_rag_minilm_heuristic.json"),
+    ("minilm-cross-encoder", 2, "LLM RAG (MiniLM + CrossEncoder)", dict(chunking="paragraph", retriever="minilm", rerank="cross_encoder"), "rag_neural_2.jsonl", "llm_rag_minilm_cross_encoder.json"),
+]
+
+
+def run_neural_variants(
+    golden,
+    client=None,
+    variant="all",
+    checkpoint_dir=DEFAULT_CKPT_DIR,
+    out_dir="results",
+    docs_dir="data/docs",
+):
+    """Run one or both neural LLM RAG variants cleanly, stopping immediately on 429 rate limits."""
+    os.makedirs(out_dir, exist_ok=True)
+    selected = [
+        spec for spec in NEURAL_VARIANT_SPECS if variant == "all" or spec[0] == variant
+    ]
+    if not selected:
+        raise ValueError(f"Unknown neural variant: {variant!r}")
+
+    variants = []
+    stopped_msg = None
+    for slug, _idx, vname, vcfg, ckpt_name, out_name in selected:
+        ckpt_path = os.path.join(checkpoint_dir, ckpt_name) if checkpoint_dir else None
+        v_res = run_rag_llm_stage(
+            golden,
+            client=client,
+            cfg=vcfg,
+            variant_name=vname,
+            checkpoint_path=ckpt_path,
+            docs_dir=docs_dir,
+        )
+        variants.append(v_res)
+        with open(os.path.join(out_dir, out_name), "w", encoding="utf-8") as f:
+            json.dump(v_res, f, indent=2)
+        if v_res.get("stopped_on_rate_limit"):
+            stopped_msg = v_res.get("rate_limit_error") or "HTTP 429 rate limit hit"
+            break
+    return variants, stopped_msg
 
 
 def _is_rate_limit_err(exc):
@@ -555,6 +609,84 @@ def _grouped_error_analysis(rag_rows):
     }
 
 
+def _row_metric_value(row, metric):
+    ans = bool(row.get("answerable"))
+    if metric == "recall_at_k":
+        return float(int(bool(row.get("recall_hit", False)))) if ans else None
+    if metric == "mrr":
+        return float(row.get("reciprocal_rank") or 0.0) if ans else None
+    if metric == "answer_acc":
+        return float(int(bool(row.get("answer_ok", False)))) if ans else None
+    if metric == "citation_acc":
+        return float(int(bool(row.get("citation_ok", False)))) if ans else None
+    if metric == "faithfulness":
+        return float(row.get("faithfulness") or 0.0) if ans else None
+    if metric == "abstain_acc":
+        return float(int(bool(row.get("abstained", False)))) if not ans else None
+    if metric == "hallucination":
+        return float(int(not bool(row.get("abstained", False)))) if not ans else None
+    if metric == "overall_pass":
+        return float(int(bool(row.get("passed", False))))
+    return None
+
+
+def _paired_test_rows(name_a, rows_a, name_b, rows_b, metrics, seed_base=42):
+    map_a = {int(r.get("index", i)): r for i, r in enumerate(rows_a or [])}
+    map_b = {int(r.get("index", i)): r for i, r in enumerate(rows_b or [])}
+    common_ids = sorted(set(map_a.keys()) & set(map_b.keys()))
+    if not common_ids:
+        return []
+    out = []
+    for idx_m, metric in enumerate(metrics):
+        vals_a = []
+        vals_b = []
+        for qid in common_ids:
+            va = _row_metric_value(map_a[qid], metric)
+            vb = _row_metric_value(map_b[qid], metric)
+            if va is not None and vb is not None:
+                vals_a.append(va)
+                vals_b.append(vb)
+        if not vals_a:
+            continue
+        res = paired_bootstrap_test(vals_a, vals_b, seed=seed_base + idx_m)
+        out.append({"from": name_a, "to": name_b, "metric": metric, **res})
+    return out
+
+
+def _compute_llm_paired_comparisons(offline_row, offline_rows, norag_res, rag_res, neural_variants):
+    comparisons = []
+    norag_rows = (norag_res or {}).get("rows") or []
+    hybrid_name = (rag_res or {}).get("system", "LLM RAG (Hybrid + heuristic)")
+    hybrid_rows = (rag_res or {}).get("rows") or []
+    neural_map = {v.get("system"): v.get("rows") or [] for v in (neural_variants or []) if v.get("rows")}
+    all_llm = [(hybrid_name, hybrid_rows)] + list(neural_map.items())
+
+    norag_metrics = ("answer_acc", "abstain_acc", "hallucination", "overall_pass")
+    rag_metrics = ("recall_at_k", "answer_acc", "citation_acc", "faithfulness", "abstain_acc", "hallucination", "overall_pass")
+
+    if norag_rows:
+        norag_name = (norag_res or {}).get("system", "No-RAG LLM Baseline (no documents)")
+        for i, (to_name, to_rows) in enumerate(all_llm):
+            if to_rows:
+                comparisons.extend(_paired_test_rows(norag_name, norag_rows, to_name, to_rows, norag_metrics, seed_base=100 + i * 20))
+
+    if offline_rows and offline_row:
+        off_name = offline_row["system"]
+        for i, (to_name, to_rows) in enumerate(all_llm):
+            if to_rows:
+                comparisons.extend(_paired_test_rows(off_name, offline_rows, to_name, to_rows, rag_metrics, seed_base=300 + i * 20))
+
+    minilm_name = "LLM RAG (MiniLM + heuristic)"
+    ce_name = "LLM RAG (MiniLM + CrossEncoder)"
+    if hybrid_rows and neural_map.get(minilm_name):
+        comparisons.extend(_paired_test_rows(hybrid_name, hybrid_rows, minilm_name, neural_map[minilm_name], rag_metrics, seed_base=500))
+    if hybrid_rows and neural_map.get(ce_name):
+        comparisons.extend(_paired_test_rows(hybrid_name, hybrid_rows, ce_name, neural_map[ce_name], rag_metrics, seed_base=550))
+    if neural_map.get(minilm_name) and neural_map.get(ce_name):
+        comparisons.extend(_paired_test_rows(minilm_name, neural_map[minilm_name], ce_name, neural_map[ce_name], rag_metrics, seed_base=600))
+    return comparisons
+
+
 def build_llm_summary(
     rag_res,
     norag_res,
@@ -572,6 +704,7 @@ def build_llm_summary(
 
     # Load offline extractive & neural offline baselines from committed Stage 3/5 results
     offline_row = None
+    offline_per_q = None
     if os.path.isfile(results_json_path):
         with open(results_json_path, encoding="utf-8") as f:
             rj = json.load(f)
@@ -583,6 +716,11 @@ def build_llm_summary(
                     "metrics": m,
                     "cis": (rj.get("experiment_cis") or {}).get(name, {}),
                 }
+        if isinstance(rj.get("per_question"), list) and rj["per_question"]:
+            offline_per_q = [
+                {**row, "index": idx}
+                for idx, row in enumerate(rj["per_question"])
+            ]
     best_offline_neural = None
     if os.path.isfile(ablation_json_path):
         with open(ablation_json_path, encoding="utf-8") as f:
@@ -645,6 +783,13 @@ def build_llm_summary(
             )
 
     error_analysis = _grouped_error_analysis(rag_res.get("rows", []) if rag_res else [])
+    paired_comparisons = _compute_llm_paired_comparisons(
+        offline_row=offline_row,
+        offline_rows=offline_per_q,
+        norag_res=norag_res,
+        rag_res=rag_res,
+        neural_variants=neural_variants,
+    )
 
     total_calls = sum(
         int((s or {}).get("calls_used", 0))
@@ -702,6 +847,7 @@ def build_llm_summary(
         },
         "judge_agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED"),
         "error_analysis": error_analysis,
+        "paired_comparisons": paired_comparisons,
     }
 
     # Build markdown report
@@ -752,6 +898,24 @@ def build_llm_summary(
                 f"- **Human Agreement:** **NOT YET VALIDATED** (fill `data/hand_scores_template.csv`)",
             ]
         )
+
+    if paired_comparisons:
+        md_lines.extend(
+            [
+                "",
+                "## Statistical Significance (Paired Bootstrap, 95% CI)",
+                "",
+                "| From | To | Metric | n | Delta (To - From) | 95% Paired CI | p-value | Significant? | Note |",
+                "|---|---|---|---:|---:|---|---:|---|---|",
+            ]
+        )
+        for cp in paired_comparisons:
+            sig = "YES (p<0.05)" if cp["significant"] else "no"
+            md_lines.append(
+                f"| {cp['from']} | {cp['to']} | `{cp['metric']}` | {cp['n_pairs']} | "
+                f"{cp['delta']:+.3f} | [{cp['ci_low']:+.3f}, {cp['ci_high']:+.3f}] | "
+                f"{cp['p_value']:.4f} | {sig} | {cp['note']} |"
+            )
 
     md_lines.extend(
         [
@@ -903,6 +1067,11 @@ def main():
         choices=["dry-run", "rag", "rag-neural", "norag", "judge", "summarize"],
         default="dry-run",
     )
+    ap.add_argument(
+        "--variant",
+        choices=["all", "minilm-heuristic", "minilm-cross-encoder"],
+        default="all",
+    )
     ap.add_argument("--min-interval", type=float, default=4.5)
     ap.add_argument("--max-retries", type=int, default=3)
     args = ap.parse_args()
@@ -940,20 +1109,24 @@ def main():
             json.dump(res, f, indent=2)
         print("Saved results/llm_rag_results.json", res["metrics"])
     elif args.stage == "rag-neural":
-        variants = []
-        for idx, (vname, vcfg) in enumerate(RAG_LLM_VARIANTS[1:], 1):
-            v_res = run_rag_llm_stage(
-                golden,
-                client=client,
-                cfg=vcfg,
-                variant_name=vname,
-                checkpoint_path=os.path.join(DEFAULT_CKPT_DIR, f"rag_neural_{idx}.jsonl"),
-                docs_dir=args.docs_dir,
-            )
-            variants.append(v_res)
-        with open("results/llm_rag_neural_results.json", "w", encoding="utf-8") as f:
-            json.dump({"variants": variants}, f, indent=2)
-        print("Saved results/llm_rag_neural_results.json")
+        variants, stopped_msg = run_neural_variants(
+            golden,
+            client=client,
+            variant=args.variant,
+            checkpoint_dir=DEFAULT_CKPT_DIR,
+            out_dir="results",
+            docs_dir=args.docs_dir,
+        )
+        if args.variant == "all":
+            with open("results/llm_rag_neural_results.json", "w", encoding="utf-8") as f:
+                json.dump({"variants": variants}, f, indent=2)
+            print("Saved results/llm_rag_neural_results.json")
+        for v in variants:
+            print(f"Saved {v['system']}: completed={v['completed_questions']}/{v['total_questions']}, calls={v['calls_used']}, metrics={v['metrics']}")
+        if stopped_msg:
+            print(f"STOPPED ON RATE LIMIT: {stopped_msg}")
+            print(f"Reset info: {_format_rate_limit_hint(stopped_msg)}")
+            raise SystemExit(2)
     elif args.stage == "norag":
         res = run_norag_stage(
             golden,
@@ -982,12 +1155,20 @@ def main():
         rag_data = _load_opt("results/llm_rag_results.json")
         norag_data = _load_opt("results/llm_norag_results.json")
         judge_data = _load_opt("results/judge_results.json")
-        neural_data = _load_opt("results/llm_rag_neural_results.json")
+        neural_by_name = {}
+        neural_bundle = _load_opt("results/llm_rag_neural_results.json")
+        for v in (neural_bundle or {}).get("variants", []):
+            if v and v.get("system"):
+                neural_by_name[v["system"]] = v
+        for path in ("results/llm_rag_minilm_heuristic.json", "results/llm_rag_minilm_cross_encoder.json"):
+            v = _load_opt(path)
+            if v and v.get("system"):
+                neural_by_name[v["system"]] = v
         summary = build_llm_summary(
             rag_data,
             norag_data,
             judge_data,
-            neural_variants=(neural_data or {}).get("variants", []),
+            neural_variants=list(neural_by_name.values()),
             min_interval_s=args.min_interval,
             max_retries=args.max_retries,
         )

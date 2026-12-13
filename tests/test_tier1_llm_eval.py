@@ -9,6 +9,7 @@ from src.eval_llm import (
     create_hand_scores_template,
     estimate_full_run,
     run_judge_stage,
+    run_neural_variants,
     run_norag_stage,
     run_rag_llm_stage,
 )
@@ -239,6 +240,75 @@ def test_committed_llm_summary_and_ui_wiring():
     js = client.get("/static/app.js").text
     for token in ("llm-eval-section", "NOT YET VALIDATED", "llm-error-cause-select", "llm-errors-wrap"):
         assert token in js
+
+
+def test_paired_llm_comparisons_significance_and_neural_variants(tmp_path):
+    rows_hybrid = [
+        {"index": i, "answerable": i < 30, "abstained": i >= 30, "recall_hit": i < 30, "reciprocal_rank": 1.0 if i < 30 else None, "answer_ok": i < 28 or i >= 30, "citation_ok": i < 28 if i < 30 else None, "faithfulness": 0.9 if i < 30 else None, "passed": i < 28 or i >= 30}
+        for i in range(36)
+    ]
+    rows_minilm = [dict(r) for r in rows_hybrid]
+    rows_minilm[0]["answer_ok"] = False
+    rows_minilm[0]["passed"] = False
+    rows_norag = [
+        {"index": i, "answerable": i < 30, "abstained": True if i >= 30 else True, "answer_ok": i >= 30, "passed": i >= 30}
+        for i in range(36)
+    ]
+    base_metrics = {"recall_at_k": 1.0, "mrr": 1.0, "answer_acc": 0.93, "citation_acc": 0.93, "faithfulness": 0.9, "abstain_acc": 1.0, "hallucination": 0.0, "ms_per_q": 100.0, "tokens": 100, "cost_usd": 0.0}
+    rag_res = {"system": "LLM RAG (Hybrid + heuristic)", "provider": "gemini", "model": "gemini-3.5-flash-lite", "calls_used": 30, "metrics": base_metrics, "cis": {}, "rows": rows_hybrid}
+    norag_res = {"system": "No-RAG LLM Baseline (no documents)", "provider": "gemini", "model": "gemini-3.5-flash-lite", "calls_used": 36, "metrics": {**base_metrics, "recall_at_k": 0.0, "answer_acc": 0.0, "citation_acc": 0.0, "faithfulness": 0.0}, "cis": {}, "rows": rows_norag}
+    neural_variants = [
+        {"system": "LLM RAG (MiniLM + heuristic)", "provider": "gemini", "model": "gemini-3.5-flash-lite", "calls_used": 30, "metrics": base_metrics, "cis": {}, "rows": rows_minilm},
+        {"system": "LLM RAG (MiniLM + CrossEncoder)", "provider": "gemini", "model": "gemini-3.5-flash-lite", "calls_used": 30, "metrics": base_metrics, "cis": {}, "rows": rows_hybrid},
+    ]
+    summary = build_llm_summary(rag_res, norag_res, None, neural_variants=neural_variants, out_dir=str(tmp_path))
+    statuses = {r["system"]: r["status"] for r in summary["comparison"]}
+    assert statuses["LLM RAG (MiniLM + heuristic)"] == "REAL (measured)"
+    assert statuses["LLM RAG (MiniLM + CrossEncoder)"] == "REAL (measured)"
+
+    pcs = summary["paired_comparisons"]
+    assert len(pcs) > 0
+    norag_vs_hybrid = [p for p in pcs if p["from"] == "No-RAG LLM Baseline (no documents)" and p["to"] == "LLM RAG (Hybrid + heuristic)" and p["metric"] == "answer_acc"]
+    assert norag_vs_hybrid and norag_vs_hybrid[0]["significant"] is True
+    hybrid_vs_ce = [p for p in pcs if p["from"] == "LLM RAG (Hybrid + heuristic)" and p["to"] == "LLM RAG (MiniLM + CrossEncoder)" and p["metric"] == "answer_acc"]
+    assert hybrid_vs_ce and hybrid_vs_ce[0]["significant"] is False
+    assert "Statistical Significance" in (tmp_path / "llm_eval.md").read_text(encoding="utf-8")
+
+
+def test_run_neural_variants_stops_cleanly_on_429(tmp_path, monkeypatch):
+    monkeypatch.delenv("RAG_OFFLINE", raising=False)
+    golden = load_golden("data/golden.jsonl")[:4]
+    calls = {"n": 0}
+
+    def hit_429(system, user, model, max_tokens):
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("HTTP 429 from gemini: Quota exceeded (retryDelay: 45s)")
+        return "Verified answer [1]."
+
+    c429 = LLMClient(
+        provider="fake",
+        model="gemini-3.5-flash-lite",
+        max_retries=0,
+        cache_dir=str(tmp_path / "cache"),
+        usage_path=str(tmp_path / "u.jsonl"),
+        fake_provider=FakeLLMProvider(handler=hit_429),
+    )
+    variants, stopped_msg = run_neural_variants(
+        golden,
+        client=c429,
+        variant="all",
+        checkpoint_dir=str(tmp_path / "ckpt"),
+        out_dir=str(tmp_path / "out"),
+        docs_dir="data/docs",
+    )
+    # Stopped after variant 1 hit 429; must not start variant 2
+    assert len(variants) == 1
+    assert variants[0]["stopped_on_rate_limit"] is True
+    assert stopped_msg is not None and "429" in stopped_msg
+    assert (tmp_path / "out" / "llm_rag_minilm_heuristic.json").exists()
+    assert not (tmp_path / "out" / "llm_rag_minilm_cross_encoder.json").exists()
+
 
 
 
