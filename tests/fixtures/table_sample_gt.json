@@ -1,0 +1,57 @@
+{
+  "description": "Hand-verified sample cells from already-downloaded SRMIST documents for table extraction accuracy checks.",
+  "samples": [
+    {
+      "table": "fsh_calendar",
+      "match": {"sem": "1"},
+      "expected_cells": {
+        "programs": "I Year UG and PG",
+        "classes_commencement": "09/07/2025",
+        "univ_theory_exam": "12/11/2025"
+      }
+    },
+    {
+      "table": "fsh_calendar",
+      "match": {"sem": "3"},
+      "expected_cells": {
+        "programs": "II & III Year UG and II Year PG",
+        "classes_commencement": "23/06/2025",
+        "last_working_day": "15/10/2025"
+      }
+    },
+    {
+      "table": "fsh_calendar",
+      "match": {"sem": "4"},
+      "expected_cells": {
+        "model_exam": "26/03/2026",
+        "last_working_day": "02/04/2026",
+        "univ_theory_exam": "22/04/2026"
+      }
+    },
+    {
+      "table": "mca_cla_weightages",
+      "match": {"component": "CLA-1"},
+      "expected_cells": {"weightage": "20%"}
+    },
+    {
+      "table": "mca_cla_weightages",
+      "match": {"component": "CLA-3"},
+      "expected_cells": {"weightage": "30%"}
+    },
+    {
+      "table": "exam_robes",
+      "match": {"faculty": "Faculty of Management", "degree": "UG"},
+      "expected_cells": {"robe": "Orange with red hood"}
+    },
+    {
+      "table": "exam_malpractices",
+      "match_contains": {"nature": "Taking away the answer script"},
+      "expected_cells_contains": {"punishment": "All examinations taken up in the session will be cancelled"}
+    },
+    {
+      "table": "exam_malpractices",
+      "match_contains": {"nature": "Tampering with Hall Tickets"},
+      "expected_cells_contains": {"punishment": "Debarred for three years"}
+    }
+  ]
+}
