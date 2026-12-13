@@ -503,6 +503,7 @@ def evaluation():
         "llm_eval": _read_json_if_exists("llm_eval.json"),
         "fair_baselines": _read_json_if_exists("fair_baselines.json"),
         "neural_diagnosis": _read_json_if_exists("neural_diagnosis.json"),
+        "error_analysis_v2": _read_json_if_exists("error_analysis_v2.json"),
         "tables": _read_json_if_exists("table_extraction.json"),
         "lighthouse": _read_json_if_exists("lighthouse.json"),
         "feedback_summary": summarize_feedback(load_feedback(FEEDBACK_PATH)),

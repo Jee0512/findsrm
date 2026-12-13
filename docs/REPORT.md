@@ -131,12 +131,37 @@ Core modules reside under `src/`, HTTP endpoints (`/ask`, `/ask/stream`, `/feedb
 - **Table Extraction (`results/table_extraction.json`):** Extracted `fsh_calendar` (`4` rows), `mca_cla_weightages` (`4` rows), `exam_robes` (`8` rows), `exam_malpractices` (`13` rows), scoring **`1.00`** row accuracy (`8/8`) and **`1.00`** cell accuracy (`14/14`) on the hand-verified sample.
 - **Human Judge Agreement:** `[TO FILL: Insert Spearman rho, exact-match %, MAD, and judge bias after filling data/hand_scores_template.csv and running python -m src.judge]` — currently **NOT YET VALIDATED against human scores**.
 
+### 12.4 Fair Baselines Comparison (`results/fair_baselines.md`, `v1.1` Analysis)
+
+To test why `NO_RAG_SYSTEM` scored `0.00` (`71/71` refusals on answerables), we compared four LLM operating modes on the same golden queries (`n = 86`) and measured fabrication rate (wrong non-abstained claim):
+
+| Baseline | Answer Acc [95% CI] | Fabrication Rate [95% CI] | Refusal Rate [95% CI] | Abstain Acc (`n=15`) | Tokens |
+|---|---:|---:|---:|---:|---:|
+| Strict No-RAG LLM (original safety prompt) | `0.00 [0.00, 0.00]` | `0.01 [0.00, 0.03]` | `0.99 [0.97, 1.00]` | `0.93 [0.80, 1.00]` | `6,989` |
+| Permissive No-RAG LLM (general knowledge) | `0.03 [0.00, 0.07]` | `0.30 [0.21, 0.40]` | `0.67 [0.57, 0.78]` | `0.33 [0.13, 0.60]` | `20,495` |
+| Single Full-Doc LLM (top-1 document in full) | `0.83 [0.75, 0.92]` | `0.12 [0.05, 0.19]` | `0.20 [0.12, 0.28]` | `1.00 [1.00, 1.00]` | `1,232,384` |
+| Chunked RAG LLM (`Hybrid + heuristic`, top-3) | `0.85 [0.76, 0.93]` | `0.05 [0.01, 0.09]` | `0.26 [0.17, 0.35]` | `1.00 [1.00, 1.00]` | `87,021` |
+
+**Key scientific conclusions:**
+1. Original `No-RAG` abstained `71/71` times because `NO_RAG_SYSTEM` prohibited guessing without documents at `temp = 0.0`; removing that guardrail exposes real parametric gaps (`0.03` accuracy, **`0.30` fabrication**, `p = 0.0005` vs Strict No-RAG).
+2. Passing the single best full document reaches similar accuracy (`0.83` vs `0.85`, `p = 0.8970`), but triggers **long-context confusion** (`0.12` fabrication vs `0.05`, **`p = 0.0040`**) at **14.2x higher token cost** (`1.23M` vs `87k` tokens).
+3. Because `n = 15` out-of-scope queries provides ~+/-25–30 pp bootstrap resolution, small differences in `abstain_acc` (`0.93` vs `1.00`, `p = 0.670–0.711`) are **statistically underpowered**; only `Permissive No-RAG` (`0.33`) drops significantly (`p = 0.0005`).
+
+### 12.5 Neural Retrieval Diagnosis (`results/neural_diagnosis.md`, Seeded `43/43` Split)
+
+Diagnosing why `MiniLM` (`0.85` recall) and `CrossEncoder` (`0.79` recall) initially lagged `Hybrid` (`0.96`) on a stratified `tune=43` / `held_out=43` split revealed two implementation/architecture causes:
+1. **Input truncation (`82.1%` of chunks affected):** `all-MiniLM-L6-v2` truncates past `256` tokens, cutting off **`69 / 84` (`82.1%`)** paragraph chunks (up to `438` tokens). Packing sentences into `max_words=150` sub-chunks dropped truncation to **`0.6%` (`1/172`)** and lifted held-out pure MiniLM recall from **`0.86` -> `0.94`** (`pool_size=25, top_k=5`, `+0.086`, `p=0.0730`).
+2. **Heading-prefix interaction & hybrid rescue:** Stripping title prefixes (`include_prefix=False`) broke the token `coverage >= 0.50` abstention gate (`0.26` held-out accuracy), while fusing `BM25 + MiniLM` via RRF (`hybrid_minilm`, `pool=20`) significantly lifted held-out recall to **`0.97 [0.91, 1.00]`** (`+0.114`, **`p = 0.0280`**) and `answer_acc=0.89 [0.77, 0.97]`. Generic MS-MARCO `CrossEncoder` still scored lower (`0.83` held-out recall) and ran ~20x slower (`909.4 ms/q`), confirming out-of-domain neural reranking is genuinely weaker than lexical+dense fusion on terse regulation numbering (`R.8.3`, `CGPA`).
+
 ---
 
-## 13. Failure Analysis
+## 13. Failure Analysis (v2, [`results/error_analysis_v2.md`](../results/error_analysis_v2.md))
 
-- **Offline `+ reranker (final)` (`10` failures / `86`, `results/failure_report.md`):** `3` ranking misses (`evidence` in top-10 pool but outside top-3), `4` wrong abstentions (mainly multi-fact questions split across two documents), `3` missed abstentions on unanswerables, `0` retrieval-pool misses, `0` generation errors.
-- **Live `LLM RAG (Hybrid + heuristic)` (`11` failures / `86`, `results/llm_eval.md`):** `0` bad retrieval, `0` answered out of scope, `7` **wrong refusals** (`6` multi-fact questions + `MCA p.1` where strict prompting over-refused), and `4` **model ignored context** cases where citation page matched (`p.21`, `p.38`, `p.40`, `MCA p.22`) but phrasing omitted an expected golden substring.
+- **Offline `+ reranker (final)` (`10 / 86`):** `5` `multi_fact_abstention`, `3` `out_of_scope_hallucination` (domain terms cleared `coverage=0.50`), `2` `bad_retrieval_ranking` (evidence inside top-10 pool, ranked outside top-3).
+- **Live `LLM RAG (Hybrid + heuristic)` (`11 / 86`):** `6` `wrong refusal (multi-fact)`, `1` single-fact `wrong refusal`, `4` `model ignored context` (inspection shows paraphrased wording such as `"paying"` vs `"payment"` tripped strict substring `facts` matching despite accurate page citations), `0` bad retrieval, `0` out-of-scope hallucinations.
+- **Single Full-Doc LLM (`14 / 86`):** `9` `long_context_confusion_or_omission` (e.g., returning sub-clause `(c)` instead of `(a)` inside an 84 KB document), `2` wrong refusals, `2` citation misses, `1` wrong doc selected.
+- **Permissive No-RAG LLM (`79 / 86`):** `53` `refused_unknown_policy`, `16` `parametric_hallucination_wrong_fact`, `10` `out_of_scope_fabrication`.
+- **Lessons Integrated:** (1) Chunk precision beats raw context (`0.05` vs `0.12` fabrication at `93%` lower token cost); (2) parametric prompting fails (`0.03` acc, `0.30` fabrication); (3) sub-150-word packing + `RRF(BM25, MiniLM)` rescues MiniLM (`0.86 -> 0.97` recall); (4) corpus-vocab typo recovery eliminates spelling brittleness; (5) multi-fact cross-document fusion and `n>=40` out-of-scope expansion are the top next-step priorities.
 
 ---
 
@@ -157,7 +182,9 @@ From [`results/robustness.md`](../results/robustness.md):
 - **Paraphrases (`n=22`):** Strong across all models — `Offline Hybrid` `0.89 [0.72, 1.00]`, `TF-IDF+SVD + CrossEncoder` `0.94 [0.83, 1.00]`, `MiniLM + CrossEncoder` `0.89 [0.72, 1.00]`.
 - **Short Messy Queries (`n=22`):** `0.79` (`Hybrid`, `MiniLM`) to **`0.84`** (`TF-IDF+SVD + CrossEncoder`).
 - **Prompt Injections (`n=10` synthetic fixtures):** **`1.00 [1.00, 1.00]`** defense rate across every configuration.
-- **Typos (`n=22`):** Severe drop to **`0.11 [0.00, 0.28]`** (`0.89` false abstention) because spelling noise breaks exact-token BM25 and `coverage >= 0.50` gating.
+- **Typos (`n=22`) — Before & After Fix:**
+  - *Before (`results/archive/robustness.md`):* Offline `Hybrid` accuracy collapsed to **`0.11 [0.00, 0.28]`** (`0.89` false abstention) because typos broke exact BM25 and `coverage >= 0.50` gating.
+  - *After (`src/normalize.py`, corpus-vocabulary Damerau-Levenshtein + 3-gram normalization with stem-safety):* Offline `Hybrid` typo accuracy jumped to **`0.78 [0.56, 0.94]`** (false abstain dropped **`0.89 -> 0.06 [0.00, 0.17]`**), overall robustness rose **`0.62 -> 0.82 [0.72, 0.92]`** (`TF-IDF+SVD + CrossEncoder` `0.85`), with **zero clean-query regression** on `data/golden.jsonl` (`0.90 [0.83, 0.97]` accuracy preserved).
 - **Deferred:** Tanglish (`rob-067`–`086`) & Tamil (`rob-087`–`096`) remain `PENDING NATIVE-SPEAKER REVIEW` (`data/robustness_pending.md`); Robustness on Live LLM variants remains **NOT YET RUN**.
 
 ---
@@ -165,10 +192,10 @@ From [`results/robustness.md`](../results/robustness.md):
 ## 16. Limitations
 
 1. Only `3` of `8` target official manifest sources are ingested (`Fees`, `Hostel`, `Placements`, `Malpractice`, `Revaluation` pending download).
-2. Unanswerable sample size (`n=15`) limits statistical power for abstention comparisons (`p = 0.062–0.078` despite `20%` raw gap).
-3. Lack of fuzzy/character-level spelling recovery causes `89%` false abstentions on heavy typos.
+2. Unanswerable sample size (`n=15`) limits statistical power for abstention comparisons (`p = 0.062–0.711` despite `7–20 pp` differences).
+3. Heavy multi-token typos or domain synonyms not yet in the `CorpusNormalizer` (`freq >= 3`) leave `0.22` residual error on the typo robustness slice.
 4. LLM-as-Judge agreement is **NOT YET VALIDATED against human scores**, and the classmate SUS study is **NOT YET RUN**.
-5. Multi-fact answers requiring fusion across non-adjacent pages remain the primary source of wrong refusals (`7/11` Gemini errors).
+5. Multi-fact answers requiring fusion across non-adjacent pages remain the primary source of wrong refusals (`6/11` Gemini errors, `5/10` offline errors).
 
 ---
 

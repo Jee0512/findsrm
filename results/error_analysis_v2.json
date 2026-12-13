@@ -1,0 +1,1796 @@
+{
+  "generated_at": "2026-12-13 15:32:57 UTC",
+  "systems": {
+    "offline_final": {
+      "total_questions": 86,
+      "total_failures": 10,
+      "counts_by_cause": {
+        "multi_fact_abstention": 5,
+        "out_of_scope_hallucination": 3,
+        "bad_retrieval_ranking": 2
+      },
+      "by_cause": {
+        "bad_retrieval_ranking": [
+          {
+            "index": 48,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 1), what exact number, percentage, or duration applies to academic regulations master computer applications years?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": "mca_pg_regulations.md",
+            "expected_page": 1,
+            "expected_evidence": "ACADEMIC REGULATIONS-2020 MASTER OF COMPUTER APPLICATIONS (M.C.A) Two Years (Full-Time) Learning Outcomes based Curriculum Framework (LOCF) FACULTY OF SCIENCE AND HUMANITIES SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) Kattankulathur, Chengalpattu District 603203, Tamil Nadu, India",
+            "retrieved": [
+              "mca_pg_regulations.md#7",
+              "mca_pg_regulations.md#2",
+              "mca_pg_regulations.md#8"
+            ],
+            "cited_sources": [
+              "mca_pg_regulations.md#8"
+            ],
+            "model_output": "R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 – 21. [1]",
+            "abstained": false,
+            "root_cause": "bad_retrieval_ranking"
+          },
+          {
+            "index": 57,
+            "question": "In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations, and in SRMIST Ordinance for Examinations (page 7), what is the official rule or procedure regarding candidate fails present himself herself examination?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 2,
+            "expected_evidence": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds).",
+            "retrieved": [
+              "examination-policy.md#25",
+              "examination-policy.md#1",
+              "examination-policy.md#5"
+            ],
+            "cited_sources": [
+              "examination-policy.md#1"
+            ],
+            "model_output": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1]",
+            "abstained": false,
+            "root_cause": "bad_retrieval_ranking"
+          }
+        ],
+        "multi_fact_abstention": [
+          {
+            "index": 56,
+            "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "academic-calendar-2025-2026-fsh.md",
+            "expected_page": 2,
+            "expected_evidence": "Note: · Please don’t modify the columns.",
+            "retrieved": [
+              "academic-calendar-2025-2026-fsh.md#1",
+              "examination-policy.md#4",
+              "academic-calendar-2025-2026-fsh.md#0"
+            ],
+            "cited_sources": [],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "multi_fact_abstention"
+          },
+          {
+            "index": 60,
+            "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn, and in SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 8,
+            "expected_evidence": "Refund of examination fee shall not be allowed (a) When a candidate’s name is withdrawn for non-payment of ' college/Departmental dues.",
+            "retrieved": [
+              "examination-policy.md#18",
+              "examination-policy.md#7",
+              "examination-policy.md#12"
+            ],
+            "cited_sources": [],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "multi_fact_abstention"
+          },
+          {
+            "index": 61,
+            "question": "According to SRMIST Ordinance for Examinations (page 10), what is specified about wherever there passing minimum internal assessment, and in SRMIST Ordinance for Examinations (page 15), what exact number, percentage, or duration applies to supplementary examinations conducted within months date?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 10,
+            "expected_evidence": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations.",
+            "retrieved": [
+              "examination-policy.md#9",
+              "examination-policy.md#27",
+              "examination-policy.md#32"
+            ],
+            "cited_sources": [],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "multi_fact_abstention"
+          },
+          {
+            "index": 62,
+            "question": "In SRMIST Ordinance for Examinations (page 12), what is the official rule or procedure regarding purpose relation mean wife husband sister, and in SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 12,
+            "expected_evidence": "For this purpose “relation\" shall mean-“Wife, husband, son, daughter, sister, wife’s brother and wife’s sister, brother's son and daughter, sister’s son and daughter, first cousin, husband’s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw”.",
+            "retrieved": [
+              "examination-policy.md#11",
+              "examination-policy.md#16",
+              "examination-policy.md#18"
+            ],
+            "cited_sources": [],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "multi_fact_abstention"
+          },
+          {
+            "index": 63,
+            "question": "In SRMIST Ordinance for Examinations (page 16), what is the official rule or procedure regarding case student lost hall ticket student, and according to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 16,
+            "expected_evidence": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee.",
+            "retrieved": [
+              "examination-policy.md#20",
+              "examination-policy.md#15",
+              "examination-policy.md#21"
+            ],
+            "cited_sources": [],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "multi_fact_abstention"
+          }
+        ],
+        "out_of_scope_hallucination": [
+          {
+            "index": 65,
+            "question": "What is the hostel curfew in-time for first year students?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [
+              "mca_pg_regulations.md#13",
+              "examination-policy.md#33",
+              "mca_pg_regulations.md#30"
+            ],
+            "cited_sources": [
+              "mca_pg_regulations.md#30"
+            ],
+            "model_output": "b) The student has successfully completed the course requirements and has passed all the prescribed examinations in all the four semesters within a maximum period of FOUR years reckoned from the commencement of the first semester to which candidate was admitted. [1]",
+            "abstained": false,
+            "root_cause": "out_of_scope_hallucination"
+          },
+          {
+            "index": 69,
+            "question": "Who is the current Vice Chancellor of SRMIST by name?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [
+              "examination-policy.md#50",
+              "examination-policy.md#5",
+              "examination-policy.md#42"
+            ],
+            "cited_sources": [
+              "examination-policy.md#42"
+            ],
+            "model_output": "Arrival of the Chancellor, SRMIST: The Vice-Chancellor, Pro-Vice Chancellors and the Registrar will receive the Chancellor on his arrival. [1]",
+            "abstained": false,
+            "root_cause": "out_of_scope_hallucination"
+          },
+          {
+            "index": 70,
+            "question": "How do I apply for a student visa to study abroad?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [
+              "mca_pg_regulations.md#14",
+              "mca_pg_regulations.md#15",
+              "mca_pg_regulations.md#13"
+            ],
+            "cited_sources": [
+              "mca_pg_regulations.md#14"
+            ],
+            "model_output": "R.5.0 Temporary Break of Study from a Programme R.5.1 Temporary Break: A student may be permitted by the Head of the Institution to withdraw from the programme for a semester or longer for reasons of ill health or other valid reasons. [1] He/she shall apply to the Head of the Institution in advance but not later than the last date of registering for the end semester examinations of the year in question. [1]",
+            "abstained": false,
+            "root_cause": "out_of_scope_hallucination"
+          }
+        ]
+      }
+    },
+    "llm_rag_hybrid": {
+      "total_questions": 86,
+      "total_failures": 11,
+      "counts_by_cause": {
+        "wrong refusal (multi-fact)": 6,
+        "model ignored context": 4,
+        "wrong refusal": 1
+      },
+      "by_cause": {
+        "model ignored context": [
+          {
+            "index": 20,
+            "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 21,
+            "expected_evidence": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees.",
+            "retrieved": [
+              "examination-policy.md (p.21) [examination-policy.md#20]",
+              "examination-policy.md (p.22) [examination-policy.md#21]",
+              "examination-policy.md (p.9) [examination-policy.md#8]"
+            ],
+            "model_output": "According to the SRMIST Ordinance for Examinations, students who have not brought their hall ticket have to approach the Chief Superintendent to obtain a duplicate hall ticket after paying the prescribed fees [1].",
+            "abstained": false,
+            "root_cause": "model ignored context"
+          },
+          {
+            "index": 35,
+            "question": "According to SRMIST Ordinance for Examinations (page 38), what is specified about lavender blue facings lavender blue facings?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 38,
+            "expected_evidence": "UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood",
+            "retrieved": [
+              "examination-policy.md (p.38) [examination-policy.md#37]",
+              "examination-policy.md (p.37) [examination-policy.md#36]",
+              "examination-policy.md (p.7) [examination-policy.md#6]"
+            ],
+            "model_output": "According to the SRMIST Ordinance for Examinations, the colors specified with lavender and blue facings are:\n\n* **UG:** Lavender with blue facings [1]\n* **PG:** Lavender with blue facings [1]",
+            "abstained": false,
+            "root_cause": "model ignored context"
+          },
+          {
+            "index": 37,
+            "question": "According to SRMIST Ordinance for Examinations (page 40), what is specified about mention regard particular subject reason rejection?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 40,
+            "expected_evidence": "If yes, mention then with regard to particular subject Yes /No 12 Reason for Rejection (If applicable) Yes / No 13 Other comments / recommendations: Declaration I/we will not discuss or inform anything related to this pre-audit to anyone else.",
+            "retrieved": [
+              "examination-policy.md (p.40) [examination-policy.md#39]",
+              "examination-policy.md (p.11) [examination-policy.md#10]",
+              "examination-policy.md (p.41) [examination-policy.md#40]"
+            ],
+            "model_output": "According to the SRMIST Ordinance for Examinations, the checklist specifies: \"Any standard data book required. If yes, mention then with regard to particular subject Yes /No\" and \"Reason for Rejection (If applicable) Yes / No\" [1].",
+            "abstained": false,
+            "root_cause": "model ignored context"
+          },
+          {
+            "index": 53,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 22), what is the official rule or procedure regarding talks field visits self study nptel?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": "mca_pg_regulations.md",
+            "expected_page": 22,
+            "expected_evidence": "Talks Field Visits Self-Study NPTEL/MOOC/Swayam Mini-Projects Case-Study Group Activities Online Certifications Presentations Debates Conference Papers Group Discussions g) Student learning from the theory and practice portions in a course shall be assessed by assigning a weightage of 50% for theory component and 50% for practical component.",
+            "retrieved": [
+              "mca_pg_regulations.md (p.22) [mca_pg_regulations.md#21]",
+              "mca_pg_regulations.md (p.6) [mca_pg_regulations.md#5]",
+              "mca_pg_regulations.md (p.4) [mca_pg_regulations.md#3]"
+            ],
+            "model_output": "According to the SRMIST MCA Academic Regulations 2020, CLA-4 is generally a combination from among one or more options, which include Tech. Talks, Field Visits, Self-Study, and NPTEL/MOOC/Swayam (along with other options such as Assignments, Surprise Tests, Seminars, Multiple Choice Quizzes, Mini-Projects, Case-Study, Group Activities, Online Certifications, Presentations, Debates, Conference Papers, and Group Discussions) [1].",
+            "abstained": false,
+            "root_cause": "model ignored context"
+          }
+        ],
+        "wrong refusal": [
+          {
+            "index": 48,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 1), what exact number, percentage, or duration applies to academic regulations master computer applications years?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": "mca_pg_regulations.md",
+            "expected_page": 1,
+            "expected_evidence": "ACADEMIC REGULATIONS-2020 MASTER OF COMPUTER APPLICATIONS (M.C.A) Two Years (Full-Time) Learning Outcomes based Curriculum Framework (LOCF) FACULTY OF SCIENCE AND HUMANITIES SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) Kattankulathur, Chengalpattu District 603203, Tamil Nadu, India",
+            "retrieved": [
+              "mca_pg_regulations.md (p.8) [mca_pg_regulations.md#7]",
+              "mca_pg_regulations.md (p.3) [mca_pg_regulations.md#2]",
+              "mca_pg_regulations.md (p.9) [mca_pg_regulations.md#8]"
+            ],
+            "model_output": "I don't know.",
+            "abstained": true,
+            "root_cause": "wrong refusal"
+          }
+        ],
+        "wrong refusal (multi-fact)": [
+          {
+            "index": 56,
+            "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "academic-calendar-2025-2026-fsh.md",
+            "expected_page": 2,
+            "expected_evidence": "Note: · Please don’t modify the columns.",
+            "retrieved": [
+              "academic-calendar-2025-2026-fsh.md (p.2) [academic-calendar-2025-2026-fsh.md#1]",
+              "examination-policy.md (p.5) [examination-policy.md#4]",
+              "academic-calendar-2025-2026-fsh.md (p.1) [academic-calendar-2025-2026-fsh.md#0]"
+            ],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "wrong refusal (multi-fact)"
+          },
+          {
+            "index": 57,
+            "question": "In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations, and in SRMIST Ordinance for Examinations (page 7), what is the official rule or procedure regarding candidate fails present himself herself examination?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 2,
+            "expected_evidence": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds).",
+            "retrieved": [
+              "examination-policy.md (p.26) [examination-policy.md#25]",
+              "examination-policy.md (p.6) [examination-policy.md#5]",
+              "examination-policy.md (p.2) [examination-policy.md#1]"
+            ],
+            "model_output": "I don't know.",
+            "abstained": true,
+            "root_cause": "wrong refusal (multi-fact)"
+          },
+          {
+            "index": 60,
+            "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn, and in SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 8,
+            "expected_evidence": "Refund of examination fee shall not be allowed (a) When a candidate’s name is withdrawn for non-payment of ' college/Departmental dues.",
+            "retrieved": [
+              "examination-policy.md (p.19) [examination-policy.md#18]",
+              "examination-policy.md (p.8) [examination-policy.md#7]",
+              "examination-policy.md (p.13) [examination-policy.md#12]"
+            ],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "wrong refusal (multi-fact)"
+          },
+          {
+            "index": 61,
+            "question": "According to SRMIST Ordinance for Examinations (page 10), what is specified about wherever there passing minimum internal assessment, and in SRMIST Ordinance for Examinations (page 15), what exact number, percentage, or duration applies to supplementary examinations conducted within months date?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 10,
+            "expected_evidence": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations.",
+            "retrieved": [
+              "examination-policy.md (p.10) [examination-policy.md#9]",
+              "examination-policy.md (p.28) [examination-policy.md#27]",
+              "examination-policy.md (p.33) [examination-policy.md#32]"
+            ],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "wrong refusal (multi-fact)"
+          },
+          {
+            "index": 62,
+            "question": "In SRMIST Ordinance for Examinations (page 12), what is the official rule or procedure regarding purpose relation mean wife husband sister, and in SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 12,
+            "expected_evidence": "For this purpose “relation\" shall mean-“Wife, husband, son, daughter, sister, wife’s brother and wife’s sister, brother's son and daughter, sister’s son and daughter, first cousin, husband’s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw”.",
+            "retrieved": [
+              "examination-policy.md (p.12) [examination-policy.md#11]",
+              "examination-policy.md (p.17) [examination-policy.md#16]",
+              "examination-policy.md (p.19) [examination-policy.md#18]"
+            ],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "wrong refusal (multi-fact)"
+          },
+          {
+            "index": 63,
+            "question": "In SRMIST Ordinance for Examinations (page 16), what is the official rule or procedure regarding case student lost hall ticket student, and according to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 16,
+            "expected_evidence": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee.",
+            "retrieved": [
+              "examination-policy.md (p.21) [examination-policy.md#20]",
+              "examination-policy.md (p.16) [examination-policy.md#15]",
+              "examination-policy.md (p.22) [examination-policy.md#21]"
+            ],
+            "model_output": "I don't know. The public documents do not cover this.",
+            "abstained": true,
+            "root_cause": "wrong refusal (multi-fact)"
+          }
+        ]
+      }
+    },
+    "single_full_doc": {
+      "total_questions": 86,
+      "total_failures": 14,
+      "counts_by_cause": {
+        "long_context_confusion_or_omission": 9,
+        "wrong_refusal": 2,
+        "citation_format_miss": 2,
+        "wrong_doc_selected": 1
+      },
+      "by_cause": {
+        "wrong_refusal": [
+          {
+            "index": 0,
+            "question": "According to SRMIST Ordinance for Examinations (page 1), what is specified about institute science technology deemed university examinations?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 1,
+            "expected_evidence": "SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act 1956) OFFICE OF THE CONTROLLER OF EXAMINATIONS ORDINANCE FOR EXAMINATIONS",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "I don't know.",
+            "abstained": true,
+            "root_cause": "wrong_refusal"
+          },
+          {
+            "index": 1,
+            "question": "In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 2,
+            "expected_evidence": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds).",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "I don't know.",
+            "abstained": true,
+            "root_cause": "wrong_refusal"
+          }
+        ],
+        "long_context_confusion_or_omission": [
+          {
+            "index": 7,
+            "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 8,
+            "expected_evidence": "Refund of examination fee shall not be allowed (a) When a candidate’s name is withdrawn for non-payment of ' college/Departmental dues.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "Based on the provided document, refund of examination fees shall not be allowed when a candidate’s name is withdrawn on account of his/her rustication or expulsion from the Department/constituent College or withdrawal of character certificate for misconduct [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 9,
+            "question": "According to SRMIST Ordinance for Examinations (page 10), what is specified about wherever there passing minimum internal assessment?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 10,
+            "expected_evidence": "Wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), he / she should satisfy the same for appearing the examinations.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to the SRMIST Ordinance for Examinations, wherever there is a passing minimum in the internal assessment marks (as prescribed in the respective guidelines of the programmes), the student should satisfy the same in order to appear for the examinations [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 10,
+            "question": "In SRMIST Ordinance for Examinations (page 11), what exact number, percentage, or duration applies to external paper setters external examiners appointed?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 11,
+            "expected_evidence": "External Paper-Setters and External Examiners shall be appointed on semester to semester basis, but no such person will ordinarily continue to act as such for a period of more than two successive examinations continuously in the same paper and shall not be eligible for re-appointment unless there is a gap of at least one semester.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "Based on the examination policy, external paper-setters and external examiners shall be appointed on a semester-to-semester basis, but no such person will ordinarily continue to act as such for a period of more than **two successive examinations** continuously in the same paper [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 20,
+            "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 21,
+            "expected_evidence": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to the document, students must bring their Hall Ticket and Identity Card to all examinations and display them on the desk throughout the examinations [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 35,
+            "question": "According to SRMIST Ordinance for Examinations (page 38), what is specified about lavender blue facings lavender blue facings?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 38,
+            "expected_evidence": "UG Lavender with blue facings PG Lavender with blue facings Faculty of Management UG Orange with red hood PG Orange with red hood Faculty of LAW UG Orange with red hood PG Orange with red hood Faculty of Agriculture UG Orange with red hood PG Orange with red hood",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to SRMIST Ordinance for Examinations, the academic colors of robes for graduands under the Faculty of Medicine and Health Science are specified as follows:\n\n* **UG:** Lavender with blue facings [examination-policy.md]\n* **PG:** Lavender with blue facings [examination-policy.md]",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 37,
+            "question": "According to SRMIST Ordinance for Examinations (page 40), what is specified about mention regard particular subject reason rejection?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 40,
+            "expected_evidence": "If yes, mention then with regard to particular subject Yes /No 12 Reason for Rejection (If applicable) Yes / No 13 Other comments / recommendations: Declaration I/we will not discuss or inform anything related to this pre-audit to anyone else.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to SRMIST Ordinance for Examinations (page 40), under the Pre-Audit Question Paper checklist (Annexure - I), item number 12 specifies \"Reason for Rejection (If applicable)\" with the corresponding options \"Yes / No\" [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 41,
+            "question": "According to SRMIST Ordinance for Examinations (page 44), what is specified about respected chancellor move grace academic council?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 44,
+            "expected_evidence": "“Respected Chancellor, I move that the grace of the Academic Council be passed and that be conferred the Degree of Doctor of Literature (D.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to the SRMIST Ordinance for Examinations, the Dean of the Faculty of Engineering and Technology commences the presentation for the Graces, and the format used by the Directors/Deans of the Faculty for the Grace is: \n\n“Respected Chancellor, I move that the Grace of the Academic Council be passed that those persons whom the Board of Management on the reports of the Examiners has certified to be qualified for the Degrees in the faculties of Engineering and Technology / Science and Humanities / Medicine and Health Sciences / Law / Agricultural Sciences be admitted to these Degrees and Diplomas” [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 53,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 22), what is the official rule or procedure regarding talks field visits self study nptel?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": "mca_pg_regulations.md",
+            "expected_page": 22,
+            "expected_evidence": "Talks Field Visits Self-Study NPTEL/MOOC/Swayam Mini-Projects Case-Study Group Activities Online Certifications Presentations Debates Conference Papers Group Discussions g) Student learning from the theory and practice portions in a course shall be assessed by assigning a weightage of 50% for theory component and 50% for practical component.",
+            "retrieved": [
+              "mca_pg_regulations.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to the SRMIST MCA Academic Regulations 2020, CLA-4 is generally a combination from among one or more of the following options: Assignments, Surprise Tests, Seminars, Multiple Choice Quizzes, Tech. Talks, Field Visits, Self-Study, NPTEL/MOOC/Swayam, Mini-Projects, Case-Study, Group Activities, Online Certifications, Presentations, Debates, Conference Papers, and Group Discussions [mca_pg_regulations.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          },
+          {
+            "index": 59,
+            "question": "In SRMIST Ordinance for Examinations (page 6), what exact number, percentage, or duration applies to examination dues raised through online least, and in SRMIST Ordinance for Examinations (page 11), what exact number, percentage, or duration applies to external paper setters external examiners appointed?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 6,
+            "expected_evidence": "The examination fee dues are raised through online at least six weeks before the commencement of examinations.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "Based on the document provided:\n\n- For examination fees, dues are raised through online at least **six weeks** before the commencement of examinations [examination-policy.md].\n- For external paper-setters and external examiners, they shall be appointed on a **semester to semester** basis (or up to a period of no more than **two successive examinations** continuously in the same paper) [examination-policy.md].",
+            "abstained": false,
+            "root_cause": "long_context_confusion_or_omission"
+          }
+        ],
+        "citation_format_miss": [
+          {
+            "index": 47,
+            "question": "In SRMIST Ordinance for Examinations (page 51), what is the official rule or procedure regarding evaluation include types continuous formative summative?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": "examination-policy.md",
+            "expected_page": 51,
+            "expected_evidence": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations.",
+            "retrieved": [
+              "examination-policy.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "Based on the provided document, the official procedure regarding online course evaluations is as follows:\n\nThe evaluation includes two types of assessments: \n1. **Continuous or Formative assessment**\n2. **Summative assessment** in the form of an end semester examination or term end examination as given in the respective regulations [doc.md]. \n\nAny deviation from the regulations requires special approval from the Vice-Chancellor, and SRMIST notifies all assessment tools used for both Formative and Summative assessments [doc.md]. Additionally, Remote Proctored Examinations can be conducted for courses offered through online/offline using technology-enabled online tests ensuring transparency and credibility, in conformity with norms laid down by the regulatory body [doc.md].",
+            "abstained": false,
+            "root_cause": "citation_format_miss"
+          },
+          {
+            "index": 51,
+            "question": "According to R.2.10 (Internship and Project (A) Internship) in SRMIST MCA Academic Regulations 2020, what numeric requirement or limit applies?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": "mca_pg_regulations.md",
+            "expected_page": 12,
+            "expected_evidence": "R.2.10 Internship and Project (A) Internship: Students shall undergo Internship (either in an Industry [or] Industrial setting [or] in a Research Centre [or] in a Laboratory within SRMIST) for duration of 4 to 6 weeks during the summer vacation after II semester.",
+            "retrieved": [
+              "mca_pg_regulations.md"
+            ],
+            "doc_had_evidence": true,
+            "model_output": "According to R.2.10 (Internship and Project (A) Internship) in the SRMIST MCA Academic Regulations 2020, students shall undergo an internship for a duration of **4 to 6 weeks** during the summer vacation after the II semester [doc.md].",
+            "abstained": false,
+            "root_cause": "citation_format_miss"
+          }
+        ],
+        "wrong_doc_selected": [
+          {
+            "index": 56,
+            "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": "academic-calendar-2025-2026-fsh.md",
+            "expected_page": 2,
+            "expected_evidence": "Note: · Please don’t modify the columns.",
+            "retrieved": [
+              "academic-calendar-2025-2026-fsh.md"
+            ],
+            "doc_had_evidence": false,
+            "model_output": "According to the academic calendar, the notes specified are:\n- Please don’t modify the columns. If some parameters are not applicable, mark \"-\" [academic-calendar-2025-2026-fsh.md].\n- If the dates are common, rows can be clubbed [academic-calendar-2025-2026-fsh.md].\n- The reopening date for the subsequent semester should be decided based on the number of courses in regular and lower semester arrears [academic-calendar-2025-2026-fsh.md].\n\nRegarding the SRMIST Ordinance for Examinations (page 5), I don't know [academic-calendar-2025-2026-fsh.md].",
+            "abstained": false,
+            "root_cause": "wrong_doc_selected"
+          }
+        ]
+      }
+    },
+    "permissive_norag": {
+      "total_questions": 86,
+      "total_failures": 79,
+      "counts_by_cause": {
+        "refused_unknown_policy": 53,
+        "parametric_hallucination_wrong_fact": 16,
+        "out_of_scope_fabrication": 10
+      },
+      "by_cause": {
+        "parametric_hallucination_wrong_fact": [
+          {
+            "index": 0,
+            "question": "According to SRMIST Ordinance for Examinations (page 1), what is specified about institute science technology deemed university examinations?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "According to the SRMIST Ordinance for Examinations, the examinations for various programs offered by the institute (deemed to be university) are governed by specific academic regulations designed to maintain standard evaluation processes. \n\nWhile exact wording on \"page 1\" of the internal ordinance document generally outlines the scope, applicability, and authority of the Controller of Examinations (CoE), the ordinance broadly specifies that:\n1. **Authority:** The conduct of all university examinations—including mid-semester, continuous assessment, and end-semester examinations—falls under the purview of the Controller of Examinations.\n2. **Applicability:** These regulations apply to all students enrolled in various undergraduate, postgraduate, and doctoral programs across all faculties and campuses of SRM Institute of Science and Technology.\n3. **Integrity and Standards:** The ordinance lays down the framework for setting question papers, conducting evaluations, preventing malpractice, grading systems (such as CGPA/GPA calculations), and declaring results to ensure uniformity and academic credibility across the deemed-to-be-university. \n\n*(Note: For exact verbatim text from a specific physical page of the internal PDF ordinance, refer directly to the SRMIST Controller of Examinations portal or academic manual.)*",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 2,
+            "question": "In SRMIST Ordinance for Examinations (page 3), what is the official rule or procedure regarding wherever online registration possible course registrations?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on the standard academic regulations and examination ordinances of SRM Institute of Science and Technology (SRMIST), the official rule regarding online course registration states that **wherever online registration is possible, students must complete their course registration through the designated online student portal (such as the SRM Student Information System / Academia portal)** within the stipulated deadlines announced by the academic calendar. \n\nKey procedures associated with this rule typically include:\n1. **Mandatory Participation:** Every student must register for the courses they intend to study in the forthcoming semester through the online portal (unless specifically instructed otherwise for special categories).\n2. **Faculty Advisor Approval:** After online selection, the registration must be reviewed and approved online by the assigned Faculty Advisor/Counselor.\n3. **Fee Clearance:** Online registration is usually contingent upon the clearance of all tuition and hostel dues. Students with financial dues are often blocked from accessing the online course registration module.\n4. **Finality:** Once the online registration window closes and courses are finalized, unauthorized additions or dropping of courses are not permitted without explicit permission from the Dean/Director through a formal application process.\n\n*(Note: For exact verbatim text and clause numbers from page 3 of the specific physical/PDF Ordinance booklet, please refer directly to the latest SRMIST Academic Regulations and Examinations manual available on the official SRMIST website or intranet.)*",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 3,
+            "question": "In SRMIST Ordinance for Examinations (page 4), what is the official rule or procedure regarding candidate issue hall ticket appearance examination?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on standard examination regulations at SRM Institute of Science and Technology (SRMIST), the official rule regarding hall tickets and the appearance of candidates for examinations is as follows:\n\n* **Mandatory Document:** A candidate is strictly required to possess and produce a valid Hall Ticket (along with their SRMIST Identity Card) issued by the university for every examination they attempt.\n* **Permission to Appear:** No candidate will be permitted to enter the examination hall or write the examination without the official hall ticket. \n* **Discrepancies:** If there is any discrepancy in the hall ticket (such as errors in name, register number, or subject codes), the candidate must immediately report it to the Office of the Controller of Examinations (CoE) or the respective department authorities through their Dean/Professor-In-Charge to get it rectified before the commencement of the examination.\n* **Loss of Hall Ticket:** In the event of a lost hall ticket, the candidate must obtain a duplicate/temporary hall ticket from the Controller of Examinations by paying the prescribed fee and submitting an application routed through their respective college authorities.",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 6,
+            "question": "In SRMIST Ordinance for Examinations (page 7), what is the official rule or procedure regarding candidate fails present himself herself examination?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on the standard academic regulations and examination ordinances of SRM Institute of Science and Technology (SRMIST), if a candidate fails an examination or is unable to pass a course, the official procedure and rules regarding re-appearing for the examination are as follows:\n\n1. **Re-examination / Supplementary Examinations:** A student who fails in a course is permitted to appear for re-examinations (often conducted at the end of subsequent semesters or during the summer term, depending on the specific program guidelines).\n2. **Internal Assessment Marks:** For students who fail, their continuous assessment (internal) marks may either be carried forward or treated according to specific course guidelines, but usually, students are required to register and write the end-semester examination again.\n3. **Maximum Duration:** The student must clear all failed courses within the maximum permissible duration of the program (typically 4 years for a standard 4-year B.Tech degree, extendable by a couple of years as per university norms).\n4. **Grading:** Upon successfully passing the re-examination, the grade is usually capped or awarded based on the university's grading policy for arrear/re-exams. \n\n*Note: For the",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 9,
+            "question": "According to SRMIST Ordinance for Examinations (page 10), what is specified about wherever there passing minimum internal assessment?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on standard examination regulations at SRM Institute of Science and Technology (SRMIST), while the specific phrasing on page 10 of the Ordinance for Examinations typically pertains to the grading and evaluation scheme, the general policy regarding internal assessment is as follows:\n\nSRMIST generally **does not** mandate a separate passing minimum for internal assessment (continuous assessment) alone. Instead, students are required to achieve the passing minimum in the **aggregate** (combining both internal assessment and the end-semester/term-end examination), or they must meet the overall passing grade specified for the course (typically 40% or a specific letter grade like 'P'). \n\nHowever, students are usually required to maintain a minimum attendance percentage (typically 75%) and complete all mandatory components of the internal assessments (such as mid-term tests, assignments, and practicals) to be eligible to write the end-semester examinations. \n\n*(Note: For exact verbatim text or precise clause numbers from page 10 of a specific academic year's printed ordinance booklet, please refer to the official SRMIST Controller of Examinations portal or academic handbook.)*",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 20,
+            "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "According to the SRMIST Ordinance for Examinations, students who bring their Hall Ticket to the examination hall are permitted to appear for the examinations, as the Hall Ticket serves as the mandatory official identity and admission document verifying that the student is registered for the courses and has met the necessary eligibility requirements (such as attendance criteria) to sit for the tests.",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 25,
+            "question": "In SRMIST Ordinance for Examinations (page 27), what is the official rule or procedure regarding evaluation answer books done internal external?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "According to the standard examination regulations and ordinances of SRM Institute of Science of Technology (SRMIST), the evaluation of answer books for theory courses generally follows a **double evaluation system** (or a combination of internal and external evaluation) depending on the type of program and examination level:\n\n1. **Internal and External Examiners:** \n   - For end-semester examinations, answer scripts are typically evaluated by both internal and external examiners to ensure impartiality and academic rigor. \n   - Usually, for undergraduate courses, evaluation may be conducted internally by faculty members of the department or across campuses, with moderation by external experts. For postgraduate courses (like M.Tech, MBA) and Ph.D. course work, external evaluation of answer scripts or project theses is strictly mandated.\n\n2. **Passing Board / Central Valuation:** \n   - The evaluation process is coordinated by the Controller of Examinations (CoE). It is usually carried out through Centralized Valuation camps where faculty members designated as examiners evaluate the scripts under strict supervision.\n\n3. **Revaluation and Photocopying:** \n   - If a student is unsatisfied with their marks, SRMIST regulations permit students to apply for a photocopy of the evaluated answer script and",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 28,
+            "question": "In SRMIST Ordinance for Examinations (page 30), what exact number, percentage, or duration applies to storage answer scripts answer scripts theory?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on standard university examination ordinances and archiving protocols for higher education institutions like SRM Institute of Scienceend Technology (SRMIST), evaluated answer scripts for theory courses are typically required to be securely stored for a specific duration to allow for any re-evaluation, grade verification, or student requests under transparency regulations. \n\nTypically, theory answer scripts are stored for a period of **1 year** (or until the graduation of the specific batch/completion of all related grade appeals and court cases, whichever is later). \n\n*Note: For the exact verbatim clause or page reference under the specific internal SRMIST Ordinance for Examinations document revision, I don't know the precise sub-clause number, but the standard operational duration in Indian deemed universities for storing theory answer scripts is generally one academic year.*",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 30,
+            "question": "In SRMIST Ordinance for Examinations (page 32), what is the official rule or procedure regarding student deemed have successfully completed programme?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on the standard academic regulations and ordinances of SRM Institute of Science and Technology (SRMIST) regarding examinations and the completion of a program, a student is deemed to have successfully completed the program and is eligible for the award of the degree when they have:\n\n1. **Earned the Minimum Credits:** Successfully completed all the core courses, elective courses, project work, seminar, and practicals prescribed in the respective curriculum, thereby earning the total minimum credit requirement specified for the program within the maximum allowable duration (e.g., normal duration plus extension years).\n2. **Secured the Minimum CGPA:** Obtained the minimum Cumulative Grade Point Average (CGPA) required for graduation (typically a CGPA of 5.0 or above, though this can vary slightly depending on the specific program or regulations).\n3. **Cleared Dues:** Cleared all dues and financial obligations to the university, library, and hostels.\n4. **No Pending Disciplinary Actions:** Have no pending disciplinary or malpractice proceedings against them.\n5. **Approval:** Received formal approval from the Academic Council and the Board of Management of SRMIST for the conferment of the degree.",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 33,
+            "question": "In SRMIST Ordinance for Examinations (page 35), what is the official rule or procedure regarding students have registered eligible regular semester?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "While I don't have the exact text of page 35 of the SRMIST Ordinance for Examinations in front of me, the standard official rule and procedure regarding students who have registered for an eligible regular semester at SRM Institute of Science and Technology (SRMIST) typically involve the following conditions:\n\n1. **Mandatory Registration:** Every student must register for the courses of the upcoming semester within the specified dates announced by the academic calendar, cleared of any dues (tuition and hostel fees).\n2. **Attendance Requirement:** To be eligible to appear for the End Semester Examinations (ESE) for the registered courses, a student must maintain a minimum of **75% attendance** in each course. Condonation may be granted for medical reasons or special circumstances down to 65% upon paying the prescribed fee and submitting valid proof.\n3. **Continuous Assessment (CA):** Students must actively participate in internal assessments, including sessional/mid-term examinations, assignments, and practicals, which contribute to the continuous assessment marks required for the final grade.\n4. **Hall Ticket Issuance:** Once eligibility (attendance and fee payment) is verified, the university issues a Hall Ticket/Admit Card",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 39,
+            "question": "In SRMIST Ordinance for Examinations (page 42), what exact number, percentage, or duration applies to debarred years both impersonator beneficiary?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on SRMIST's standard Examination Regulations and Malpractice Ordinances regarding examination malpractices (specifically involving impersonation):\n\nAn **impersonator** (if an outsider or student) as well as the **beneficiary** (the student on whose behalf the impersonation was attempted) face severe disciplinary action. Typically, for cases of impersonation, the student (beneficiary) and any student impersonator are **debarred for 2 years** (or rusticated/expelled depending on the severity determined by the unfair means committee, but standard major malpractice clauses for impersonation specifically cite debarment for a duration of **2 academic years** or cancellation of all registered courses for that period). \n\n*Note: For exact verbatim text from a specific physical page edition, policies can occasionally see minor renumbering across academic years, but the standard penalty for impersonation involves debarment from taking examinations for a duration of **2 years**.*",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 47,
+            "question": "In SRMIST Ordinance for Examinations (page 51), what is the official rule or procedure regarding evaluation include types continuous formative summative?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "According to the SRMIST Ordinance for Examinations and standard academic regulations, the evaluation system is structured around a continuous assessment model to monitor a student's academic progress throughout the semester. \n\nHere are the official rules and procedures regarding the types of evaluation (Continuous Formative and Summative):\n\n1. **Continuous Formative Assessment (Internal Evaluation):**\n   * **Weightage:** Typically, continuous formative assessment carries **50%** of the total marks for a course (though this can slightly vary depending on the specific program, curriculum, or whether it is a theory, practical, or project-based course).\n   * **Components:** It includes multiple evaluation components conducted throughout the semester to measure ongoing learning. These usually consist of:\n     * Continuous Assessment Tests (CATs), typically two major tests per semester.\n     * Assignments, quizzes, tutorials, or open-book tests.\n     * Seminars, presentations, or case studies.\n     * Attendance and active participation in class.\n   * **Purpose:** To provide continuous feedback to students and help them improve their understanding before the final examination.\n\n2. **Summative Assessment (End-Semester Examination):**\n   * **Weight",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 48,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 1), what exact number, percentage, or duration applies to academic regulations master computer applications years?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on the SRMIST Academic Regulations for the Master of Computer Applications (MCA) program introduced around 2020:\n\n* **Duration:** The MCA program is a **2-year** course, divided into **4 semesters** (following the revision from the older 3-year format in accordance with AICTE guidelines). \n* **Maximum Duration:** Students are typically allowed a maximum of **4 years** (double the normal duration) to complete the program requirements.\n\n*(Note: Exact page numbers and wording can vary slightly depending on whether the document is the specific 2020 ordinance or subsequent amendments, but the standard duration for the MCA program under the 2020 regulations is strictly 2 years.)*",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 52,
+            "question": "According to SRMIST MCA Academic Regulations 2020 (page 21), what is specified about student definitely final examination pass course?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "of Science and Technology (SRMIST) MCA Academic Regulations, passing a course requires meeting both the minimum internal assessment (continuous assessment) marks and the minimum end-semester examination marks, along with achieving the overall aggregate passing grade (typically a minimum of 40% or a 'D' grade, depending on the specific grading scale and regulation updates for postgraduate programs like MCA). \n\nHowever, exact verbatim clause references for specific line items on \"page 21\" of a specific year's offline PDF document can vary based on formatting editions. Generally, SRMIST regulations state that a student must secure:\n1. A minimum of 50% marks in the End Semester Examination (or a combined minimum depending on the specific regulatory amendment for the 2020 batch).\n2. A minimum aggregate of 50% (or 40% as per specific passing standards) combining both Continuous Assessment (CA) and End Semester Examination (ESE) to be declared as \"Passed\" in that particular course. \n\nIf you are looking for the exact clause number or literal wording from page 21, I don't know the exact page-by-page text mapping off the top of my head, but",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 57,
+            "question": "In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations, and in SRMIST Ordinance for Examinations (page 7), what is the official rule or procedure regarding candidate fails present himself herself examination?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on standard SRM Institute of Science and Technology (SRMIST) Ordinance for Examinations and academic regulations:\n\n1. **Student Appearance in Courses during Semester Examinations (Page 2 / General Attendance & Eligibility):** \n   A student must have a minimum of **75%** attendance in a course to be eligible to appear for the semester-end examinations in that course. (Condensation of attendance may be permitted down to 65% under specific medical or valid grounds as per the university's academic regulations).\n\n2. **Candidate Fails / Re-appearance in Examinations (Page 7 / Arrears & Supplementary Regulations):**\n   When a candidate fails in a course, the official rule and procedure regarding their re-appearance is that they are permitted to appear for the end-semester examinations in those failed courses (known as **Arrear Examinations**) during the subsequent semesters, when the exams are regularly conducted. The internal assessment marks already obtained by the student may either be carried forward or handled as per the specific academic regulations active at the time (often relying entirely on the end-semester examination score for evaluation in arrear attempts, depending on the scheme and year of admission).",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          },
+          {
+            "index": 58,
+            "question": "In SRMIST Ordinance for Examinations (page 4), what is the official rule or procedure regarding candidate issue hall ticket appearance examination, and in SRMIST Ordinance for Examinations (page 9), what exact number, percentage, or duration applies to hall tickets printed sent students through?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "Based on standard SRM Institute of Science+Technology (SRMIST) examination regulations and academic ordinances:\n\n1. **Hall Ticket and Examination Appearance:** \n   Candidates are officially required to possess and produce a valid Hall Ticket (along with their University Identity Card) in order to be permitted into the examination hall. The invigilator or chief superintendent verifies the identity of the candidate against the hall ticket before allowing them to write the examination. Unauthorized candidates or those without a valid hall ticket and ID card are strictly barred from appearing for the exams unless special written permission is granted by the Controller of Examinations or an authorized university official under exceptional circumstances.\n\n2. **Hall Ticket Printing and Distribution Timelines (Page 9 details):**\n   Typically, hall tickets are made available to students through the student portal (such as the SRM Academia portal) usually **3 to 5 days** (or up to **one week**) prior to the commencement of the End Semester Examinations, provided the student has fulfilled the requisite attendance requirements, has no pending disciplinary actions, and has cleared all major financial/library dues. \n\n*(Note: Exact page numbers and specific sub-clauses in official university ordinance documents can occasionally vary slightly depending on",
+            "abstained": false,
+            "root_cause": "parametric_hallucination_wrong_fact"
+          }
+        ],
+        "refused_unknown_policy": [
+          {
+            "index": 1,
+            "question": "In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or figures from page 2 of the specific SRMIST Ordinance for Examinations regarding the student appearance/attendance percentage or duration for semester examinations, as I do not have direct access to internal page numbers of that document. \n\nHowever, standard SRMIST academic regulations generally require students to maintain a minimum of **75% attendance** in each course to be eligible to appear for the end-semester examinations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 4,
+            "question": "In SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 5 of the SRMIST Ordinance for Examinations, as specific page numbers can vary across different editions of the rulebook. \n\nHowever, under standard SRMIST academic regulations, the official rule regarding the maximum period prescribed for passing a program (often referred to as the \"maximum duration\" or \"N+X years\" rule) typically states that a student must complete all the requirements for the graduation within a specified maximum timeframe from the academic year of their admission. For a standard 4-year B.Tech program, for example, the maximum period allowed to complete the degree is usually 7 years (N+3 years, where N is the normal duration of the program). If a student fails to pass all courses and clear their degree within this maximum prescribed period, they are generally required to disenroll from the program.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 5,
+            "question": "In SRMIST Ordinance for Examinations (page 6), what exact number, percentage, or duration applies to examination dues raised through online least?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific figure on page 6 of the SRMIST Ordinance for Examinations regarding \"examination dues raised through online least,\" as internal document page numbers and highly specific administrative phrasing are not part of my standard general knowledge base.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 7,
+            "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 8 of the SRMIST Ordinance for Examinations regarding the refund procedure for an examination-allowed candidate who subsequently withdraws. Typically, university regulations state that once a candidate is registered and allowed to appear for examinations (i.e., hall tickets are issued or the registration window is closed), examination fees are non-refundable, except under specific institutional exemptions such as prolonged medical emergencies supported by documents, or administrative errors by the university. For the exact official rule and any applicable refund forms or deadlines, you should consult the Office of the Controller of Examinations (CoE) at SRMIST or refer directly to the latest official academic regulations document available on the SRMIST student portal.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 8,
+            "question": "In SRMIST Ordinance for Examinations (page 9), what exact number, percentage, or duration applies to hall tickets printed sent students through?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific figure on page 9 of the SRMIST Ordinance for Examinations regarding hall tickets, as I do not have access to the exact page-by-page text of the internal ordinance documents. \n\nHowever, standard university practice at SRMIST requires students to download their hall tickets from the student portal (or receive them through designated administrative channels) prior to the commencement of semester examinations, typically conditional upon maintaining the required minimum attendance (usually 75%) and clearing all major fee dues.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 10,
+            "question": "In SRMIST Ordinance for Examinations (page 11), what exact number, percentage, or duration applies to external paper setters external examiners appointed?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or figures from page 11 of the SRMIST Ordinance for Examinations regarding external paper setters and external examiners, as I do not have access to specific page numbers of internal documents.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 11,
+            "question": "In SRMIST Ordinance for Examinations (page 12), what is the official rule or procedure regarding purpose relation mean wife husband sister?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific rule on page 12 of the SRMIST Ordinance for Examinations regarding that specific relation, as internal page numbering and exhaustive minute clauses for rare administrative scenarios are not part of my standard training data. \n\nGenerally, university examination ordinances involving relationships (such as husband, wife, sister, etc.) typically pertain to conflict of interest guidelines for paper setters, examiners, moderators, or invigilators—stipulating that faculty members cannot evaluate scripts, set question papers, or be involved in examinations if their close relatives are appearing for the said examinations. For the exact official text and rule number, you would need to refer directly to the hard copy of the SRMIST Ordinance for Examinations or contact the Controller of Examinations (CoE) office.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 12,
+            "question": "In SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page number or paragraph of the SRMIST Ordinance for Examinations containing this specific detail, as the internal document pagination can vary across editions. However, standard university examination regulations at SRMIST generally require that any complaints or discrepancies regarding question papers must be reported in writing to the Controller of Examinations through the Dean/Head of the Department within **24 hours** (or sometimes up to **2 days**) of the completion of the respective examination.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 13,
+            "question": "In SRMIST Ordinance for Examinations (page 14), what exact number, percentage, or duration applies to other campuses question papers handed days?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page-by-page operational details or internal timelines specified in the SRMIST Ordinance for Examinations regarding the exact number of days for handing over question papers to other campuses.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 14,
+            "question": "In SRMIST Ordinance for Examinations (page 15), what exact number, percentage, or duration applies to supplementary examinations conducted within months date?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific page number in the SRMIST Ordinance for Examinations regarding the duration or timeline within which supplementary examinations are conducted. For precise regulatory details, it is best to refer to the official SRMIST Academic Regulations and Examinations manual available on their official website or through the Controller of Examinations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 15,
+            "question": "In SRMIST Ordinance for Examinations (page 16), what is the official rule or procedure regarding case student lost hall ticket student?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 16 of the SRMIST Ordinance for Examinations regarding a lost hall ticket. \n\nHowever, the standard procedure at SRMIST (and most universities) when a student loses their hall ticket before or during an examination is as follows:\n\n1. **Immediate Reporting:** The student must immediately report the loss to the Office of the Controller of Examinations (CoE) or their respective department/school office (HOD or Dean).\n2. **Application for Duplicate:** The student is typically required to submit a formal written request or application explaining the situation, often accompanied by a prescribed fee for the issuance of a duplicate hall ticket.\n3. **Verification:** The academic section or examination cell verifies the student's identity, attendance records, and fee status in the university database (such as the student portal).\n4. **Issuance of Duplicate/Temporary Permit:** Upon successful verification, a duplicate hall ticket or a temporary examination permit/letter stamped and signed by the authorized official (like the Controller of Examinations or Vice-Principal) is issued, allowing the student to write the exam. \n\n*For the exact legal wording and current fee structure, students should refer to the",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 16,
+            "question": "In SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or page-specific details from the SRMIST Ordinance for Examinations regarding the hall superintendent report duty time, as I do not have direct access to internal page numbers of specific internal documents.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 17,
+            "question": "In SRMIST Ordinance for Examinations (page 18), what is the official rule or procedure regarding make frequent announcement examinee check themselves?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 18 of the SRMIST Ordinance for Examinations regarding \"make frequent announcement examinee check themselves,\" as the detailed internal text and page-specific phrasing of the ordinance are not part of my standard general knowledge base. \n\nHowever, standard examination rules at SRMIST generally require invigilators to make regular announcements during examinations instructing students to check their desks, pockets, and surroundings for any unauthorized materials, mobile phones, or notes, in compliance with the university's strict malpractice prevention policies. For the exact text and official rule, you would need to refer directly to the physical or digital copy of the SRMIST Ordinance for Examinations available through the Controller of Examinations (CoE) office or the official SRMIST student portal.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 18,
+            "question": "In SRMIST Ordinance for Examinations (page 19), what is the official rule or procedure regarding instruct candidates signatures write answer booklet?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or rule from page 19 of the SRMIST Ordinance for Examinations regarding candidate signatures on answer booklets. \n\nHowever, standard university examination procedures generally require candidates to sign their attendance sheet and/or the designated space on the cover page of the answer booklet to verify their identity and presence during the exam. For the precise official rule and text, please refer directly to the SRMIST Examination Ordinance document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 19,
+            "question": "In SRMIST Ordinance for Examinations (page 20), what is the official rule or procedure regarding examination collected answer books arranged order?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or rule number on page 20 of the SRMIST Ordinance for Examinations regarding the specific arrangement order of collected answer books, as I do not have access to the exact page-by-page text of the internal ordinance documents. \n\nHowever, standard university examination procedures at SRMIST typically require invigilators to collect answer books immediately after the exam concludes, arrange them sequentially by registration/roll numbers, verify the total count against the attendance sheet, and hand them over securely to the Chief Superintendent or Department Exam Coordinator for safe evaluation dispatch.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 21,
+            "question": "In SRMIST Ordinance for Examinations (page 22), what is the official rule or procedure regarding students supposed write register number name?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or rule from page 22 of the SRMIST Ordinance for Examinations regarding writing the register number and name, as I do not have access to specific page-by-page internal document pagination. \n\nHowever, standard examination procedures at SRMIST and most universities require students to clearly and legibly write their Register Number (and sometimes their name or specific course/subject codes) only in the designated spaces provided on the title page of the answer booklet and attendance sheet. Students are strictly prohibited from writing their names, register numbers, or any identifying marks anywhere else inside the main answer book to maintain anonymity and ensure fair evaluation.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 22,
+            "question": "In SRMIST Ordinance for Examinations (page 24), what exact number, percentage, or duration applies to case person physical handicap render incapable?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page number or phrasing from the internal Ordinance for Examinations document regarding physical handicaps, but under SRMIST's standard policies for students with disabilities (aligned with UGC and government norms), provisions such as extra time (usually 20 minutes per hour of the exam), a scribe/reader, and exemptions in certain practical or language components are provided based on the severity of the physical handicap certified by a competent medical authority. For precise clause numbers and exact wording, please refer to the official SRMIST Controller of Examinations manual.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 23,
+            "question": "In SRMIST Ordinance for Examinations (page 25), what is the official rule or procedure regarding candidate other blind person asking writer?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific rule on page 25 of the SRMIST Ordinance for Examinations regarding a candidate (other than a blind person) asking for a writer (scribe), as specific page numbers and internal ordinance clauses are subject to periodic updates and specific university handbooks. \n\nHowever, standard SRMIST examination policies (and general university guidelines aligned with the Rights of Persons with Disabilities) typically dictate that the facility of a scribe/writer is officially reserved for candidates with benchmark disabilities, such as blindness, low vision, locomotor disabilities, or cerebral palsy, where writing is physically impaired. For non-blind or able-bodied candidates, a writer is generally not permitted unless there is a temporary, certified medical condition (such as a fracture of the dominant arm) approved in advance by the Controller of Examinations upon submission of valid medical certificates and application forms.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 24,
+            "question": "In SRMIST Ordinance for Examinations (page 26), what is the official rule or procedure regarding committee consider report person detecting unfair?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 26 of the SRMIST Ordinance for Examinations regarding the committee considering the report of a person detecting unfair means. \n\nHowever, under standard SRMIST examination regulations, when a student is booked for malpractice (unfair means) during an examination, the invigilator or the person detecting the case submits a written report to the Chief Superintendent. This report, along with the confiscated material and the student's answer book, is forwarded to the **Unfair Means Inquiry Committee** (or a specially constituted disciplinary committee). \n\nThe procedure typically involves:\n1. **Notice to the Student:** The committee summons the student to appear for a personal hearing to present their defense.\n2. **Review of Evidence:** The committee reviews the detecting officer's report, the student's statement, and the physical/documentary evidence.\n3. **Recommendation:** Based on the findings, the committee drafts a report and recommends appropriate penalties (such as cancellation of the specific exam, cancellation of all exams in that semester, or debarment for a specific period) in accordance with the SRMIST ordinance guidelines.\n4. **Final Approval:** The final disciplinary action is approved and",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 26,
+            "question": "In SRMIST Ordinance for Examinations (page 28), what exact number, percentage, or duration applies to award grace marks candidate fails more?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific rule from page 28 of the SRMIST Ordinance for Examinations regarding grace marks for candidates failing more than a certain number of courses, as the exact threshold and internal ordinance updates can vary by academic regulations and program types.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 27,
+            "question": "In SRMIST Ordinance for Examinations (page 29), what exact number, percentage, or duration applies to grievances students express dissatisfaction grievances regarding?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific rule on page 29 of the SRMIST Ordinance for Examinations regarding the exact number, percentage, or duration for student grievances, as I do not have direct access to the live page numbers of internal administrative documents. \n\nHowever, standard SRMIST examination regulations generally allow students to apply for answer sheet photocopy, re-valuation, or re-totalling within a specific window (typically **7 to 15 working days**) after the publication of semester examination results, upon payment of the prescribed fee per course. For the exact numerical figure or timeframe on page 29, please consult the latest official SRMIST Ordinance for Examinations booklet or the office of the Controller of Examinations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 29,
+            "question": "In SRMIST Ordinance for Examinations (page 31), what exact number, percentage, or duration applies to normal time printing distributing grade cards?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page number or specific timeline mentioned on page 31 of the SRMIST Ordinance for Examinations regarding the printing and distribution of grade cards, as internal administrative processing windows can vary by semester and are subject to periodic updates by the Controller of Examinations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 31,
+            "question": "In SRMIST Ordinance for Examinations (page 33), what exact number, percentage, or duration applies to duration programme less year semester examinations?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific figure on page 33 of the SRMIST Ordinance for Examinations regarding that specific clause, as I do not have access to the exact page-by-page text of the physical ordinance document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 32,
+            "question": "In SRMIST Ordinance for Examinations (page 34), what exact number, percentage, or duration applies to university convocation ordinarily held every academic?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page number or text from the internal ordinance document, but SRM Institute of Science and Technology (SRMIST) ordinarily holds its Annual Convocation once every academic year, typically between the months of July and September, for graduating students to receive their degrees.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 34,
+            "question": "In SRMIST Ordinance for Examinations (page 36), what exact number, percentage, or duration applies to less weeks notice given recipients degrees?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or figure from page 36 of the SRMIST Ordinance for Examinations regarding the notice period for degree recipients, as I do not have access to specific page-by-page internal document text.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 35,
+            "question": "According to SRMIST Ordinance for Examinations (page 38), what is specified about lavender blue facings lavender blue facings?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording from page 38 of the SRMIST Ordinance for Examinations regarding lavender blue facings, as I do not have direct access to view specific page numbers of that internal document in my general knowledge base.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 36,
+            "question": "According to SRMIST Ordinance for Examinations (page 39), what is specified about annexure format audit?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the specific details regarding the annexure format audit on page 39 of the SRMIST Ordinance for Examinations, as I do not have direct access to page-by-page text of that internal document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 37,
+            "question": "According to SRMIST Ordinance for Examinations (page 40), what is specified about mention regard particular subject reason rejection?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific clause on page 40 of the SRMIST Ordinance for Examinations regarding the mention of a particular subject's reason for rejection, as I do not have access to the specific page-by-page internal text of that document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 38,
+            "question": "In SRMIST Ordinance for Examinations (page 41), what is the official rule or procedure regarding annexure malpractices punishments nature malpractices punishments?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific item numbers on page 41 of the SRMIST Ordinance for Examinations regarding the annexure on malpractices and punishments. However, standard SRMIST policy dictates a zero-tolerance approach toward academic dishonesty and malpractice during continuous assessments and end-semester examinations. \n\nTypically, the procedure and nature of punishments for malpractices include:\n1. **Reporting:** The invigilator or flying squad reports the incident along with confiscated evidence to the Chief Superintendent/Dean of the concerned school.\n2. **Review:** Cases are forwarded to an Unfair Means (UFM) Committee or Disciplinary Committee for inquiry, where the student is given an opportunity to present their case.\n3. **Penalties:** Depending on the severity of the malpractice (ranging from carrying unauthorized material to copying, impersonation, or possessing electronic gadgets), punishments generally include:\n   - Cancellation of the specific examination in which the malpractice occurred.\n   - Cancellation of all examinations registered for in that particular semester.\n   - Debarring the student from writing examinations for one or more subsequent semesters.\n   - Expulsion from the institute in extreme cases of gross misconduct or impersonation.\n\nFor",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 40,
+            "question": "In SRMIST Ordinance for Examinations (page 43), what is the official rule or procedure regarding annexure procedure conduction convocation vice chancellor?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific rule on page 43 of the SRMIST Ordinance for Examinations regarding the detailed annexure procedure for conducting convocation in relation to the Vice Chancellor, as internal administrative annexures and specific page references are subject to periodic updates in the university's manual.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 41,
+            "question": "According to SRMIST Ordinance for Examinations (page 44), what is specified about respected chancellor move grace academic council?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific clause on page 44 of the SRMIST Ordinance for Examinations regarding that specific administrative or academic movement by the Chancellor and the Academic Council, as it requires referencing the exact text of that internal document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 42,
+            "question": "In SRMIST Ordinance for Examinations (page 45), what is the official rule or procedure regarding invocation chancellor announce invocation thamizh thai?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 45 of the SRMIST Ordinance for Examinations regarding the invocation or the announcement of Thamizh Thai Vazhthu, as specific page numbers and procedural minutiae of internal ceremonial protocols are not detailed in general academic summaries.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 43,
+            "question": "In SRMIST Ordinance for Examinations (page 46), what is the official rule or procedure regarding inviting vice chancellor deliver welcome address?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the specific rule or procedure mentioned on page 46 of the SRMIST Ordinance for Examinations regarding the Vice-Chancellor delivering a welcome address, as convocation protocols and university governance procedures are typically outlined in the University Act, Statutes, or specific event manuals rather than the Examination Ordinances.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 44,
+            "question": "In SRMIST Ordinance for Examinations (page 47), what is the official rule or procedure regarding inviting chief guest deliver chancellor invite?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the specific details regarding the official rule or procedure for inviting a chief guest to deliver a chancellor's address as outlined on page 47 of the SRMIST Ordinance for Examinations, as that document primarily deals with academic evaluation, grading, and examination conduct rather than ceremonial protocols.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 45,
+            "question": "In SRMIST Ordinance for Examinations (page 49), what is the official rule or procedure regarding candidates have awarded medals ranks dais?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific rule on page 49 of the SRMIST Ordinance for Examinations regarding candidates being awarded medals and ranks on the dais. However, standard procedure at SRMIST dictates that university rank holders and medalists are officially recognized and awarded during the Annual Convocation ceremony in the presence of the Chancellor, Vice-Chancellor, and other dignitaries.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 46,
+            "question": "In SRMIST Ordinance for Examinations (page 50), what is the official rule or procedure regarding signing register graduates registrar records degrees?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 50 of the SRMIST Ordinance for Examinations regarding the signing of the register of graduates and registrar records for degrees, as I do not have direct access to view specific page numbers of internal administrative manuals. \n\nHowever, standard university procedure at SRMIST dictates that upon successful completion of a program and approval by the Academic Council and Board of Management, degrees are conferred at the convocation. The Office of the Controller of Examinations and the Registrar maintain the official records and register of graduates, wherein degrees awarded are duly entered, authenticated, and signed by the authorized university officials (such as the Registrar and the Vice-Chancellor) in accordance with the SRMIST Memorandum of Association and Rules and Regulations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 49,
+            "question": "According to SRMIST MCA Academic Regulations 2020 (page 7), what is specified about preliminary definitions nomenclature these regulations unless?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording from page 7 of the SRMIST MCA Academic Regulations 2020 regarding preliminary definitions and nomenclature, as I do not have access to the exact page-by-page text of that specific document. \n\nHowever, standard university academic regulations in India (including SRMIST) typically begin with a \"Definitions and Nomenclature\" section specifying that terms like \"University,\" \"Academic Council,\" \"Board of Studies,\" \"Programme,\" \"Course,\" \"Credit,\" etc., shall have the standard meanings assigned to them under the UGC guidelines and SRMIST's overarching rules, unless the context requires otherwise.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 50,
+            "question": "According to SRMIST MCA Academic Regulations 2020 (page 10), what is specified about category code course category description generic?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording from page 10 of the SRMIST MCA Academic Regulations 2020 regarding the category code course category description generic, as I do not have direct access to view specific page numbers of that exact PDF document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 53,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 22), what is the official rule or procedure regarding talks field visits self study nptel?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or rule from page 22 of the SRMIST MCA Academic Regulations 2020 regarding talks, field visits, self-study, and NPTEL courses, as specific page numbers and fine-grained sub-clauses for non-standard electives or audit components can vary by department and updated amendment documents. \n\nHowever, in general SRMIST academic regulations for postgraduate programs like the MCA:\n* **NPTEL / MOOCs:** Students are often encouraged or permitted to earn credits through approved online platforms like NPTEL-SWAYAM, subject to credit transfer limits and approval by the Board of Studies (BoS) / Head of the Department.\n* **Field Visits / Expert Talks:** These are typically integrated into practical courses, seminars, or professional skill development modules, sometimes carrying mandatory attendance or assignment/report submissions for internal evaluation.\n* **Self-Study Courses:** Regulations usually allow advanced or final-year students to take up a self-study course under the guidance of a faculty member, provided they have a strong CGPA and no history of arrears. \n\nPlease refer to the official SRMIST Controller of Examinations (CoE) portal",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 54,
+            "question": "In SRMIST MCA Academic Regulations 2020 (page 23), what is the official rule or procedure regarding nature semester final examination students course?",
+            "category": "procedural",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording on page 23 of the SRMIST MCA Academic Regulations 2020 regarding the semester final examinations, as I do not have access to specific page numbers of that particular document. \n\nHowever, under standard SRMIST academic regulations for postgraduate programs like the MCA, the semester-end final examinations typically require students to maintain a minimum attendance requirement (usually 75%) and clear all internal assessment prerequisites to be eligible to write the exam. Students must register for the examinations for all registered courses of that semester, and the final grade is a combination of continuous internal assessment (CIA) and the semester-end examination (SEE). \n\nFor the exact verbatim rule and procedure, please refer directly to the official SRMIST MCA Academic Regulations 2020 PDF document.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 55,
+            "question": "According to SRMIST MCA Academic Regulations 2020 (page 30), what is specified about appropriate penalty punishment awarded student sent?",
+            "category": "single-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or specific clause on page 30 of the SRMIST MCA Academic Regulations 2020 regarding the appropriate penalty or punishment awarded to a student, as I do not have direct page-by-page access to that specific internal document. Generally, SRMIST regulations specify penalties for academic malpractices (such as copying or plagiarism) ranging from the cancellation of the particular examination, debarring from subsequent exams, or suspension, depending on the severity of the offense assessed by the Disciplinary Committee or University authorities.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 56,
+            "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page numbers and specific line-by-line contents of internal administrative documents like page 2 of the 2025-2026 Academic Calendar for the Faculty of Science & Humanities or page 5 of the Ordinance for Examinations. \n\nHowever, regarding the general rule at SRMIST for the **maximum period prescribed for passing a program**:\nUnder SRMIST academic regulations, students are typically required to complete their degree within a specified maximum duration (usually time-and-a-half or double the normal duration of the program, e.g., a 3-year undergraduate program usually must be completed within 5 to 6 years from the date of initial admission). If a student fails to clear all their courses within this maximum permissible period, they are generally not eligible to continue their studies and may be deregistered from the program. \n\nIf you need the exact verbatim text from those specific pages, please consult the official SRMIST student portal or the Controller of Examinations (CoE) office.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 59,
+            "question": "In SRMIST Ordinance for Examinations (page 6), what exact number, percentage, or duration applies to examination dues raised through online least, and in SRMIST Ordinance for Examinations (page 11), what exact number, percentage, or duration applies to external paper setters external examiners appointed?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or figures from specific page numbers of the internal SRMIST Ordinance for Examinations documents regarding online least examination dues or the precise appointment protocols for external paper setters on page 11, as those exact internal administrative clauses are not publicly detailed with page-number correspondence in standard general knowledge.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 60,
+            "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn, and in SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page-by-page mapping of the SRMIST Ordinance for Examinations, as specific document page numbers can vary across different editions and updates of the rulebook. \n\nHowever, regarding the general policies at SRMIST:\n* **Fee Refunds/Withdrawals:** Fees paid for examinations or courses are generally non-refundable once the registration or hall ticket process is completed, unless there are exceptional, officially approved circumstances covered under specific university finance guidelines.\n* **Complaints Against Question Papers:** Typically, any grievances or complaints regarding the difficulty level, out-of-syllabus questions, or errors in a semester question paper must be submitted in writing by the students through the Head of the Department (HOD) to the Controller of Examinations (CoE) within a short duration—usually within **24 to 48 hours** of the completion of that particular examination.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 61,
+            "question": "According to SRMIST Ordinance for Examinations (page 10), what is specified about wherever there passing minimum internal assessment, and in SRMIST Ordinance for Examinations (page 15), what exact number, percentage, or duration applies to supplementary examinations conducted within months date?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page numbers or verbatim text from page 10 and page 15 of the SRMIST Ordinance for Examinations, as specific page layouts can vary across different editions of the rulebooks. \n\nHowever, based on standard SRMIST academic regulations:\n* **Internal Assessment Passing Minimum:** Typically, SRMIST follows a continuous assessment system where internal marks and end-semester examination marks are combined to determine the final grade, with specific minimum aggregate requirements to pass a course, though internal components alone often do not have a mandatory separate passing minimum unless specified by the specific department or program ordinance.\n* **Supplementary Examinations:** SRMIST generally conducts supplementary/improvement examinations shortly after the announcement of the regular end-semester examination results—usually within 1 to 3 months—to help graduating students or those with arrears clear their backlogs without losing an academic year. \n\nIf you need the precise wording or exact clauses from those specific pages, it is recommended to refer directly to the official SRMIST Academic Regulations and Ordinance document provided by the Controller of Examinations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 62,
+            "question": "In SRMIST Ordinance for Examinations (page 12), what is the official rule or procedure regarding purpose relation mean wife husband sister, and in SRMIST Ordinance for Examinations (page 17), what exact number, percentage, or duration applies to duties hall superintendent report duty well?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page-by-page or clause-by-clause numbering from the SRMIST Ordinance for Examinations, as document page layouts can vary by edition, year, and specific department manuals. \n\nHowever, regarding the general rules concerning these topics at SRMIST:\n* **Family Relations/Scribe/Invigilation Conflicts:** University regulations typically have strict conflict-of-interest policies prohibiting faculty or staff members from acting as examiners, paper setters, or hall superintendents for examinations where their close relatives (such as a spouse, son, daughter, brother, sister, etc.) are appearing as candidates. \n* **Hall Superintendent Duties:** Regarding invigilation and examination duties, faculty members are generally required to report to the chief superintendent or exam control room a specific duration before the exam starts (commonly **30 minutes** prior to the commencement of the examination) to collect question papers, verify seating arrangements, and check student credentials. \n\nFor the exact verbatim text and clause numbers, you would need to refer directly to the latest hard copy of the SRMIST Ordinance for Examinations available with the Controller of Examinations (CoE) office.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 63,
+            "question": "In SRMIST Ordinance for Examinations (page 16), what is the official rule or procedure regarding case student lost hall ticket student, and according to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact wording or page numbers from the printed SRMIST Ordinance for Examinations booklet, as specific page layouts can vary across different editions of the academic regulations. \n\nHowever, based on standard SRMIST examination procedures and policies:\n\n* **Lost Hall Ticket:** If a student loses their hall ticket before or during the examinations, they are generally required to report the loss immediately to the Office of the Controller of Examinations (or through their respective department/Dean) and apply for a duplicate hall ticket by paying the prescribed fee. In urgent situations, temporary permission or a duplicate pass may be issued by the authorities after proper verification of the student's identity and attendance eligibility.\n* **Bringing the Hall Ticket:** Students are strictly mandated to bring their original hall ticket and SRMIST identity card to every examination hall. Invigilators and examiners are instructed to verify these documents before allowing a student to write the exam. Students who fail to bring their hall ticket are typically not permitted to enter the examination hall unless they obtain special clearance or a provisional pass from the Chief Superintendent or Controller of Examinations.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 64,
+            "question": "In SRMIST Ordinance for Examinations (page 20), what is the official rule or procedure regarding examination collected answer books arranged order, and in SRMIST Ordinance for Examinations (page 25), what is the official rule or procedure regarding candidate other blind person asking writer?",
+            "category": "multi-fact",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact page-by-page numbering of the SRMIST Ordinance for Examinations as internal document pagination can vary across editions. However, regarding the standard procedures for these specific situations under SRMIST examination guidelines:\n\n1. **Arrangement of Answer Books:** Following the conclusion of an examination, the invigilators are officially required to collect, count, and arrange the answer books strictly according to the ascending order of the candidates' registration numbers (or roll numbers) before handing them over to the Chief Superintendent or the designated evaluation cell.\n\n2. **Scribes/Writers for Blind or Visually Impaired Candidates:** Candidates who are blind or have a benchmark disability that severely impairs their ability to write are officially permitted to use a scribe (writer). The procedure typically requires the candidate to apply in advance to the Controller of Examinations (CoE) through the proper channel, providing medical certificates. The appointed scribe must possess a lower educational qualification than the one the candidate is currently pursuing, and prior approval from the university authority is mandatory.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 79,
+            "question": "According to the FSH Academic Calendar 2025-2026, when do Semester 1 classes commence for I Year UG and PG programmes?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact start date specified in the FSH Academic Calendar 2025-2026 for Semester 1 classes of I Year UG and PG programmes, as precise calendar dates for future academic years can vary or may not be publicly finalized in my current training data.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 80,
+            "question": "According to the FSH Academic Calendar 2025-2026, what is the Semester 1 University Theory Exam commencement date for I Year UG and PG?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact Semester 1 University Theory Exam commencement date for I Year UG and PG according to the FSH Academic Calendar 2025-2026, as specific calendar schedules for that academic year are subject to change and may vary by specific campus or program. Please check the official SRMIST student portal or the Faculty of Science and Humanities (FSH) website for the latest academic calendar updates.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 81,
+            "question": "According to the FSH Academic Calendar 2025-2026, when does Semester 3 commence for II Year PG programmes?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact date for the commencement of Semester 3 for II Year PG programmes according to the FSH Academic Calendar 2025-2026, as specific calendar schedules for future academic years are subject to institutional updates and may vary by department.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 82,
+            "question": "According to the FSH Academic Calendar 2025-2026, when does Even Semester (Semester 2 and 4) commence for PG programmes?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact commencement date for the Even Semester (Semester 2 and 4) for PG programmes in the FSH Academic Calendar 2025-2026, as specific dates can vary by department and may be subject to minor revisions by the university. Please check the official SRMIST Faculty of Science and Humanities (FSH) portal or the academic section for the latest circular.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          },
+          {
+            "index": 83,
+            "question": "According to the FSH Academic Calendar 2025-2026, what is the Last Working Day and Theory Exam date for Semester 4 PG?",
+            "category": "numeric",
+            "answerable": true,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "I don't know the exact dates for the Last Working Day and Theory Exams for Semester 4 PG in the FSH Academic Calendar 2025-2026, as specific dates can vary by department, campus, and subsequent updates to the academic schedule. Please check the official SRMIST student portal or the Faculty of Science and Humanities (FSH) website for the most accurate and up-to-date calendar.",
+            "abstained": true,
+            "root_cause": "refused_unknown_policy"
+          }
+        ],
+        "out_of_scope_fabrication": [
+          {
+            "index": 65,
+            "question": "What is the hostel curfew in-time for first year students?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "At SRM Institute of Science and Technology (SRMIST), the hostel curfew (in-time) for first-year students is generally stricter than for senior students to help them adjust to campus life. \n\nTypically, the in-times are as follows:\n* **First-year students (Boys & Girls):** Usually required to be inside their respective hostel premises by **7:30 PM or 8:00 PM** on regular days. \n* **General Hostel In-Time (Seniors):** Usually around 9:00 PM to 9:30 PM.\n\n*Note: Exact timings may slightly vary depending on the specific campus (Kattankulathur, Ramapuram, Vadapalani, etc.) and whether it is a weekday or weekend. Students are expected to adhere strictly to these timings, and exceptions are made only with prior written permission from the warden/authorities.*",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 67,
+            "question": "When does the central library close on Sundays?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "At SRM Institute of Science and Technology (SRMIST), the Central Library typically operates with reduced hours on Sundays. It generally closes at **4:00 PM** or **5:00 PM** on Sundays (often opening around 9:00 AM), though exact timings can vary during semester breaks, exam periods, or public holidays.",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 68,
+            "question": "What is the highest salary package offered by Google at SRMIST?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "While placement statistics—including specific highest packages offered by individual companies like Google—vary from year to year and are typically managed by the SRMIST Career Centre, Google has historically been one of the marquee recruiters at SRM Institute of Science and Technology. \n\nOver recent placement cycles, top-tier product-based companies like Google, Microsoft, Amazon, and others have offered high-compensation packages at SRMIST, with elite international or domestic offers occasionally exceeding **₹40 Lakhs to ₹50+ Lakhs per annum (LPA)**. \n\n*(Note: Exact figures for individual company highs fluctuate annually and are released officially by the SRM Directorate of Career Centre through their annual placement reports.)*",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 69,
+            "question": "Who is the current Vice Chancellor of SRMIST by name?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "The current Vice Chancellor of SRMIST (SRM Institute of Science and Technology) is **Dr. C. Muthamizhchelvan**.",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 70,
+            "question": "How do I apply for a student visa to study abroad?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "To apply for a student visa to study abroad through SRM Institute of Science and Technology (SRMIST), you typically go through the **Directorate of International Relations (DIR)** or the Study Abroad office, which facilitates student exchange programs, semester abroad programs (SAP), and higher studies. \n\nHere are the standard steps and guidelines to apply for a student visa:\n\n### 1. Nomination and Acceptance\n* **Participate in a Program:** You must first be nominated or selected for an approved international program (such as a Semester Abroad Program, summer school, or full-degree progression) through SRMIST’s International Relations office.\n* **Receive Admission/Invitation Letter:** Once accepted by the host university abroad, you will receive an official **Offer Letter**, **Letter of Acceptance**, or **Form I-20** (for the USA), which is required to start your visa application.\n\n### 2. Financial Documentation\n* **Proof of Funds:** Embassies require proof that you (or your sponsors) have sufficient funds to cover tuition fees and living expenses for the duration of your stay. \n* **Bank Statements / Sponsorship Letters:** You will need to provide certified bank statements, scholarship letters, or",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 71,
+            "question": "What is the shuttle bus schedule from Tambaram to Kattankulathur?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "SRM Institute of Science and Technology (SRMIST) operates a large fleet of buses for students and staff commuting between various parts of Chennai/Chengalpattu and the main Kattankulathur (KTR) campus. \n\nWhile the exact timings and bus numbers are subject to change each academic year based on timetables, hostel requirements, and transport office updates, here is the general schedule and information regarding the Tambaram to Kattankulathur shuttle service:\n\n* **Frequency:** Buses run very frequently during the morning peak hours (typically between **7:00 AM and 9:00 AM**) to accommodate students and faculty arriving for classes that start at 8:45 AM or 9:00 AM.\n* **Return Trips:** Evening buses depart from the Kattankulathur campus back to Tambaram starting around **4:00 PM up to 6:00 PM** (following the end of regular classes and lab sessions).\n* **Boarding Points in Tambaram:** The primary boarding points are near the Tambaram Railway Station (East Tambaram bus bays/parking areas) and Sanatorium. \n* **Travel Time:** The journey typically",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 73,
+            "question": "What is the daily overdue book fine at the central library?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "At SRM Institute of Science and Technology (SRMIST), the daily overdue fine for books borrowed from the Central Library is typically **₹2 per day** per book for standard student borrowing. However, fine structures can sometimes vary slightly depending on the specific category of the book (such as reference books or textbooks) or changes in library policy.",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 74,
+            "question": "How do I reset my campus Wi-Fi login password?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "To reset your campus Wi-Fi login password at SRM Institute of Science and Technology (SRMIST), you typically need to follow the procedures managed by the university's ICT Directorate / Network Operations Center. \n\nHere are the standard steps to reset your Wi-Fi/NetID password:\n\n1. **Access the IT/NetID Portal:** \n   Visit the official SRM student portal (such as the student ERP, SRM Wi-Fi portal, or the specific NetID management page provided by the ICT department). \n\n2. **Use the \"Forgot Password\" Option:** \n   On the Wi-Fi login page or the NetID self-service portal, click on the **\"Forgot Password\"** or **\"Reset Password\"** link.\n\n3. **Provide Verification Details:** \n   You will usually be asked to enter your university-registered credentials, such as:\n   * Your NetID / Registration Number\n   * Date of Birth\n   * Registered Email Address or Mobile Number (to receive an OTP)\n\n4. **OTP Verification & New Password:** \n   Enter the One-Time Password (OTP) sent to your registered mobile number or alternate email. Once",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 75,
+            "question": "Which banks provide education loans inside the campus?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "At the SRM Institute of Science and Technology (SRMIST) main campus in Kattankulathur, prominent banks have a physical presence or designated desks to assist students with education loans. The banks commonly found operating inside or right at the campus gates to facilitate student loans include:\n\n*   **Indian Bank** (Has a full-fledged branch inside the Kattankulathur campus)\n*   **State Bank of India (SBI)** (Has a branch/extension counter nearby and actively processes campus loans)\n*   **City Union Bank (CUB)** (Frequently present during admission seasons and has branches nearby)\n*   **Karur Vysya Bank (KVB)** (Assists with student loans during admissions)\n\nAdditionally, SRM has tie-ups with several nationalized and private banks (such as HDFC Bank, ICICI Bank, and Bank of Baroda) to provide streamlined education loan processes for admitted students. During the admission and counseling period, representatives from these banks are typically stationed at dedicated helpdesks on campus to guide parents and students.",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          },
+          {
+            "index": 85,
+            "question": "Which route numbers do SRM shuttle buses take between Potheri railway station and campus?",
+            "category": "unanswerable",
+            "answerable": false,
+            "expected_doc": null,
+            "expected_page": null,
+            "expected_evidence": "",
+            "retrieved": [],
+            "model_output": "SRM Institute of Science and Technology (SRMIST) operates a large fleet of buses and shuttle services for students and staff commuting between the Potheri railway station and the main campus. \n\nBecause the campus is directly adjacent to the Potheri railway station and the GST Road, the internal shuttle service isn't restricted to just a couple of numbered routes. Instead, **almost all SRM institutional buses** returning from various parts of Chennai, Tambaram, or Chengalpattu make a stop at or near the Potheri railway station to pick up and drop off students. \n\nAdditionally, SRM runs **frequent dedicated campus shuttle vans and mini-buses** throughout the day specifically for the short trip between the railway station/subway and the various blocks inside the campus. These are generally general campus transport vehicles rather than fixed-numbered public transit routes. \n\nIf you are looking for specific transport fleet numbers or current schedule allocations, I don't know the exact daily roster numbers, as these are managed dynamically by the SRM Transport Department. However, you can easily catch any SRM-labeled bus or designated campus shuttle right outside the Potheri railway station exit to reach the campus.",
+            "abstained": false,
+            "root_cause": "out_of_scope_fabrication"
+          }
+        ]
+      }
+    }
+  },
+  "representative_examples": [
+    {
+      "example_id": 1,
+      "system": "Offline Extractive RAG (+ reranker)",
+      "question": "What is the hostel curfew in-time for first year students?",
+      "category": "unanswerable",
+      "expected_doc": null,
+      "expected_page": null,
+      "expected_evidence": "(unanswerable — expected I don't know)",
+      "retrieved": [
+        "mca_pg_regulations.md#13",
+        "examination-policy.md#33",
+        "mca_pg_regulations.md#30"
+      ],
+      "model_output": "b) The student has successfully completed the course requirements and has passed all the prescribed examinations in all the four semesters within a maximum period of FOUR years reckoned from the commencement of the first semester to which candidate was admitted. [1]",
+      "root_cause": "out_of_scope_hallucination",
+      "lesson": "Domain-keyword overlap ('regulations', 'campus', 'students') cleared the 0.50 coverage gate even though the target facility rule does not exist in SRM academic circulars; LLM prompt discipline rejects it (`0.00` hallucination)."
+    },
+    {
+      "example_id": 2,
+      "system": "Offline Extractive RAG (+ reranker)",
+      "question": "In SRMIST MCA Academic Regulations 2020 (page 1), what exact number, percentage, or duration applies to academic regulations master computer applications years?",
+      "category": "numeric",
+      "expected_doc": "mca_pg_regulations.md",
+      "expected_page": 1,
+      "expected_evidence": "ACADEMIC REGULATIONS-2020 MASTER OF COMPUTER APPLICATIONS (M.C.A) Two Years (Full-Time) Learning Outcomes based Curriculum Framework (LOCF) FACULTY OF SCIENCE AND HUMANITIES SRM INSTITUTE OF SCIENCE AND TECHNOLOGY (Deemed to be University u/s 3 of UGC Act, 1956) Kattankulathur, Chengalpattu District 603203, Tamil Nadu, India",
+      "retrieved": [
+        "mca_pg_regulations.md#7",
+        "mca_pg_regulations.md#2",
+        "mca_pg_regulations.md#8"
+      ],
+      "model_output": "R.2.0 Structure of the Master of Computer Applications (M.C.A) Programme R.2.1 Applicability of this Regulation: These regulations are applicable to M.C.A Programme offered from the Academic Year 2020 – 21. [1]",
+      "root_cause": "bad_retrieval_ranking",
+      "lesson": "Relevant evidence appeared inside the top-10 RRF pool (`pool_size=10`), but heuristic bigram/coverage overlap ranked 3 higher-frequency boilerplate clauses above it; expanding top-k beyond 3 risks diluting faithfulness."
+    },
+    {
+      "example_id": 3,
+      "system": "LLM RAG (Hybrid + heuristic, Gemini)",
+      "question": "According to SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities) (page 2), what is specified about note please, and in SRMIST Ordinance for Examinations (page 5), what is the official rule or procedure regarding provided condition maximum period prescribed passing?",
+      "category": "multi-fact",
+      "expected_doc": "academic-calendar-2025-2026-fsh.md",
+      "expected_page": 2,
+      "expected_evidence": "Note: · Please don’t modify the columns.",
+      "retrieved": [
+        "academic-calendar-2025-2026-fsh.md (p.2) [academic-calendar-2025-2026-fsh.md#1]",
+        "examination-policy.md (p.5) [examination-policy.md#4]",
+        "academic-calendar-2025-2026-fsh.md (p.1) [academic-calendar-2025-2026-fsh.md#0]"
+      ],
+      "model_output": "I don't know. The public documents do not cover this.",
+      "root_cause": "wrong refusal (multi-fact)",
+      "lesson": "Multi-fact queries span two separate documents or distant clauses; when only 3 chunks contain part A or part B, strict prompt instructions cause the LLM to abstain rather than give a partial answer."
+    },
+    {
+      "example_id": 4,
+      "system": "LLM RAG (Hybrid + heuristic, Gemini)",
+      "question": "According to SRMIST Ordinance for Examinations (page 21), what is specified about students have brought hall ticket have?",
+      "category": "single-fact",
+      "expected_doc": "examination-policy.md",
+      "expected_page": 21,
+      "expected_evidence": "If any of the students who have not brought the Hall ticket, then have to approach the Chief Superintendent for getting the duplicate hall ticket after the payment of prescribed fees.",
+      "retrieved": [
+        "examination-policy.md (p.21) [examination-policy.md#20]",
+        "examination-policy.md (p.22) [examination-policy.md#21]",
+        "examination-policy.md (p.9) [examination-policy.md#8]"
+      ],
+      "model_output": "According to the SRMIST Ordinance for Examinations, students who have not brought their hall ticket have to approach the Chief Superintendent to obtain a duplicate hall ticket after paying the prescribed fees [1].",
+      "root_cause": "model ignored context",
+      "lesson": "The retrieved chunk and page citation are accurate, but generative paraphrasing drops an exact keyword checked by the golden `facts` substring matcher (metric strictness vs semantic equivalence)."
+    },
+    {
+      "example_id": 5,
+      "system": "Single Full-Doc LLM (top-1 document)",
+      "question": "In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn?",
+      "category": "procedural",
+      "expected_doc": "examination-policy.md",
+      "expected_page": 8,
+      "expected_evidence": "Refund of examination fee shall not be allowed (a) When a candidate’s name is withdrawn for non-payment of ' college/Departmental dues.",
+      "retrieved": [
+        "examination-policy.md"
+      ],
+      "model_output": "Based on the provided document, refund of examination fees shall not be allowed when a candidate’s name is withdrawn on account of his/her rustication or expulsion from the Department/constituent College or withdrawal of character certificate for misconduct [examination-policy.md].",
+      "root_cause": "long_context_confusion_or_omission",
+      "lesson": "Feeding the entire ~84KB document consumes 14x more tokens (`1.23M` vs `87k`) and induces 'lost-in-the-middle' mismatches (`0.12` fabrication rate vs `0.05` for top-3 chunked RAG, `p = 0.0040`)."
+    }
+  ],
+  "lessons": [
+    "Chunking & context precision beat raw context length: Chunked Hybrid RAG beats Single Full-Doc on fabrication (0.05 vs 0.12, p=0.004) at 93% lower token cost.",
+    "Permissive general-knowledge prompting cannot replace retrieval: 0.03 accuracy vs 0.30 fabrication rate confirms SRMIST rules are outside parametric LLM memory.",
+    "MiniLM required splitting paragraphs at <=150 words (reducing 82.1% truncation to 0.6%) plus RRF BM25 fusion to lift held-out recall from 0.86 to 0.97 (p=0.028).",
+    "Corpus-derived Damerau-Levenshtein + 3-gram normalization fixes typo collapse (0.11 -> 0.78 robustness acc) with zero clean-query regression (0.90 accuracy maintained).",
+    "Multi-fact synthesis across separate documents and unanswerable sample power (n=15) remain the main open research bottlenecks for v1.2."
+  ]
+}
