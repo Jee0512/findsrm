@@ -501,6 +501,8 @@ def evaluation():
         "failures": _read_json_if_exists("failure_report.json"),
         "robustness": _read_json_if_exists("robustness.json"),
         "llm_eval": _read_json_if_exists("llm_eval.json"),
+        "fair_baselines": _read_json_if_exists("fair_baselines.json"),
+        "neural_diagnosis": _read_json_if_exists("neural_diagnosis.json"),
         "tables": _read_json_if_exists("table_extraction.json"),
         "lighthouse": _read_json_if_exists("lighthouse.json"),
         "feedback_summary": summarize_feedback(load_feedback(FEEDBACK_PATH)),

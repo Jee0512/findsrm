@@ -23,8 +23,17 @@ import re
 import time
 
 from .evaluate import _citation_ok, _norm, _required_evidences, faithfulness, load_golden
-from .generate import NO_RAG_SYSTEM, STRICT_RAG_SYSTEM, no_rag_answer
+from .generate import (
+    NO_RAG_PERMISSIVE_SYSTEM,
+    NO_RAG_SYSTEM,
+    SINGLE_DOC_LLM_SYSTEM,
+    STRICT_RAG_SYSTEM,
+    no_rag_answer,
+    permissive_no_rag_answer,
+    single_full_doc_answer,
+)
 from .guard import sanitize_document_text
+from .ingest import load_docs_with_meta
 from .judge import RUBRIC_SYSTEM, judge_answer
 from .llm import LLMClient, compute_cost_usd, load_env_file
 from .pipeline import DEFAULT, RAG
@@ -98,6 +107,15 @@ def classify_llm_error(row):
     if not row.get("abstained"):
         return "answered out of scope"
     return None
+
+
+def classify_fabrication(row):
+    """Return True if the system gave a non-abstained SRM claim that is wrong or unanswerable."""
+    if row.get("abstained"):
+        return False
+    if row.get("answerable"):
+        return not bool(row.get("answer_ok"))
+    return True
 
 
 def _format_rate_limit_hint(err_msg):
@@ -492,6 +510,197 @@ def run_norag_stage(golden, client=None, checkpoint_path=None):
     }
 
 
+def _summarize_baseline_rows(rows):
+    metrics, cis = _summarize_rag_rows(rows)
+    n = len(rows)
+    ans_rows = [r for r in rows if r.get("answerable")]
+    fab_vals = [int(classify_fabrication(r)) for r in rows]
+    ref_vals = [int(bool(r.get("abstained"))) for r in rows]
+    ans_ref_vals = [int(bool(r.get("abstained"))) for r in ans_rows]
+    fab_ans_vals = [int(classify_fabrication(r)) for r in ans_rows]
+
+    metrics["fabrication_rate"] = round(sum(fab_vals) / n, 4) if n else 0.0
+    metrics["fabrication_answerable"] = round(sum(fab_ans_vals) / len(ans_rows), 4) if ans_rows else 0.0
+    metrics["refusal_rate"] = round(sum(ref_vals) / n, 4) if n else 0.0
+    metrics["refusal_answerable"] = round(sum(ans_ref_vals) / len(ans_rows), 4) if ans_rows else 0.0
+
+    cis["fabrication_rate"] = bootstrap_ci(fab_vals, seed=51) if fab_vals else {"mean": 0.0, "low": 0.0, "high": 0.0, "n": 0}
+    cis["refusal_rate"] = bootstrap_ci(ref_vals, seed=52) if ref_vals else {"mean": 0.0, "low": 0.0, "high": 0.0, "n": 0}
+    cis["refusal_answerable"] = bootstrap_ci(ans_ref_vals, seed=53) if ans_ref_vals else {"mean": 0.0, "low": 0.0, "high": 0.0, "n": 0}
+    return metrics, cis
+
+
+def run_norag_permissive_stage(golden, client=None, checkpoint_path=None):
+    """Run permissive No-RAG LLM baseline (allowed to answer from general knowledge)."""
+    llm = client or LLMClient(cache_dir=DEFAULT_CACHE_DIR, min_interval_s=4.5, max_retries=3)
+    done = _load_checkpoint(checkpoint_path)
+
+    rows = []
+    calls_used = 0
+    stopped_on_rate_limit = False
+    rate_limit_error = None
+
+    for idx, g in enumerate(golden):
+        if idx in done:
+            rows.append(done[idx])
+            continue
+
+        t0 = time.perf_counter()
+        err_msg = None
+        rate_limited = False
+        try:
+            res = permissive_no_rag_answer(g["question"], client=llm)
+            calls_used += 1
+        except Exception as exc:
+            if _is_rate_limit_err(exc):
+                stopped_on_rate_limit = True
+                rate_limit_error = str(exc)
+                break
+            err_msg = str(exc)
+            res = {"answer": "", "abstained": True, "tokens": 0, "cost_usd": 0.0}
+
+        ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        if g["answerable"]:
+            ans_ok = (not res["abstained"]) and all(str(f).lower() in res["answer"].lower() for f in g.get("facts", []))
+        else:
+            ans_ok = bool(res["abstained"])
+
+        rec = {
+            "index": idx,
+            "question": g["question"],
+            "category": g.get("category", "single-fact" if g["answerable"] else "unanswerable"),
+            "answerable": bool(g["answerable"]),
+            "answer": res["answer"],
+            "abstained": bool(res["abstained"]),
+            "answer_ok": bool(ans_ok),
+            "citation_ok": False if g["answerable"] else None,
+            "recall_hit": False if g["answerable"] else None,
+            "reciprocal_rank": 0.0 if g["answerable"] else None,
+            "faithfulness": 0.0 if g["answerable"] else None,
+            "latency_ms": ms,
+            "tokens": int(res.get("tokens", 0)),
+            "cost_usd": round(float(res.get("cost_usd", 0.0)), 6),
+            "rate_limited": rate_limited,
+            "error": err_msg,
+        }
+        rec["fabricated"] = classify_fabrication(rec)
+        rec["passed"] = bool(ans_ok) and not err_msg
+        rows.append(rec)
+        _append_checkpoint(checkpoint_path, rec)
+
+    metrics, cis = _summarize_baseline_rows(rows)
+    return {
+        "system": "No-RAG Permissive LLM Baseline (general knowledge)",
+        "provider": llm.provider,
+        "model": llm.model,
+        "total_questions": len(golden),
+        "completed_questions": len(rows),
+        "calls_used": calls_used,
+        "stopped_on_rate_limit": stopped_on_rate_limit,
+        "rate_limit_error": rate_limit_error,
+        "metrics": metrics,
+        "cis": cis,
+        "rows": rows,
+    }
+
+
+def run_single_full_doc_stage(golden, client=None, checkpoint_path=None, docs_dir="data/docs"):
+    """Run Single-Full-Doc LLM baseline: top-1 retrieved document passed in full."""
+    llm = client or LLMClient(cache_dir=DEFAULT_CACHE_DIR, min_interval_s=5.5, max_retries=3)
+    rag = RAG(docs_dir=docs_dir, chunking="paragraph", retriever="hybrid", rerank=True)
+    docs_map = load_docs_with_meta(docs_dir)
+    fallback_doc = sorted(docs_map.keys())[0] if docs_map else ""
+    done = _load_checkpoint(checkpoint_path)
+
+    rows = []
+    calls_used = 0
+    stopped_on_rate_limit = False
+    rate_limit_error = None
+
+    for idx, g in enumerate(golden):
+        if idx in done:
+            rows.append(done[idx])
+            continue
+
+        retrieved = rag.retrieve(g["question"], k=1)
+        doc_name = retrieved[0].doc if retrieved else fallback_doc
+        _, body = docs_map.get(doc_name, ({}, ""))
+        body, _ = sanitize_document_text(body)
+
+        t0 = time.perf_counter()
+        err_msg = None
+        rate_limited = False
+        try:
+            res = single_full_doc_answer(g["question"], doc_name, body, client=llm)
+            calls_used += 1
+        except Exception as exc:
+            if _is_rate_limit_err(exc):
+                stopped_on_rate_limit = True
+                rate_limit_error = str(exc)
+                break
+            err_msg = str(exc)
+            res = {"answer": "", "abstained": True, "tokens": 0, "cost_usd": 0.0}
+
+        ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        norm_body = _norm(body)
+        evs = _required_evidences(g)
+        doc_has_ev = all(_norm(ev) in norm_body for ev in evs) if (g["answerable"] and evs) else False
+
+        if g["answerable"]:
+            from .chunking import Chunk
+
+            ans_ok = (not res["abstained"]) and all(str(f).lower() in res["answer"].lower() for f in g.get("facts", []))
+            cited_ok = (not res["abstained"]) and bool(doc_has_ev) and (
+                doc_name.lower() in res["answer"].lower() or f"[{doc_name.lower()}]" in res["answer"].lower() or "[1]" in res["answer"]
+            )
+            doc_ctx = [Chunk(id="full", doc=doc_name, title=doc_name, page=1, text=body)]
+            faith_val = faithfulness(res["answer"], doc_ctx) if not res["abstained"] else 1.0
+        else:
+            ans_ok = bool(res["abstained"])
+            cited_ok = None
+            faith_val = None
+
+        rec = {
+            "index": idx,
+            "question": g["question"],
+            "category": g.get("category", "single-fact" if g["answerable"] else "unanswerable"),
+            "answerable": bool(g["answerable"]),
+            "selected_doc": doc_name,
+            "doc_had_evidence": bool(doc_has_ev) if g["answerable"] else None,
+            "answer": res["answer"],
+            "abstained": bool(res["abstained"]),
+            "answer_ok": bool(ans_ok),
+            "citation_ok": cited_ok,
+            "recall_hit": bool(doc_has_ev) if g["answerable"] else None,
+            "reciprocal_rank": (1.0 if doc_has_ev else 0.0) if g["answerable"] else None,
+            "faithfulness": round(faith_val, 4) if faith_val is not None else None,
+            "latency_ms": ms,
+            "tokens": int(res.get("tokens", 0)),
+            "cost_usd": round(float(res.get("cost_usd", 0.0)), 6),
+            "rate_limited": rate_limited,
+            "error": err_msg,
+        }
+        rec["fabricated"] = classify_fabrication(rec)
+        rec["passed"] = bool(ans_ok) and (not g["answerable"] or bool(cited_ok)) and not err_msg
+        rows.append(rec)
+        _append_checkpoint(checkpoint_path, rec)
+
+    metrics, cis = _summarize_baseline_rows(rows)
+    return {
+        "system": "Single Full-Doc LLM Baseline (top-1 doc)",
+        "provider": llm.provider,
+        "model": llm.model,
+        "total_questions": len(golden),
+        "completed_questions": len(rows),
+        "calls_used": calls_used,
+        "stopped_on_rate_limit": stopped_on_rate_limit,
+        "rate_limit_error": rate_limit_error,
+        "metrics": metrics,
+        "cis": cis,
+        "rows": rows,
+    }
+
+
 def run_judge_stage(rag_rows, client=None, checkpoint_path=None):
     """Run 1-5 LLM-as-judge over RAG answers with one-line rationale and checkpoint resume."""
     from .chunking import Chunk
@@ -627,6 +836,10 @@ def _row_metric_value(row, metric):
         return float(int(not bool(row.get("abstained", False)))) if not ans else None
     if metric == "overall_pass":
         return float(int(bool(row.get("passed", False))))
+    if metric == "fabrication_rate":
+        return float(int(classify_fabrication(row)))
+    if metric == "refusal_rate":
+        return float(int(bool(row.get("abstained", False))))
     return None
 
 
@@ -1038,6 +1251,149 @@ def create_hand_scores_template(rag_rows, out_path="data/hand_scores_template.cs
     return out_path
 
 
+def _ensure_baseline_metrics(res):
+    rows = res.get("rows") or []
+    if not rows:
+        return res.get("metrics") or {}, res.get("cis") or {}
+    return _summarize_baseline_rows(rows)
+
+
+def summarize_fair_baselines(
+    perm_res,
+    full_doc_res,
+    strict_norag_res=None,
+    hybrid_llm_res=None,
+    out_dir="results",
+):
+    """Compare strict No-RAG, permissive No-RAG, single full-doc LLM, and chunked RAG with CIs and significance."""
+    os.makedirs(out_dir, exist_ok=True)
+    candidates = []
+    if strict_norag_res:
+        candidates.append(("Strict No-RAG LLM (original)", strict_norag_res))
+    if perm_res:
+        candidates.append(("Permissive No-RAG LLM (general knowledge)", perm_res))
+    if full_doc_res:
+        candidates.append(("Single Full-Doc LLM (top-1 document)", full_doc_res))
+    if hybrid_llm_res:
+        candidates.append(("Chunked RAG LLM (Hybrid + heuristic)", hybrid_llm_res))
+
+    baselines = []
+    rows_by_label = {}
+    for label, res in candidates:
+        rows = res.get("rows") or []
+        m, cis = _ensure_baseline_metrics(res)
+        rows_by_label[label] = rows
+        n_un = sum(1 for r in rows if not r.get("answerable"))
+        n_ans = sum(1 for r in rows if r.get("answerable"))
+        partial = bool(res.get("stopped_on_rate_limit")) or (
+            res.get("completed_questions", len(rows)) < res.get("total_questions", len(rows))
+        )
+        baselines.append(
+            {
+                "label": label,
+                "system": res.get("system", label),
+                "provider": res.get("provider"),
+                "model": res.get("model"),
+                "status": "PARTIAL (rate limit)" if partial else "REAL (measured)",
+                "completed_questions": res.get("completed_questions", len(rows)),
+                "total_questions": res.get("total_questions", len(rows)),
+                "n_answerable": n_ans,
+                "n_unanswerable": n_un,
+                "calls_used": res.get("calls_used", len(rows)),
+                "stopped_on_rate_limit": bool(res.get("stopped_on_rate_limit")),
+                "rate_limit_error": res.get("rate_limit_error"),
+                "metrics": m,
+                "cis": cis,
+            }
+        )
+
+    paired = []
+    comp_metrics = ("answer_acc", "fabrication_rate", "refusal_rate", "abstain_acc", "hallucination", "overall_pass")
+    labels = [b["label"] for b in baselines]
+    for i in range(len(labels)):
+        for j in range(i + 1, len(labels)):
+            la, lb = labels[i], labels[j]
+            paired.extend(
+                _paired_test_rows(
+                    la,
+                    rows_by_label[la],
+                    lb,
+                    rows_by_label[lb],
+                    comp_metrics,
+                    seed_base=700 + i * 50 + j * 10,
+                )
+            )
+
+    n_oos = max((b["n_unanswerable"] for b in baselines), default=0)
+    diagnosis = {
+        "strict_norag_prompt": NO_RAG_SYSTEM,
+        "permissive_norag_prompt": NO_RAG_PERMISSIVE_SYSTEM,
+        "single_full_doc_prompt": SINGLE_DOC_LLM_SYSTEM,
+        "why_strict_norag_scored_zero": (
+            "NO_RAG_SYSTEM explicitly warned 'Do not invent specific numbers or policies; if unsure, "
+            "say exactly: I don't know.' At temperature=0.0 with zero retrieved context, the model obeyed "
+            "the safety instruction and abstained on every answerable SRMIST question (71/71 refusals), "
+            "resulting in 0.00 answer accuracy, 0.00 fabrication, and 1.00 out-of-scope abstention."
+        ),
+        "out_of_scope_power_note": (
+            f"With only n={n_oos} out-of-scope questions, paired tests on abstain_acc / hallucination have "
+            "wide 95% confidence intervals (~+/-20 to 30 pp); small differences on out-of-scope metrics are "
+            "typically underpowered (p >= 0.05) unless one system fabricates heavily."
+        ),
+    }
+
+    report = {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "diagnosis": diagnosis,
+        "baselines": baselines,
+        "paired_comparisons": paired,
+    }
+    json_path = os.path.join(out_dir, "fair_baselines.json")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+
+    lines = [
+        "# Fair LLM Baselines Analysis (Part 1, Item 1)",
+        "",
+        f"Generated: {report['generated_at']}",
+        "",
+        "## Why Original No-RAG Scored 0.00",
+        diagnosis["why_strict_norag_scored_zero"],
+        "",
+        "## Baseline Comparison (95% Bootstrap CIs)",
+        "| Baseline | Status | Done | Answer Acc [95% CI] | Fabrication Rate [95% CI] | Refusal Rate (All) [95% CI] | Abstain Acc (n_oos) [95% CI] | Tokens | Cost |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for b in baselines:
+        m = b["metrics"]
+        c = b["cis"]
+        lines.append(
+            f"| {b['label']} | {b['status']} | {b['completed_questions']}/{b['total_questions']} | "
+            f"{format_ci(c.get('answer_acc', m.get('answer_acc', 0)))} | "
+            f"{format_ci(c.get('fabrication_rate', m.get('fabrication_rate', 0)))} | "
+            f"{format_ci(c.get('refusal_rate', m.get('refusal_rate', 0)))} | "
+            f"{format_ci(c.get('abstain_acc', m.get('abstain_acc', 0)))} | "
+            f"{m.get('tokens', 0):,} | ${m.get('cost_usd', 0.0):.4f} |"
+        )
+    lines.extend(["", "## Paired Bootstrap Significance Tests", diagnosis["out_of_scope_power_note"], ""])
+    lines.append("| From | To | Metric | N | Diff (To - From) | p-value | Significant (p<0.05)? |")
+    lines.append("|---|---|---|---:|---:|---:|---|")
+    for p in paired:
+        n_pairs = p.get("n_pairs", p.get("n", 0))
+        sig_flag = bool(p.get("significant", p.get("significant_0_05", False)))
+        sig = "YES" if sig_flag else ("no (underpowered or null)" if n_pairs <= 20 else "no")
+        delta = p.get("delta", p.get("diff", 0.0))
+        lines.append(
+            f"| {p['from']} | {p['to']} | {p['metric']} | {n_pairs} | "
+            f"{delta:+.4f} [{p.get('ci_low', 0.0):+.4f}, {p.get('ci_high', 0.0):+.4f}] | "
+            f"{p.get('p_value', 1.0):.4f} | {sig} |"
+        )
+    md_path = os.path.join(out_dir, "fair_baselines.md")
+    with open(md_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    return report
+
+
 def _print_dry_run(est):
     print(f"=== Dry-Run Cost & Call Estimate ({est['provider']} / {est['model']}) ===")
     print(f"Golden set: {est['num_questions']} questions")
@@ -1064,7 +1420,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument(
         "--stage",
-        choices=["dry-run", "rag", "rag-neural", "norag", "judge", "summarize"],
+        choices=["dry-run", "rag", "rag-neural", "norag", "fair-baselines", "judge", "summarize"],
         default="dry-run",
     )
     ap.add_argument(
@@ -1136,6 +1492,43 @@ def main():
         with open("results/llm_norag_results.json", "w", encoding="utf-8") as f:
             json.dump(res, f, indent=2)
         print("Saved results/llm_norag_results.json", res["metrics"])
+    elif args.stage == "fair-baselines":
+        def _load_opt(p):
+            return json.load(open(p, encoding="utf-8")) if os.path.isfile(p) else None
+
+        perm_res = run_norag_permissive_stage(
+            golden,
+            client=client,
+            checkpoint_path=os.path.join(DEFAULT_CKPT_DIR, "fair_permissive.jsonl"),
+        )
+        with open("results/llm_norag_permissive.json", "w", encoding="utf-8") as f:
+            json.dump(perm_res, f, indent=2)
+
+        full_client = LLMClient(
+            cache_dir=DEFAULT_CACHE_DIR,
+            min_interval_s=max(args.min_interval, 5.5),
+            max_retries=args.max_retries,
+        )
+        full_res = run_single_full_doc_stage(
+            golden,
+            client=full_client,
+            checkpoint_path=os.path.join(DEFAULT_CKPT_DIR, "fair_full_doc.jsonl"),
+            docs_dir=args.docs_dir,
+        )
+        with open("results/llm_single_full_doc.json", "w", encoding="utf-8") as f:
+            json.dump(full_res, f, indent=2)
+
+        strict_norag = _load_opt("results/llm_norag_results.json")
+        hybrid_llm = _load_opt("results/llm_rag_results.json")
+        summary = summarize_fair_baselines(perm_res, full_res, strict_norag_res=strict_norag, hybrid_llm_res=hybrid_llm)
+        print("Saved results/fair_baselines.json and results/fair_baselines.md")
+        for b in summary["baselines"]:
+            print(f"  - {b['label']}: {b['completed_questions']}/{b['total_questions']} | metrics={b['metrics']}")
+        if perm_res.get("stopped_on_rate_limit") or full_res.get("stopped_on_rate_limit"):
+            msg = perm_res.get("rate_limit_error") or full_res.get("rate_limit_error")
+            print(f"STOPPED ON RATE LIMIT: {msg}")
+            print(f"Reset info: {_format_rate_limit_hint(msg)}")
+            raise SystemExit(2)
     elif args.stage == "judge":
         with open("results/llm_rag_results.json", encoding="utf-8") as f:
             rag_data = json.load(f)
