@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.guard import check_user_question
+from src.doc_gaps import compute_document_gaps
 from src.pipeline import RAG
 from src.review_feedback import load_feedback, summarize_feedback
 
@@ -436,6 +437,11 @@ def feedback_summary():
     return summarize_feedback(load_feedback(FEEDBACK_PATH))
 
 
+@app.get("/api/gaps")
+def document_gaps():
+    return compute_document_gaps(feedback_path=FEEDBACK_PATH)
+
+
 @app.get("/api/evaluation")
 def evaluation():
     return {
@@ -446,7 +452,9 @@ def evaluation():
         "failures": _read_json_if_exists("failure_report.json"),
         "robustness": _read_json_if_exists("robustness.json"),
         "llm_eval": _read_json_if_exists("llm_eval.json"),
+        "tables": _read_json_if_exists("table_extraction.json"),
         "feedback_summary": summarize_feedback(load_feedback(FEEDBACK_PATH)),
+        "doc_gaps": compute_document_gaps(feedback_path=FEEDBACK_PATH),
     }
 
 

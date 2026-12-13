@@ -1,0 +1,111 @@
+{
+  "updated_at": "2026-12-13 11:52:08 UTC",
+  "privacy_note": "Aggregated document & topic coverage only \u2014 contains no personal data, IP addresses, or user identifiers.",
+  "indexed_official_docs": [
+    {
+      "title": "SRMIST MCA Academic Regulations 2020",
+      "doc": "mca_pg_regulations.md",
+      "topic": "Academics",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2023/mca-regulation-2020.pdf",
+      "updated": "2026-12-11",
+      "regulation_year": "2020",
+      "programme": "MCA",
+      "chunks": 31
+    },
+    {
+      "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
+      "doc": "academic-calendar-2025-2026-fsh.md",
+      "topic": "Academics",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2025/academic-calendar-2025-2026-fsh.pdf",
+      "updated": "2026-12-11",
+      "regulation_year": "2025",
+      "programme": "UG/PG",
+      "chunks": 2
+    },
+    {
+      "title": "SRMIST Ordinance for Examinations",
+      "doc": "examination-policy.md",
+      "topic": "Exams",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2023/examination-policy.pdf",
+      "updated": "2026-12-11",
+      "regulation_year": "All",
+      "programme": "All",
+      "chunks": 51
+    }
+  ],
+  "missing_official_docs": [
+    {
+      "title": "SRMIST Nature of Malpractice & Punishments",
+      "expected_file": "malpractice_and_punishments.pdf",
+      "topic": "Exams",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2024/malpractice-and-punishments.pdf",
+      "action_needed": "Download malpractice_and_punishments.pdf manually from the official SRMIST URL into data/raw_docs/ and ingest with src/add_docs.py."
+    },
+    {
+      "title": "SRMIST Review, Revaluation & Retotalling of Answer Scripts",
+      "expected_file": "revaluation_rules.html",
+      "topic": "Exams",
+      "url": "https://www.srmist.edu.in/controller-of-examinations/review-revaluation-retotalling-of-answer-scripts/",
+      "action_needed": "Download revaluation_rules.html manually from the official SRMIST URL into data/raw_docs/ and ingest with src/add_docs.py."
+    },
+    {
+      "title": "SRMIST Scholarship Categories",
+      "expected_file": "srmist_scholarship_categories.pdf",
+      "topic": "Fees",
+      "url": "https://webstor.srmist.edu.in/web_assets/downloads/2026/srmist-scholarship-categories.pdf",
+      "action_needed": "Download srmist_scholarship_categories.pdf manually from the official SRMIST URL into data/raw_docs/ and ingest with src/add_docs.py."
+    },
+    {
+      "title": "SRMIST Hostel Policy",
+      "expected_file": "hostel_policy.html",
+      "topic": "Hostel",
+      "url": "https://www.srmist.edu.in/policies/hostel-policy/",
+      "action_needed": "Download hostel_policy.html manually from the official SRMIST URL into data/raw_docs/ and ingest with src/add_docs.py."
+    },
+    {
+      "title": "SRMIST Career Centre (Placements)",
+      "expected_file": "career_centre.html",
+      "topic": "Placements",
+      "url": "https://www.srmist.edu.in/career-centre/",
+      "action_needed": "Download career_centre.html manually from the official SRMIST URL into data/raw_docs/ and ingest with src/add_docs.py."
+    }
+  ],
+  "coverage_by_topic": {
+    "Academics": {
+      "indexed_docs": 2,
+      "missing_docs": 0,
+      "chunks": 33
+    },
+    "Exams": {
+      "indexed_docs": 1,
+      "missing_docs": 2,
+      "chunks": 51
+    },
+    "Fees": {
+      "indexed_docs": 0,
+      "missing_docs": 1,
+      "chunks": 0
+    },
+    "Hostel": {
+      "indexed_docs": 0,
+      "missing_docs": 1,
+      "chunks": 0
+    },
+    "Placements": {
+      "indexed_docs": 0,
+      "missing_docs": 1,
+      "chunks": 0
+    }
+  },
+  "indexed_batches": [
+    "2020",
+    "2025"
+  ],
+  "anonymized_feedback": {
+    "total": 0,
+    "up": 0,
+    "down": 0,
+    "abstained_down": 0,
+    "down_by_topic": {}
+  }
+}
