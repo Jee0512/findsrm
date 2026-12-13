@@ -1,14 +1,14 @@
 # FindSRM Evaluation Results
 
-_Last updated: 2026-12-12 07:55:13 UTC | Golden set: `data/golden.jsonl` (86 questions: 71 answerable incl. 10 multi-fact, 15 unanswerable) | include_samples=False_
+_Last updated: 2026-12-13 11:59:55 UTC | Golden set: `data/golden.jsonl` (86 questions: 71 answerable incl. 10 multi-fact, 15 unanswerable) | include_samples=False_
 
 | experiment | recall_at_k | mrr | answer_acc | citation_acc | faithfulness | abstain_acc | hallucination | ms_per_q | tokens | cost_usd |
 |---|---|---|---|---|---|---|---|---|---|---|
-| baseline: fixed + bm25 | 0.68 | 0.64 | 0.10 | 0.08 | 0.14 | 0.87 | 0.13 | 11.3 | 0 | $0.0000 |
-| + paragraph chunking | 0.93 | 0.88 | 0.87 | 0.87 | 0.93 | 0.80 | 0.20 | 29.2 | 0 | $0.0000 |
-| + dense only | 0.96 | 0.89 | 0.86 | 0.86 | 0.90 | 0.80 | 0.20 | 30.6 | 0 | $0.0000 |
-| + hybrid (RRF) | 0.96 | 0.90 | 0.87 | 0.89 | 0.90 | 0.80 | 0.20 | 28.4 | 0 | $0.0000 |
-| + reranker (final) | 0.96 | 0.92 | 0.90 | 0.90 | 0.93 | 0.80 | 0.20 | 35.6 | 0 | $0.0000 |
+| baseline: fixed + bm25 | 0.68 | 0.64 | 0.10 | 0.08 | 0.14 | 0.87 | 0.13 | 7.6 | 0 | $0.0000 |
+| + paragraph chunking | 0.93 | 0.88 | 0.87 | 0.87 | 0.93 | 0.80 | 0.20 | 15.6 | 0 | $0.0000 |
+| + dense only | 0.96 | 0.89 | 0.86 | 0.86 | 0.90 | 0.80 | 0.20 | 13.6 | 0 | $0.0000 |
+| + hybrid (RRF) | 0.96 | 0.90 | 0.87 | 0.89 | 0.90 | 0.80 | 0.20 | 15.9 | 0 | $0.0000 |
+| + reranker (final) | 0.96 | 0.92 | 0.90 | 0.90 | 0.93 | 0.80 | 0.20 | 18.8 | 0 | $0.0000 |
 
 ## Metrics with 95% Bootstrap Confidence Intervals
 

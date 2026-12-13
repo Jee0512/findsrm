@@ -1,6 +1,6 @@
 # FindSRM Structured Table Extraction Report
 
-_Generated: 2026-12-13 11:49:04 UTC_
+_Generated: 2026-12-13 12:02:42 UTC_
 
 - **Downloaded PDFs scope:** academic-calendar-2025-2026-fsh.pdf, examination-policy.pdf, mca_pg_regulations.pdf
 - **Row Accuracy (n=8 hand-checked rows):** 1.00 [1.00, 1.00]

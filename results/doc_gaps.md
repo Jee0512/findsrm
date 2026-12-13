@@ -1,6 +1,6 @@
 # FindSRM Document Coverage & Gap Report
 
-_Generated: 2026-12-13 11:52:08 UTC_
+_Generated: 2026-12-13 12:02:42 UTC_
 
 > Aggregated document & topic coverage only — contains no personal data, IP addresses, or user identifiers.
 

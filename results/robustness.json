@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 12:38:02 UTC",
+  "updated_at": "2026-12-13 12:00:00 UTC",
   "input_file": "data/robustness.jsonl",
   "dataset_status": "APPROVED (Tanglish/Tamil pending native-speaker review)",
   "num_rows": 76,
@@ -70,7 +70,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 16.6
+          "ms_per_q": 15.74
         },
         "typo": {
           "n_total": 22,
@@ -113,7 +113,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 10.27
+          "ms_per_q": 8.06
         },
         "short_messy": {
           "n_total": 22,
@@ -156,7 +156,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 14.63
+          "ms_per_q": 13.92
         },
         "tanglish": {
           "n_total": 0,
@@ -285,7 +285,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 1.17
+          "ms_per_q": 1.24
         },
         "overall": {
           "n_total": 76,
@@ -328,7 +328,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 12.17
+          "ms_per_q": 11.08
         }
       }
     },
@@ -382,7 +382,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 60.03
+          "ms_per_q": 44.5
         },
         "typo": {
           "n_total": 22,
@@ -425,7 +425,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 53.98
+          "ms_per_q": 27.56
         },
         "short_messy": {
           "n_total": 22,
@@ -468,7 +468,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 50.02
+          "ms_per_q": 32.48
         },
         "tanglish": {
           "n_total": 0,
@@ -597,7 +597,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 21.09
+          "ms_per_q": 11.93
         },
         "overall": {
           "n_total": 76,
@@ -640,7 +640,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 50.26
+          "ms_per_q": 31.83
         }
       }
     },
@@ -694,7 +694,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1242.58
+          "ms_per_q": 1020.76
         },
         "typo": {
           "n_total": 22,
@@ -737,7 +737,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 955.82
+          "ms_per_q": 1022.59
         },
         "short_messy": {
           "n_total": 22,
@@ -780,7 +780,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1207.16
+          "ms_per_q": 1280.78
         },
         "tanglish": {
           "n_total": 0,
@@ -909,7 +909,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 115.55
+          "ms_per_q": 39.46
         },
         "overall": {
           "n_total": 76,
@@ -952,7 +952,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 1001.02
+          "ms_per_q": 967.44
         }
       }
     },
@@ -1006,7 +1006,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 2068.97
+          "ms_per_q": 1049.26
         },
         "typo": {
           "n_total": 22,
@@ -1049,7 +1049,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1917.96
+          "ms_per_q": 1067.81
         },
         "short_messy": {
           "n_total": 22,
@@ -1092,7 +1092,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1886.62
+          "ms_per_q": 805.9
         },
         "tanglish": {
           "n_total": 0,
@@ -1221,7 +1221,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 140.25
+          "ms_per_q": 46.38
         },
         "overall": {
           "n_total": 76,
@@ -1264,7 +1264,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 1718.69
+          "ms_per_q": 852.23
         }
       }
     },

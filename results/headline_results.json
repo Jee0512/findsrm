@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 06:01:09 UTC",
+  "updated_at": "2026-12-13 12:02:47 UTC",
   "rows": [
     {
       "system": "No-RAG LLM Baseline (no documents)",
@@ -21,7 +21,7 @@
       "citation_acc": 0.9014,
       "abstain_acc": 0.8,
       "hallucination": 0.2,
-      "ms_per_q": 35.55
+      "ms_per_q": 18.76
     },
     {
       "system": "Best Offline Neural RAG (TF-IDF+SVD + CrossEncoder)",

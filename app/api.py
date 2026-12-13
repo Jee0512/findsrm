@@ -502,6 +502,7 @@ def evaluation():
         "robustness": _read_json_if_exists("robustness.json"),
         "llm_eval": _read_json_if_exists("llm_eval.json"),
         "tables": _read_json_if_exists("table_extraction.json"),
+        "lighthouse": _read_json_if_exists("lighthouse.json"),
         "feedback_summary": summarize_feedback(load_feedback(FEEDBACK_PATH)),
         "doc_gaps": compute_document_gaps(feedback_path=FEEDBACK_PATH),
     }

@@ -1,8 +1,8 @@
 # FindSRM Live LLM Evaluation Report
 
-_Generated: 2026-12-13 06:01:09 UTC_
+_Generated: 2026-12-13 12:02:47 UTC_
 
-**LLM run note:** provider=`gemini`, model=`gemini-3.5-flash-lite`, date=`2026-12-13 06:01:09 UTC`, settings=`temperature=0.0, min_interval_s=4.5, max_retries=3`, calls_used=`370`, total_tokens=`369,518`, cost=`$0.000000`.
+**LLM run note:** provider=`gemini`, model=`gemini-3.5-flash-lite`, date=`2026-12-13 12:02:47 UTC`, settings=`temperature=0.0, min_interval_s=4.5, max_retries=3`, calls_used=`370`, total_tokens=`369,518`, cost=`$0.000000`.
 
 - **Judge Validation Status:** **NOT YET VALIDATED against human scores** — NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv).
 - **Rate Limits Hit:** None
@@ -12,7 +12,7 @@ _Generated: 2026-12-13 06:01:09 UTC_
 | System | Status | Recall@k (95% CI) | Answer Acc (95% CI) | Citation Acc (95% CI) | Faithfulness | Abstain Acc (95% CI) | Hallucination (95% CI) | ms/q | Tokens | Cost |
 |---|---|---|---|---|---|---|---|---|---|---:|
 | No-RAG LLM Baseline (no documents) | REAL (measured) | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 | 0.93 [0.80, 1.00] | 0.07 [0.00, 0.20] | 5057.1 | 6,989 | $0.0000 |
-| Offline Extractive RAG (+ reranker (final)) | REAL (measured) | 0.96 [0.90, 1.00] | 0.90 [0.83, 0.97] | 0.90 [0.83, 0.96] | 0.93 | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] | 35.6 | 0 | $0.0000 |
+| Offline Extractive RAG (+ reranker (final)) | REAL (measured) | 0.96 [0.90, 1.00] | 0.90 [0.83, 0.97] | 0.90 [0.83, 0.96] | 0.93 | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] | 18.8 | 0 | $0.0000 |
 | Best Offline Neural RAG (TF-IDF+SVD + CrossEncoder) | REAL (measured) | 0.89 [0.80, 0.96] | 0.83 [0.75, 0.92] | 0.83 [0.75, 0.92] | 0.89 | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] | 1128.1 | 0 | $0.0000 |
 | LLM RAG (Hybrid + heuristic) | REAL (measured) | 0.96 [0.90, 1.00] | 0.85 [0.76, 0.93] | 0.90 [0.83, 0.96] | 0.84 | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] | 4322.6 | 87,021 | $0.0000 |
 | LLM RAG (MiniLM + heuristic) | REAL (measured) | 0.85 [0.75, 0.93] | 0.76 [0.66, 0.86] | 0.80 [0.70, 0.89] | 0.76 | 1.00 [1.00, 1.00] | 0.00 [0.00, 0.00] | 2903.2 | 82,043 | $0.0000 |
@@ -43,21 +43,21 @@ _Generated: 2026-12-13 06:01:09 UTC_
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `recall_at_k` | 71 | +0.000 | [+0.000, +0.000] | 1.0000 | no | Identical scores across all n=71 paired questions; not significant. |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `answer_acc` | 71 | -0.056 | [-0.113, -0.014] | 0.0310 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `citation_acc` | 71 | +0.000 | [+0.000, +0.000] | 1.0000 | no | Identical scores across all n=71 paired questions; not significant. |
-| Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `faithfulness` | 71 | -0.092 | [-0.136, -0.062] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
+| Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `faithfulness` | 71 | -0.091 | [-0.135, -0.060] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `abstain_acc` | 15 | +0.200 | [+0.000, +0.400] | 0.0780 | no | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `hallucination` | 15 | -0.200 | [-0.400, +0.000] | 0.0620 | no | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (Hybrid + heuristic) | `overall_pass` | 86 | -0.012 | [-0.081, +0.046] | 0.8770 | no | Not significant (95% CI includes 0 over n=86 paired questions). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `recall_at_k` | 71 | -0.113 | [-0.197, -0.028] | 0.0040 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `answer_acc` | 71 | -0.141 | [-0.225, -0.070] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `citation_acc` | 71 | -0.099 | [-0.169, -0.042] | 0.0010 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
-| Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `faithfulness` | 71 | -0.167 | [-0.239, -0.108] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
+| Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `faithfulness` | 71 | -0.165 | [-0.238, -0.106] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `abstain_acc` | 15 | +0.200 | [+0.000, +0.400] | 0.0740 | no | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `hallucination` | 15 | -0.200 | [-0.400, +0.000] | 0.0770 | no | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + heuristic) | `overall_pass` | 86 | -0.081 | [-0.163, +0.000] | 0.0670 | no | Not significant (95% CI includes 0 over n=86 paired questions). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `recall_at_k` | 71 | -0.169 | [-0.268, -0.085] | 0.0010 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `answer_acc` | 71 | -0.169 | [-0.268, -0.070] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `citation_acc` | 71 | -0.127 | [-0.211, -0.042] | 0.0030 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
-| Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `faithfulness` | 71 | -0.223 | [-0.304, -0.150] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
+| Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `faithfulness` | 71 | -0.222 | [-0.303, -0.148] | 0.0005 | YES (p<0.05) | Significant at 95% CI (n=71 paired questions; CI excludes 0). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `abstain_acc` | 15 | +0.200 | [+0.000, +0.400] | 0.0690 | no | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `hallucination` | 15 | -0.200 | [-0.400, +0.000] | 0.0620 | no | Not significant (95% CI includes 0; small sample n=15 has limited statistical power). |
 | Offline Extractive RAG (+ reranker (final)) | LLM RAG (MiniLM + CrossEncoder) | `overall_pass` | 86 | -0.105 | [-0.198, -0.012] | 0.0340 | YES (p<0.05) | Significant at 95% CI (n=86 paired questions; CI excludes 0). |
