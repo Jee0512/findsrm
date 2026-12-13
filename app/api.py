@@ -271,6 +271,7 @@ class AskResponse(BaseModel):
     conflicts: list[ConflictOut] = Field(default_factory=list)
     freshness: FreshnessOut = Field(default_factory=FreshnessOut)
     confidence: ConfidenceOut = Field(default_factory=ConfidenceOut)
+    calendar_events: list[dict] = Field(default_factory=list)
     context: list[ContextChunkOut]
     latency_ms: float
     request_id: str
@@ -361,6 +362,7 @@ def ask(payload: AskRequest):
         conflicts=conflicts,
         freshness=freshness,
         confidence=confidence,
+        calendar_events=out.get("calendar_events", []),
         context=context,
         latency_ms=latency_ms,
         request_id=request_id,

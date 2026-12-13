@@ -8,6 +8,7 @@ import re
 import time
 import uuid
 
+from .calendar_parser import extract_calendar_for_query
 from .conflict import assess_freshness, build_conflict_answer, detect_conflicts
 from .generate import cited_extractive_answer, extractive_answer, strict_llm_answer
 from .ingest import build_chunks
@@ -278,6 +279,7 @@ class RAG:
                 conflicts=[],
                 freshness=assess_freshness([]),
                 confidence=conf,
+                calendar_events=[],
                 context=ctx,
                 retrieved_context=ctx,
                 latency=latency_ms,
@@ -322,6 +324,7 @@ class RAG:
                 conflicts=[],
                 freshness=assess_freshness([]),
                 confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
+                calendar_events=[],
                 context=[],
                 retrieved_context=ctx,
                 latency=latency_ms,
@@ -370,6 +373,7 @@ class RAG:
                     conflicts=[],
                     freshness=assess_freshness([]),
                     confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
+                    calendar_events=[],
                     context=ctx,
                     retrieved_context=ctx,
                     latency=latency_ms,
@@ -378,6 +382,11 @@ class RAG:
                     cost_usd=llm_out["cost_usd"],
                 )
             used_ctx = scan_chunks if conflicts else ctx
+            cal_events = (
+                extract_calendar_for_query(query, docs_dir=self.docs_dir)[0]
+                if any("calendar" in c.doc.lower() for c in used_ctx)
+                else []
+            )
             return dict(
                 answer=llm_out["answer"],
                 abstained=False,
@@ -391,6 +400,7 @@ class RAG:
                 conflicts=conflicts,
                 freshness=assess_freshness(used_ctx),
                 confidence=conf,
+                calendar_events=cal_events,
                 context=used_ctx,
                 retrieved_context=ctx,
                 latency=latency_ms,
@@ -409,9 +419,15 @@ class RAG:
             cited_ids = {c["chunk_id"] for c in cited_out["citations"]}
             cited_ctx = [c for c in ctx if c.id in cited_ids] or ctx
             out_ctx = ctx
+        cal_events = []
+        answer_text = cited_out["answer"]
+        if any("calendar" in c.doc.lower() for c in ctx):
+            cal_events, cal_summary = extract_calendar_for_query(query, docs_dir=self.docs_dir)
+            if cal_events and cal_summary and not conflicts:
+                answer_text = f"{cal_summary} [1]"
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
         return dict(
-            answer=cited_out["answer"],
+            answer=answer_text,
             abstained=False,
             needs_batch=False,
             available_batches=self.batches(),
@@ -423,6 +439,7 @@ class RAG:
             conflicts=conflicts,
             freshness=assess_freshness(cited_ctx),
             confidence=conf,
+            calendar_events=cal_events,
             context=out_ctx,
             retrieved_context=ctx,
             latency=latency_ms,
