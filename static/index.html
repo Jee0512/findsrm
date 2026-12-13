@@ -112,25 +112,61 @@
         </div>
       </div>
 
-      <!-- Topic & Batch Filter Bar (visible on Chat tab) -->
+      <!-- Topic, Batch & Compare Mode Bar (visible on Chat tab) -->
       <div id="topic-bar-wrap" class="border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/60">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" role="group" aria-label="Filter by topic" id="topic-bar">
             <!-- Populated dynamically via /topics with fallback -->
           </div>
-          <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 shrink-0">
-            <span>Your batch:</span>
-            <select
-              id="batch-select"
-              aria-label="Your admission batch"
-              class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 shrink-0">
+              <span>Your batch:</span>
+              <select
+                id="batch-select"
+                aria-label="Your admission batch"
+                class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="">Not selected</option>
+                <option value="2020">2020 admission</option>
+                <option value="2024">2024 admission</option>
+                <option value="2025">2025 admission</option>
+              </select>
+            </label>
+            <button
+              id="compare-mode-toggle"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
             >
-              <option value="">Not selected</option>
-              <option value="2020">2020 admission</option>
-              <option value="2024">2024 admission</option>
-              <option value="2025">2025 admission</option>
-            </select>
-          </label>
+              <span>Compare mode</span>
+            </button>
+          </div>
+        </div>
+        <div id="compare-config-bar" class="hidden border-t border-slate-200/80 dark:border-slate-800 bg-indigo-50/50 dark:bg-slate-900/90" role="group" aria-label="Select 2 to 3 configurations to compare">
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2 flex flex-wrap items-center gap-3 text-xs text-slate-800 dark:text-slate-200">
+            <span class="font-semibold text-indigo-800 dark:text-indigo-300">Compare (pick 2–3):</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="compare-cfg-cb rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" value="keyword_only" checked />
+              <span>Keyword only</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="compare-cfg-cb rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" value="hybrid" checked />
+              <span>Hybrid</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="compare-cfg-cb rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" value="hybrid_reranker" checked />
+              <span>Hybrid + reranker</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="compare-cfg-cb rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" value="offline_extractive" />
+              <span>Offline extractive</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" class="compare-cfg-cb rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" value="llm_rag" />
+              <span>LLM RAG</span>
+            </label>
+            <span id="compare-cfg-hint" class="text-[11px] text-slate-600 dark:text-slate-300">(3 selected)</span>
+          </div>
         </div>
       </div>
     </header>

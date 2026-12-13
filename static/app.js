@@ -44,6 +44,7 @@
   let activeTab = "chat";
   let evalLoaded = false;
   let evalCache = null;
+  let compareMode = false;
   let chartMain = null;
   let chartNeural = null;
   let chartAbstain = null;
@@ -56,6 +57,10 @@
   const topicBarEl = document.getElementById("topic-bar");
   const topicBarWrapEl = document.getElementById("topic-bar-wrap");
   const batchSelectEl = document.getElementById("batch-select");
+  const compareToggleEl = document.getElementById("compare-mode-toggle");
+  const compareBarEl = document.getElementById("compare-config-bar");
+  const compareHintEl = document.getElementById("compare-cfg-hint");
+  const compareCbs = Array.from(document.querySelectorAll(".compare-cfg-cb"));
   const formEl = document.getElementById("ask-form");
   const inputEl = document.getElementById("question-input");
   const sendBtnEl = document.getElementById("send-btn");
@@ -588,6 +593,11 @@
       detailsWrap.appendChild(ctxDetails);
     }
 
+    const whyDetails = renderWhyThisAnswerDetails(data.why_this_answer);
+    if (whyDetails) {
+      detailsWrap.appendChild(whyDetails);
+    }
+
     // Feedback row (thumbs up/down + inline "what was wrong?")
     const fbBar = document.createElement("div");
     fbBar.className = "pt-1 flex flex-col gap-2";
@@ -733,6 +743,144 @@
     scrollToBottom();
   }
 
+  function getSelectedCompareConfigs() {
+    return compareCbs.filter((cb) => cb.checked).map((cb) => cb.value);
+  }
+
+  function updateCompareUiState() {
+    const selected = getSelectedCompareConfigs();
+    if (compareHintEl) {
+      compareHintEl.textContent = `(${selected.length} selected)`;
+    }
+    if (compareToggleEl) {
+      compareToggleEl.setAttribute("aria-pressed", String(compareMode));
+      compareToggleEl.className = compareMode
+        ? "inline-flex items-center gap-1.5 rounded-lg border border-indigo-600 bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+        : "inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition";
+    }
+    if (compareBarEl) {
+      compareBarEl.classList.toggle("hidden", !compareMode);
+    }
+  }
+
+  function renderWhyThisAnswerDetails(why) {
+    if (!why) return null;
+    const wrap = document.createElement("details");
+    wrap.className = "why-answer-panel group rounded-lg border border-indigo-200/80 dark:border-indigo-900/70 bg-indigo-50/40 dark:bg-slate-950/60";
+    const summary = document.createElement("summary");
+    summary.className =
+      "cursor-pointer select-none px-3 py-2 text-xs font-semibold text-indigo-800 dark:text-indigo-200 hover:text-indigo-600 dark:hover:text-indigo-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-lg";
+    summary.textContent = `Why this answer (${why.abstain_decision || "answered"} · top cov ${Number(why.top_coverage || 0).toFixed(2)})`;
+    wrap.appendChild(summary);
+
+    const body = document.createElement("div");
+    body.className = "px-3 pb-3 pt-2 border-t border-indigo-200/70 dark:border-indigo-900/60 space-y-2.5 text-xs text-slate-700 dark:text-slate-200";
+
+    const tags = (why.regulation_tags || []).length ? why.regulation_tags.join(", ") : "None";
+    const edits = (why.typo_corrections || []).length
+      ? `<div class="text-indigo-800 dark:text-indigo-200">Spell-normalized: ${why.typo_corrections.map((e) => `<code>${escapeHtml(e.from || e[0] || "")}</code> &rarr; <code>${escapeHtml(e.to || e[1] || "")}</code>`).join(", ")}</div>`
+      : "";
+
+    const gateBox = document.createElement("div");
+    gateBox.className = "space-y-1";
+    gateBox.innerHTML = `
+      <div class="flex flex-wrap gap-2 items-center">
+        <span class="px-2 py-0.5 rounded-full font-semibold ${why.abstain_decision === "abstained" ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200" : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200"}">Decision: ${escapeHtml(why.abstain_decision || "answered")}</span>
+        <span>Thresholds: coverage &ge; <code>${Number(why.min_coverage_threshold || 0).toFixed(2)}</code>, score &ge; <code>${Number(why.min_score_threshold || 0).toFixed(2)}</code></span>
+        <span>Batch: <code>${escapeHtml(why.applied_batch || "All")}</code> · Regulations: <code>${escapeHtml(tags)}</code></span>
+      </div>
+      <p class="text-slate-700 dark:text-slate-300">${escapeHtml(why.abstain_reason || "")}</p>
+      ${edits}
+    `;
+    body.appendChild(gateBox);
+
+    if (why.highlighted_evidence && why.highlighted_evidence.length) {
+      const evDiv = document.createElement("div");
+      evDiv.className = "space-y-1";
+      evDiv.innerHTML = `<div class="font-semibold text-slate-800 dark:text-slate-100">Highlighted evidence</div>` +
+        why.highlighted_evidence
+          .map((h) => `<div class="p-2 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">[${h.n}] <strong>${escapeHtml(h.doc || "")} p.${escapeHtml(String(h.page || 1))}:</strong> ${escapeHtml(h.evidence_sentence || "")}</div>`)
+          .join("");
+      body.appendChild(evDiv);
+    }
+
+    if (why.chunk_scores && why.chunk_scores.length) {
+      const scoreRows = why.chunk_scores
+        .map(
+          (c) => `<tr class="border-t border-slate-200/70 dark:border-slate-800">
+            <td class="py-1.5 pr-2 font-mono">#${c.rank}</td>
+            <td class="py-1.5 px-2 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(c.doc)} (p.${c.page})<div class="text-[11px] text-slate-600 dark:text-slate-300">${escapeHtml(c.regulation_year || "All")} · ${escapeHtml(c.programme || "All")}</div></td>
+            <td class="py-1.5 px-2 text-right font-mono">${Number(c.coverage_score || 0).toFixed(2)}</td>
+            <td class="py-1.5 px-2 text-right font-mono">${Number(c.rerank_score || 0).toFixed(2)}</td>
+            <td class="py-1.5 px-2 text-right font-mono">${Number(c.bm25_score || 0).toFixed(2)}</td>
+            <td class="py-1.5 pl-2 text-right font-mono">${Number(c.dense_score || 0).toFixed(2)}</td>
+          </tr>`
+        )
+        .join("");
+      const tblWrap = document.createElement("div");
+      tblWrap.className = "overflow-x-auto";
+      tblWrap.innerHTML = `<table class="w-full text-[11px]">
+        <thead class="text-left text-slate-600 dark:text-slate-300">
+          <tr><th class="pb-1 pr-2">Rank</th><th class="pb-1 px-2">Chunk / Regulation</th><th class="pb-1 px-2 text-right">Cov</th><th class="pb-1 px-2 text-right">Rerank</th><th class="pb-1 px-2 text-right">BM25</th><th class="pb-1 pl-2 text-right">Dense</th></tr>
+        </thead>
+        <tbody>${scoreRows}</tbody>
+      </table>`;
+      body.appendChild(tblWrap);
+    }
+
+    wrap.appendChild(body);
+    return wrap;
+  }
+
+  function appendCompareGrid(compareResp) {
+    const outer = document.createElement("div");
+    outer.className = "space-y-2";
+    const hdr = document.createElement("div");
+    hdr.className = "text-xs font-semibold text-indigo-700 dark:text-indigo-300";
+    hdr.textContent = `Side-by-side comparison across ${(compareResp.comparisons || []).length} configurations`;
+    outer.appendChild(hdr);
+
+    const grid = document.createElement("div");
+    grid.className = "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3";
+    (compareResp.comparisons || []).forEach((item) => {
+      const card = document.createElement("article");
+      card.className =
+        "compare-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex flex-col gap-2.5";
+      const conf = item.confidence || {};
+      const badgeCls =
+        item.status === "NOT YET RUN"
+          ? "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
+          : item.abstained
+            ? "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-200"
+            : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200";
+      const statusText =
+        item.status === "NOT YET RUN"
+          ? "NOT YET RUN"
+          : `${conf.level || "Low"} (${Number(conf.score || 0).toFixed(2)})`;
+      const srcsHtml = (item.sources || [])
+        .map((s) => `<span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">${escapeHtml(s.title || s.doc)} p.${escapeHtml(String(s.page || 1))}</span>`)
+        .join(" ");
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <h3 class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(item.label)}</h3>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap ${badgeCls}">${escapeHtml(statusText)}</span>
+        </div>
+        <p class="text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line">${formatAnswerWithCitationBadges(item.answer || "")}</p>
+        ${srcsHtml ? `<div class="flex flex-wrap gap-1">${srcsHtml}</div>` : ""}
+        <div class="text-[11px] font-medium text-slate-600 dark:text-slate-300 mt-auto">Latency: ${Number(item.latency_ms || 0).toFixed(1)} ms</div>
+      `;
+      const whyEl = renderWhyThisAnswerDetails(item.why_this_answer);
+      if (whyEl) {
+        card.appendChild(whyEl);
+      }
+      grid.appendChild(card);
+    });
+    outer.appendChild(grid);
+    chatLogEl.appendChild(outer);
+    scrollToBottom();
+  }
+
   function stopGeneration() {
     stopRequested = true;
     if (activeAbort) {
@@ -767,6 +915,35 @@
     }
 
     try {
+      if (compareMode) {
+        const selectedConfigs = getSelectedCompareConfigs();
+        if (selectedConfigs.length < 2 || selectedConfigs.length > 3) {
+          typingEl.remove();
+          appendErrorCard("Please check 2 or 3 configurations for Compare mode.", question);
+          return;
+        }
+        const cmpRes = await fetch("/compare", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            topic: payload.topic || null,
+            batch: payload.batch || null,
+            configs: selectedConfigs,
+          }),
+          signal: activeAbort.signal,
+        });
+        typingEl.remove();
+        if (!cmpRes.ok) {
+          const errBody = await cmpRes.json().catch(() => ({}));
+          appendErrorCard(errBody.detail || "Unable to compare configurations.", question);
+          return;
+        }
+        const cmpData = await cmpRes.json();
+        appendCompareGrid(cmpData);
+        return;
+      }
+
       const res = await fetch("/ask/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -868,6 +1045,23 @@
       selectedBatch = batchSelectEl.value || "";
     });
   }
+  if (compareToggleEl) {
+    compareToggleEl.addEventListener("click", () => {
+      compareMode = !compareMode;
+      updateCompareUiState();
+    });
+  }
+  compareCbs.forEach((cb) => {
+    cb.addEventListener("change", () => {
+      const selected = getSelectedCompareConfigs();
+      if (selected.length < 2) {
+        cb.checked = true;
+      } else if (selected.length > 3) {
+        cb.checked = false;
+      }
+      updateCompareUiState();
+    });
+  });
 
   tabBtns.forEach((btn, idx) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -1443,6 +1637,36 @@
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Interactive Evaluation &amp; Failure Explorer</h2>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5">Filter by configuration or question category, inspect any row for expected evidence vs retrieved chunks, and download CSV.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200">
+              <span>Config:</span>
+              <select id="eval-config-filter" aria-label="Filter evaluation by configuration" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100"></select>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200">
+              <span>Category:</span>
+              <select id="eval-category-filter" aria-label="Filter evaluation by question category" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100"></select>
+            </label>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+              <input id="eval-failed-only" type="checkbox" checked class="rounded border-slate-300 dark:border-slate-600 text-indigo-600 focus:ring-indigo-500" />
+              <span>Failed only</span>
+            </label>
+            <button id="eval-download-csv-btn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 text-xs font-semibold text-white shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition">
+              Download CSV
+            </button>
+          </div>
+        </div>
+        <div id="interactive-eval-table-wrap" class="overflow-x-auto max-h-96 overflow-y-auto"></div>
+        <div id="failure-inspector-panel" role="region" aria-label="Selected evaluation question details" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/70 p-4 text-xs text-slate-700 dark:text-slate-200">
+          Select any question row above to inspect expected evidence, retrieved chunks, failure cause, and system output.
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
             <h2 class="text-base font-semibold text-slate-900 dark:text-white">Failure Analysis (${failures ? failures.total_failures : 0} failed cases)</h2>
             <div class="flex flex-wrap gap-1.5 mt-2">${failBadges}</div>
           </div>
@@ -1456,6 +1680,8 @@
         <div id="failures-table-wrap" class="overflow-x-auto"></div>
       </section>
       ${llmSectionHtml}
+      ${buildFairBaselinesHtml(data.fair_baselines)}
+      ${buildNeuralDiagnosisHtml(data.neural_diagnosis)}
       ${tableExtractHtml}
       ${docGapsHtml}
       ${feedbackHtml}
@@ -1684,6 +1910,167 @@
       llmErrorSelectEl.addEventListener("change", renderLlmErrorsTable);
       renderLlmErrorsTable();
     }
+
+    initInteractiveEvalExplorer(data.interactive_rows || []);
+  }
+
+  function buildFairBaselinesHtml(fb) {
+    if (!fb || !Array.isArray(fb.baselines) || !fb.baselines.length) return "";
+    const rows = fb.baselines
+      .map((b) => {
+        const m = b.metrics || {};
+        const c = b.cis || {};
+        return `<tr class="border-t border-slate-100 dark:border-slate-800">
+          <td class="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(b.label)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.answer_acc, c.answer_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.fabrication_rate, c.fabrication_rate)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.refusal_rate, c.refusal_rate)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.abstain_acc, c.abstain_acc)}</td>
+          <td class="py-2 pl-2 text-right">${Number(m.tokens || 0).toLocaleString()}</td>
+        </tr>`;
+      })
+      .join("");
+    const note = (fb.diagnosis && fb.diagnosis.why_strict_norag_scored_zero) || "";
+    return `<section id="fair-baselines-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900 dark:text-white">Fair Baselines Analysis (Prompt Guard vs Full-Doc vs Chunked RAG)</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(note)}</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="text-left text-slate-600 dark:text-slate-300">
+            <tr><th class="pb-2 pr-3">Baseline</th><th class="pb-2 px-2 text-right">Answer Acc (95% CI)</th><th class="pb-2 px-2 text-right">Fabrication Rate</th><th class="pb-2 px-2 text-right">Refusal Rate</th><th class="pb-2 px-2 text-right">Abstain Acc</th><th class="pb-2 pl-2 text-right">Tokens</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </section>`;
+  }
+
+  function buildNeuralDiagnosisHtml(nd) {
+    if (!nd || !Array.isArray(nd.held_out) || !nd.held_out.length) return "";
+    const tr = nd.truncation || {};
+    const rows = nd.held_out
+      .map((r) => {
+        const m = r.metrics || {};
+        return `<tr class="border-t border-slate-100 dark:border-slate-800">
+          <td class="py-2 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(r.label)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.recall_at_k && m.recall_at_k.mean, m.recall_at_k)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.answer_acc && m.answer_acc.mean, m.answer_acc)}</td>
+          <td class="py-2 px-2 text-right">${fmtWithCi(m.citation_acc && m.citation_acc.mean, m.citation_acc)}</td>
+          <td class="py-2 pl-2 text-right">${fmtMetric(r.ms_per_q, 1)}</td>
+        </tr>`;
+      })
+      .join("");
+    return `<section id="neural-diagnosis-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900 dark:text-white">Neural Retrieval Root-Cause Diagnosis (Held-Out n=43 Split)</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1">Unsplit paragraph chunking caused <strong>${Number(tr.unsplit_truncated_pct || 0).toFixed(1)}%</strong> MiniLM truncation (&gt;256 tokens); splitting at <code>max_words=150</code> reduced truncation to <strong>${Number(tr.split_150_truncated_pct || 0).toFixed(1)}%</strong> and <code>BM25 + MiniLM</code> RRF reached 0.97 held-out recall (p=0.028).</p>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead class="text-left text-slate-600 dark:text-slate-300">
+            <tr><th class="pb-2 pr-3">Configuration (Held-Out n=43)</th><th class="pb-2 px-2 text-right">Recall@k</th><th class="pb-2 px-2 text-right">Answer Acc</th><th class="pb-2 px-2 text-right">Cite Acc</th><th class="pb-2 pl-2 text-right">ms/q</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </section>`;
+  }
+
+  function initInteractiveEvalExplorer(rows) {
+    const cfgSel = document.getElementById("eval-config-filter");
+    const catSel = document.getElementById("eval-category-filter");
+    const failCb = document.getElementById("eval-failed-only");
+    const csvBtn = document.getElementById("eval-download-csv-btn");
+    const tableWrap = document.getElementById("interactive-eval-table-wrap");
+    const inspector = document.getElementById("failure-inspector-panel");
+    if (!cfgSel || !catSel || !tableWrap) return;
+
+    const configs = ["all"].concat(Array.from(new Set(rows.map((r) => r.config).filter(Boolean))));
+    const categories = ["all"].concat(Array.from(new Set(rows.map((r) => r.question_category).filter(Boolean))));
+    cfgSel.innerHTML = configs
+      .map((c) => `<option value="${escapeHtml(c)}">${c === "all" ? "All configurations" : escapeHtml(c)}</option>`)
+      .join("");
+    catSel.innerHTML = categories
+      .map((c) => `<option value="${escapeHtml(c)}">${c === "all" ? "All categories" : escapeHtml(c)}</option>`)
+      .join("");
+
+    const inspectRow = (row) => {
+      if (!inspector) return;
+      const chunksHtml = (row.retrieved_chunks || []).length
+        ? row.retrieved_chunks.map((c) => `<span class="inline-block px-2 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-[11px] font-mono mr-1 mb-1">${escapeHtml(c)}</span>`).join("")
+        : '<span class="text-slate-600 dark:text-slate-300">(none)</span>';
+      inspector.innerHTML = `
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-semibold text-slate-900 dark:text-white">${escapeHtml(row.config)} · #${Number(row.index) + 1} (${escapeHtml(row.question_category)})</div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${row.passed ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200"}">${row.passed ? "PASSED" : escapeHtml(row.failure_cause || "FAILED")}</span>
+          </div>
+          <div><strong class="text-slate-900 dark:text-slate-100">Question:</strong> ${escapeHtml(row.question)}</div>
+          <div><strong class="text-slate-900 dark:text-slate-100">Expected Evidence (${escapeHtml(row.expected_doc || "none")} ${row.expected_page ? `p.${row.expected_page}` : ""}):</strong> ${escapeHtml(row.expected_evidence || "")}</div>
+          <div><strong class="text-slate-900 dark:text-slate-100">Retrieved Chunks:</strong> ${chunksHtml}</div>
+          <div><strong class="text-slate-900 dark:text-slate-100">Model Output:</strong> ${escapeHtml(row.answer || "(empty)")}</div>
+        </div>
+      `;
+    };
+
+    const render = () => {
+      const cfg = cfgSel.value;
+      const cat = catSel.value;
+      const failedOnly = failCb ? failCb.checked : false;
+      const filtered = rows.filter((r) => {
+        if (cfg !== "all" && r.config !== cfg) return false;
+        if (cat !== "all" && r.question_category !== cat) return false;
+        if (failedOnly && r.passed) return false;
+        return true;
+      });
+      if (!filtered.length) {
+        tableWrap.innerHTML = '<p class="text-xs text-slate-600 dark:text-slate-300 py-2">No evaluation rows match the selected filters.</p>';
+        return;
+      }
+      const htmlRows = filtered
+        .map(
+          (r, i) => `<tr class="border-t border-slate-100 dark:border-slate-800 hover:bg-indigo-50/40 dark:hover:bg-slate-800/60">
+            <td class="py-2 pr-2 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">${escapeHtml(r.config)}</td>
+            <td class="py-2 px-2 font-mono text-[11px]">${escapeHtml(r.question_category)}</td>
+            <td class="py-2 px-2">
+              <button type="button" data-row-idx="${i}" class="eval-inspect-btn text-left underline decoration-indigo-400/60 hover:text-indigo-700 dark:hover:text-indigo-300 text-slate-900 dark:text-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
+                ${escapeHtml(r.question)}
+              </button>
+            </td>
+            <td class="py-2 px-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${r.passed ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200" : "bg-rose-100 text-rose-900 dark:bg-rose-950 dark:text-rose-200"}">${r.passed ? "Pass" : escapeHtml(r.failure_cause || "Fail")}</span></td>
+            <td class="py-2 pl-2 text-right font-mono whitespace-nowrap">${Number(r.latency_ms || 0).toFixed(1)}</td>
+          </tr>`
+        )
+        .join("");
+      tableWrap.innerHTML = `<table class="w-full text-xs">
+        <thead class="text-left text-slate-600 dark:text-slate-300">
+          <tr><th class="pb-2 pr-2">Config</th><th class="pb-2 px-2">Category</th><th class="pb-2 px-2">Question (click to inspect)</th><th class="pb-2 px-2">Status / Cause</th><th class="pb-2 pl-2 text-right">ms</th></tr>
+        </thead>
+        <tbody>${htmlRows}</tbody>
+      </table>`;
+      tableWrap.querySelectorAll(".eval-inspect-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = filtered[Number(btn.dataset.rowIdx)];
+          if (item) inspectRow(item);
+        });
+      });
+    };
+
+    cfgSel.addEventListener("change", render);
+    catSel.addEventListener("change", render);
+    if (failCb) failCb.addEventListener("change", render);
+    if (csvBtn) {
+      csvBtn.addEventListener("click", () => {
+        const params = new URLSearchParams();
+        if (cfgSel.value !== "all") params.set("config", cfgSel.value);
+        if (catSel.value !== "all") params.set("category", catSel.value);
+        if (failCb && failCb.checked) params.set("failed_only", "true");
+        window.location.href = `/api/evaluation/export.csv?${params.toString()}`;
+      });
+    }
+    render();
   }
 
   async function loadEvaluationTab() {

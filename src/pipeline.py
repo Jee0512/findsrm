@@ -184,6 +184,7 @@ class RAG:
             sample_folder=self.sample_dir,
             **chunk_kw,
         )
+        self._chunk_idx_by_id = {c.id: i for i, c in enumerate(self.chunks)}
         self.bm25 = BM25(self.chunks) if self.chunks else None
         self.dense = Dense(self.chunks, seed=self.cfg.get("seed", 0)) if self.chunks else None
         self.normalizer = CorpusNormalizer(self.chunks) if self.chunks else None
@@ -363,7 +364,71 @@ class RAG:
             )
         return docs
 
-    def ask(self, query, topic=None, batch=None, require_batch_when_specific=False):
+    def _build_why_this_answer(
+        self,
+        query,
+        ctx,
+        eff_batch,
+        top_cov,
+        top_rerank,
+        decision,
+        reason,
+        citations=None,
+        typo_edits=None,
+    ):
+        b_scores = self.bm25.scores(query) if (self.bm25 and ctx) else None
+        d_scores = self.dense.scores(query) if (self.dense and ctx) else None
+        chunk_rows = []
+        for rank, c in enumerate(ctx or [], start=1):
+            cidx = self._chunk_idx_by_id.get(c.id)
+            bm25_val = round(float(b_scores[cidx]), 4) if (b_scores is not None and cidx is not None) else 0.0
+            dense_val = round(float(d_scores[cidx]), 4) if (d_scores is not None and cidx is not None) else 0.0
+            chunk_rows.append(
+                {
+                    "rank": rank,
+                    "chunk_id": c.id,
+                    "doc": c.doc,
+                    "title": c.title or c.doc,
+                    "page": getattr(c, "page", 1),
+                    "regulation_year": getattr(c, "regulation_year", "All"),
+                    "programme": getattr(c, "programme", "All"),
+                    "coverage_score": round(coverage(query, c.text), 4),
+                    "rerank_score": round(rerank_score(query, c.text), 4),
+                    "bm25_score": bm25_val,
+                    "dense_score": dense_val,
+                    "text_preview": c.text[:260],
+                }
+            )
+        reg_tags = sorted(
+            {
+                f"{getattr(c, 'regulation_year', 'All')} ({getattr(c, 'programme', 'All')})"
+                for c in (ctx or [])
+            }
+        )
+        highlighted = [
+            {
+                "n": cit.get("n"),
+                "doc": cit.get("doc"),
+                "page": cit.get("page", 1),
+                "evidence_sentence": cit.get("evidence_sentence", ""),
+            }
+            for cit in (citations or [])
+        ]
+        return {
+            "abstain_decision": decision,
+            "abstain_reason": reason,
+            "min_coverage_threshold": float(self.cfg["min_coverage"]),
+            "min_score_threshold": float(self.cfg.get("min_score", 0.0)),
+            "top_coverage": round(float(top_cov), 4),
+            "top_rerank": round(float(top_rerank), 4),
+            "applied_batch": eff_batch or "All",
+            "regulation_tags": reg_tags,
+            "typo_corrections": list(typo_edits or []),
+            "chunk_scores": chunk_rows,
+            "highlighted_evidence": highlighted,
+        }
+
+    def ask(self, query, topic=None, batch=None, require_batch_when_specific=False, use_llm=None):
         """Retrieve relevant chunks, apply batch & abstention gates, and generate an answer."""
         t0 = time.perf_counter()
         request_id = uuid.uuid4().hex[:12]
@@ -379,6 +444,22 @@ class RAG:
         if not ctx or top_cov < self.cfg["min_coverage"] or top_rerank < self.cfg.get("min_score", 0.0):
             latency_ms = round((time.perf_counter() - t0) * 1000, 1)
             conf = calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True)
+            abstain_reason = (
+                "No chunks matched the active topic/batch filter."
+                if not ctx
+                else f"Top coverage ({top_cov:.2f}) or rerank ({top_rerank:.2f}) fell below threshold ({self.cfg['min_coverage']:.2f} / {self.cfg.get('min_score', 0.0):.2f})."
+            )
+            why = self._build_why_this_answer(
+                query,
+                ctx,
+                eff_batch,
+                top_cov,
+                top_rerank,
+                "abstained",
+                abstain_reason,
+                citations=[],
+                typo_edits=typo_edits,
+            )
             return dict(
                 answer="I don't know. The public documents do not cover this.",
                 abstained=True,
@@ -395,6 +476,7 @@ class RAG:
                 confidence=conf,
                 calendar_events=[],
                 no_answer_help=build_no_answer_help(query, self),
+                why_this_answer=why,
                 followup_suggestions=[],
                 context=ctx,
                 retrieved_context=ctx,
@@ -442,6 +524,17 @@ class RAG:
                 confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
                 calendar_events=[],
                 no_answer_help=None,
+                why_this_answer=self._build_why_this_answer(
+                    query,
+                    ctx,
+                    eff_batch,
+                    top_cov,
+                    top_rerank,
+                    "needs_batch",
+                    "Query matched year-specific regulations; batch selection requested before answering.",
+                    citations=[],
+                    typo_edits=typo_edits,
+                ),
                 followup_suggestions=[],
                 context=[],
                 retrieved_context=ctx,
@@ -473,11 +566,25 @@ class RAG:
 
         client = self.llm_client or LLMClient()
         force_offline = os.getenv("RAG_OFFLINE", "").strip().lower() in ("1", "true", "yes")
-        use_llm = client.is_enabled() and not force_offline
-        if use_llm:
+        if use_llm is None:
+            use_llm_flag = client.is_enabled() and not force_offline
+        else:
+            use_llm_flag = bool(use_llm) and client.is_enabled() and not force_offline
+        if use_llm_flag:
             llm_out = strict_llm_answer(query, scan_chunks if conflicts else ctx, client=client)
             latency_ms = round((time.perf_counter() - t0) * 1000, 1)
             if llm_out["abstained"]:
+                why = self._build_why_this_answer(
+                    query,
+                    ctx,
+                    eff_batch,
+                    top_cov,
+                    top_rerank,
+                    "abstained",
+                    "LLM judged retrieved chunks insufficient to answer strictly.",
+                    citations=[],
+                    typo_edits=typo_edits,
+                )
                 return dict(
                     answer=llm_out["answer"],
                     abstained=True,
@@ -493,6 +600,7 @@ class RAG:
                     confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
                     calendar_events=[],
                     no_answer_help=build_no_answer_help(query, self),
+                    why_this_answer=why,
                     followup_suggestions=[],
                     context=ctx,
                     retrieved_context=ctx,
@@ -506,6 +614,17 @@ class RAG:
                 extract_calendar_for_query(query, docs_dir=self.docs_dir)[0]
                 if any("calendar" in c.doc.lower() for c in used_ctx)
                 else []
+            )
+            why = self._build_why_this_answer(
+                query,
+                used_ctx,
+                eff_batch,
+                top_cov,
+                top_rerank,
+                "answered",
+                f"Coverage ({top_cov:.2f}) and rerank ({top_rerank:.2f}) cleared gates; strict LLM cited retrieved chunks.",
+                citations=llm_out.get("citations", []),
+                typo_edits=typo_edits,
             )
             return dict(
                 answer=llm_out["answer"],
@@ -523,6 +642,7 @@ class RAG:
                 confidence=conf,
                 calendar_events=cal_events,
                 no_answer_help=None,
+                why_this_answer=why,
                 followup_suggestions=build_followup_suggestions(query, used_ctx),
                 context=used_ctx,
                 retrieved_context=ctx,
@@ -549,6 +669,17 @@ class RAG:
             if cal_events and cal_summary and not conflicts:
                 answer_text = f"{cal_summary} [1]"
         latency_ms = round((time.perf_counter() - t0) * 1000, 1)
+        why = self._build_why_this_answer(
+            query,
+            out_ctx,
+            eff_batch,
+            top_cov,
+            top_rerank,
+            "answered",
+            f"Coverage ({top_cov:.2f} >= {self.cfg['min_coverage']:.2f}) and rerank ({top_rerank:.2f} >= {self.cfg.get('min_score', 0.0):.2f}) cleared abstention gates.",
+            citations=cited_out["citations"],
+            typo_edits=typo_edits,
+        )
         return dict(
             answer=answer_text,
             abstained=False,
@@ -564,6 +695,7 @@ class RAG:
             confidence=conf,
             calendar_events=cal_events,
             no_answer_help=None,
+            why_this_answer=why,
             followup_suggestions=build_followup_suggestions(query, cited_ctx),
             context=out_ctx,
             retrieved_context=ctx,

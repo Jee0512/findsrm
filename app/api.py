@@ -3,6 +3,9 @@
 Run: uvicorn app.api:app --reload
 """
 from collections import defaultdict, deque
+import copy
+import csv
+import io
 import json
 import logging
 import os
@@ -12,14 +15,17 @@ import uuid
 from datetime import datetime, timezone
 from typing import Literal, Optional
 
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from src.eval_llm import classify_llm_error
+from src.evaluate import load_golden
 from src.guard import check_user_question
 from src.doc_gaps import compute_document_gaps
+from src.llm import LLMClient
 from src.pipeline import RAG, resolve_followup_query
 from src.review_feedback import load_feedback, summarize_feedback
 
@@ -275,11 +281,28 @@ class AskResponse(BaseModel):
     confidence: ConfidenceOut = Field(default_factory=ConfidenceOut)
     calendar_events: list[dict] = Field(default_factory=list)
     no_answer_help: Optional[dict] = None
+    why_this_answer: Optional[dict] = None
     followup_suggestions: list[str] = Field(default_factory=list)
     resolved_query: Optional[str] = None
     context: list[ContextChunkOut]
     latency_ms: float
     request_id: str
+
+
+COMPARE_CONFIGS = {
+    "keyword_only": {"label": "Keyword Only (BM25)", "retriever": "bm25", "rerank": False, "use_llm": False},
+    "hybrid": {"label": "Hybrid (BM25 + SVD)", "retriever": "hybrid", "rerank": False, "use_llm": False},
+    "hybrid_reranker": {"label": "Hybrid + Reranker", "retriever": "hybrid", "rerank": True, "use_llm": False},
+    "offline_extractive": {"label": "Offline Extractive (Final)", "retriever": "hybrid", "rerank": True, "use_llm": False},
+    "llm_rag": {"label": "LLM RAG (Hybrid + Gemini)", "retriever": "hybrid", "rerank": True, "use_llm": True},
+}
+
+
+class CompareRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=500)
+    topic: Optional[str] = Field(default=None, max_length=64)
+    batch: Optional[str] = Field(default=None, max_length=32)
+    configs: list[str] = Field(default_factory=lambda: ["keyword_only", "hybrid_reranker", "offline_extractive"], min_length=2, max_length=3)
 
 
 class FeedbackRequest(BaseModel):
@@ -373,6 +396,7 @@ def _run_ask_pipeline(payload: AskRequest) -> AskResponse:
         confidence=confidence,
         calendar_events=out.get("calendar_events", []),
         no_answer_help=out.get("no_answer_help"),
+        why_this_answer=out.get("why_this_answer"),
         followup_suggestions=out.get("followup_suggestions", []),
         resolved_query=eff_query if eff_query != question else None,
         context=context,
@@ -384,6 +408,66 @@ def _run_ask_pipeline(payload: AskRequest) -> AskResponse:
 @app.post("/ask", response_model=AskResponse, dependencies=[Depends(enforce_rate_limit)])
 def ask(payload: AskRequest):
     return _run_ask_pipeline(payload)
+
+
+def _format_compare_item(config_id: str, question: str, topic: Optional[str], batch: Optional[str]) -> dict:
+    spec = COMPARE_CONFIGS.get(config_id)
+    if not spec:
+        raise HTTPException(status_code=422, detail=f"Unknown compare config: {config_id}")
+
+    force_offline = os.getenv("RAG_OFFLINE", "").strip().lower() in ("1", "true", "yes")
+    if spec["use_llm"]:
+        probe_client = rag.llm_client or LLMClient()
+        if force_offline or not probe_client.is_enabled():
+            return {
+                "config_id": config_id,
+                "label": spec["label"],
+                "status": "NOT YET RUN",
+                "note": "Live LLM disabled (RAG_OFFLINE=1 or LLM_PROVIDER=none).",
+                "answer": "NOT YET RUN in offline mode (requires enabled LLM provider).",
+                "abstained": False,
+                "sources": [],
+                "citations": [],
+                "confidence": {"level": "Low", "score": 0.0, "coverage": 0.0, "rerank": 0.0, "reason": "LLM disabled"},
+                "latency_ms": 0.0,
+                "why_this_answer": None,
+            }
+
+    engine = copy.copy(rag)
+    engine.cfg = {**rag.cfg, "retriever": spec["retriever"], "rerank": spec["rerank"]}
+    out = engine.ask(
+        question,
+        topic=topic,
+        batch=batch,
+        require_batch_when_specific=False,
+        use_llm=spec["use_llm"],
+    )
+    return {
+        "config_id": config_id,
+        "label": spec["label"],
+        "status": "measured",
+        "note": "",
+        "answer": out["answer"],
+        "abstained": out["abstained"],
+        "sources": out.get("source_docs", []),
+        "citations": out.get("citations", []),
+        "confidence": out.get("confidence", {}),
+        "latency_ms": out["latency"],
+        "why_this_answer": out.get("why_this_answer"),
+    }
+
+
+@app.post("/compare", dependencies=[Depends(enforce_rate_limit)])
+def compare(payload: CompareRequest):
+    question = payload.question.strip()
+    ok, reason = check_user_question(question)
+    if not ok:
+        runtime_metrics.record_reject()
+        raise HTTPException(status_code=400, detail=reason)
+    if len(payload.configs) < 2 or len(payload.configs) > 3:
+        raise HTTPException(status_code=422, detail="Select 2 or 3 configurations to compare.")
+    results = [_format_compare_item(cid, question, payload.topic, payload.batch) for cid in payload.configs]
+    return {"question": question, "comparisons": results}
 
 
 @app.post("/ask/stream", dependencies=[Depends(enforce_rate_limit)])
@@ -491,6 +575,99 @@ def document_gaps():
     return compute_document_gaps(feedback_path=FEEDBACK_PATH)
 
 
+def _collect_interactive_eval_rows(config: Optional[str] = None, category: Optional[str] = None) -> list[dict]:
+    golden_path = os.path.join(os.path.dirname(RESULTS_DIR), "data", "golden.jsonl")
+    if not os.path.isfile(golden_path):
+        golden_path = "data/golden.jsonl"
+    golden = load_golden(golden_path) if os.path.isfile(golden_path) else []
+    golden_by_idx = {i: g for i, g in enumerate(golden)}
+
+    rows_out = []
+    off_res = _read_json_if_exists("results.json") or {}
+    for idx, r in enumerate(off_res.get("per_question") or []):
+        cause = None
+        if not r.get("passed"):
+            if not r.get("answerable"):
+                cause = "out_of_scope_hallucination"
+            elif r.get("abstained"):
+                cause = "multi_fact_abstention" if r.get("category") == "multi-fact" else "single_fact_abstention"
+            elif not r.get("recall_hit"):
+                cause = "bad_retrieval_ranking"
+            else:
+                cause = r.get("failure_reason") or "extractive_span_miss"
+        rows_out.append(
+            {
+                "config": "Offline Extractive (+ reranker)",
+                "index": idx,
+                "question": r.get("question", ""),
+                "question_category": r.get("category", ""),
+                "answerable": bool(r.get("answerable")),
+                "passed": bool(r.get("passed")),
+                "abstained": bool(r.get("abstained")),
+                "recall_hit": r.get("recall_hit"),
+                "answer_ok": r.get("answer_ok"),
+                "citation_ok": r.get("citation_ok"),
+                "expected_doc": r.get("expected_doc"),
+                "expected_page": r.get("expected_page"),
+                "expected_evidence": r.get("expected_evidence") or "(unanswerable — expected I don't know)",
+                "retrieved_chunks": list(r.get("retrieved_chunks") or []),
+                "answer": r.get("predicted_answer", ""),
+                "failure_cause": cause,
+                "latency_ms": r.get("latency_ms", 0.0),
+            }
+        )
+
+    llm_files = [
+        ("LLM RAG (Hybrid + heuristic)", "llm_rag_results.json"),
+        ("LLM RAG (MiniLM + heuristic)", "llm_rag_minilm_heuristic.json"),
+        ("LLM RAG (MiniLM + CrossEncoder)", "llm_rag_minilm_cross_encoder.json"),
+        ("Single Full-Doc LLM", "llm_single_full_doc.json"),
+        ("Permissive No-RAG LLM", "llm_norag_permissive.json"),
+        ("Strict No-RAG LLM", "llm_norag_results.json"),
+    ]
+    for label, fname in llm_files:
+        doc_json = _read_json_if_exists(fname) or {}
+        for r in doc_json.get("rows") or []:
+            idx = int(r.get("index", 0))
+            g = golden_by_idx.get(idx, {})
+            if r.get("retrieved_context"):
+                ret = [f"{c.get('doc', '')} (p.{c.get('page', '?')}) [{c.get('id', '')}]" for c in r["retrieved_context"]]
+            elif r.get("selected_doc"):
+                ret = [r["selected_doc"]]
+            else:
+                ret = []
+            cause = None
+            if not r.get("passed"):
+                cause = r.get("error_category") or classify_llm_error(r) or "mismatch_or_omission"
+            rows_out.append(
+                {
+                    "config": label,
+                    "index": idx,
+                    "question": r.get("question", ""),
+                    "question_category": r.get("category", g.get("category", "")),
+                    "answerable": bool(r.get("answerable")),
+                    "passed": bool(r.get("passed")),
+                    "abstained": bool(r.get("abstained")),
+                    "recall_hit": r.get("recall_hit"),
+                    "answer_ok": r.get("answer_ok"),
+                    "citation_ok": r.get("citation_ok"),
+                    "expected_doc": r.get("expected_doc") or g.get("doc"),
+                    "expected_page": r.get("expected_page") or g.get("page"),
+                    "expected_evidence": r.get("expected_evidence") or g.get("evidence") or "(unanswerable — expected I don't know)",
+                    "retrieved_chunks": ret,
+                    "answer": r.get("answer", ""),
+                    "failure_cause": cause,
+                    "latency_ms": r.get("latency_ms", 0.0),
+                }
+            )
+
+    if config and config != "all":
+        rows_out = [r for r in rows_out if r["config"] == config]
+    if category and category != "all":
+        rows_out = [r for r in rows_out if r["question_category"] == category]
+    return rows_out
+
+
 @app.get("/api/evaluation")
 def evaluation():
     return {
@@ -504,11 +681,71 @@ def evaluation():
         "fair_baselines": _read_json_if_exists("fair_baselines.json"),
         "neural_diagnosis": _read_json_if_exists("neural_diagnosis.json"),
         "error_analysis_v2": _read_json_if_exists("error_analysis_v2.json"),
+        "interactive_rows": _collect_interactive_eval_rows(),
         "tables": _read_json_if_exists("table_extraction.json"),
         "lighthouse": _read_json_if_exists("lighthouse.json"),
         "feedback_summary": summarize_feedback(load_feedback(FEEDBACK_PATH)),
         "doc_gaps": compute_document_gaps(feedback_path=FEEDBACK_PATH),
     }
+
+
+@app.get("/api/evaluation/export.csv")
+def export_evaluation_csv(
+    config: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    failed_only: bool = Query(default=False),
+):
+    rows = _collect_interactive_eval_rows(config=config, category=category)
+    if failed_only:
+        rows = [r for r in rows if not r["passed"]]
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "config",
+            "index",
+            "question_category",
+            "passed",
+            "abstained",
+            "recall_hit",
+            "answer_ok",
+            "citation_ok",
+            "failure_cause",
+            "expected_doc",
+            "expected_page",
+            "latency_ms",
+            "question",
+            "expected_evidence",
+            "retrieved_chunks",
+            "answer",
+        ]
+    )
+    for r in rows:
+        writer.writerow(
+            [
+                r["config"],
+                r["index"],
+                r["question_category"],
+                r["passed"],
+                r["abstained"],
+                r["recall_hit"],
+                r["answer_ok"],
+                r["citation_ok"],
+                r["failure_cause"] or "",
+                r["expected_doc"] or "",
+                r["expected_page"] or "",
+                r["latency_ms"],
+                r["question"],
+                r["expected_evidence"],
+                "; ".join(r["retrieved_chunks"]),
+                r["answer"],
+            ]
+        )
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="findsrm_evaluation_results.csv"'},
+    )
 
 
 if os.path.isdir(STATIC_DIR):
