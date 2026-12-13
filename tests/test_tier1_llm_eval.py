@@ -227,8 +227,12 @@ def test_committed_llm_summary_and_ui_wiring():
     assert os.path.isfile("results/llm_eval.md")
     llm_eval = json.load(open("results/llm_eval.json", encoding="utf-8"))
     assert llm_eval["llm_run"]["model"] == "gemini-3.5-flash-lite"
-    assert llm_eval["llm_run"]["total_calls_used"] == 241
+    assert llm_eval["llm_run"]["total_calls_used"] == 370
     assert llm_eval["judge_agreement_status"] == "NOT YET VALIDATED"
+    assert len(llm_eval.get("paired_comparisons", [])) > 0
+    statuses = {r["system"]: r["status"] for r in llm_eval["comparison"]}
+    assert statuses["LLM RAG (MiniLM + heuristic)"] == "REAL (measured)"
+    assert statuses["LLM RAG (MiniLM + CrossEncoder)"] == "REAL (measured)"
 
     client = TestClient(api.app)
     ev = client.get("/api/evaluation")
@@ -236,9 +240,10 @@ def test_committed_llm_summary_and_ui_wiring():
     evb = ev.json()
     assert evb.get("llm_eval") is not None
     assert evb["llm_eval"]["judge_agreement_status"] == "NOT YET VALIDATED"
+    assert len(evb["llm_eval"].get("paired_comparisons", [])) > 0
 
     js = client.get("/static/app.js").text
-    for token in ("llm-eval-section", "NOT YET VALIDATED", "llm-error-cause-select", "llm-errors-wrap"):
+    for token in ("llm-eval-section", "NOT YET VALIDATED", "llm-error-cause-select", "llm-errors-wrap", "llm-paired-table"):
         assert token in js
 
 

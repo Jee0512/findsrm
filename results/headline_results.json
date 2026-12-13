@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-12 14:43:01 UTC",
+  "updated_at": "2026-12-13 05:11:07 UTC",
   "rows": [
     {
       "system": "No-RAG LLM Baseline (no documents)",
@@ -47,13 +47,25 @@
     },
     {
       "system": "LLM RAG (MiniLM + heuristic)",
-      "status": "NOT YET RUN",
-      "note": "Deferred until approved after core 241-call run"
+      "status": "REAL (measured)",
+      "recall_at_k": 0.8451,
+      "mrr": 0.8451,
+      "answer_acc": 0.7606,
+      "citation_acc": 0.8028,
+      "abstain_acc": 1.0,
+      "hallucination": 0.0,
+      "ms_per_q": 2903.21
     },
     {
       "system": "LLM RAG (MiniLM + CrossEncoder)",
-      "status": "NOT YET RUN",
-      "note": "Deferred until approved after core 241-call run"
+      "status": "REAL (measured)",
+      "recall_at_k": 0.7887,
+      "mrr": 0.7934,
+      "answer_acc": 0.7324,
+      "citation_acc": 0.7746,
+      "abstain_acc": 1.0,
+      "hallucination": 0.0,
+      "ms_per_q": 6346.37
     },
     {
       "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",

@@ -864,6 +864,46 @@
       const eaSelectOpts = ['<option value="all">All causes</option>']
         .concat(eaCauses.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)} (${eaCounts[c] || 0})</option>`))
         .join("");
+      const llmPaired = llmEval.paired_comparisons || [];
+      const llmPairedRowsHtml = llmPaired
+        .map((cp) => {
+          const sigBadge = cp.significant
+            ? '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">YES (p&lt;0.05)</span>'
+            : '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">not sig.</span>';
+          return `<tr class="border-t border-slate-100 dark:border-slate-800">
+            <td class="py-2 pr-2 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(cp.from)} &rarr; ${escapeHtml(cp.to)}</td>
+            <td class="py-2 px-2 font-mono">${escapeHtml(cp.metric)}</td>
+            <td class="py-2 px-2 text-right">${cp.n_pairs}</td>
+            <td class="py-2 px-2 text-right font-mono">${cp.delta >= 0 ? "+" : ""}${Number(cp.delta).toFixed(3)}</td>
+            <td class="py-2 px-2 text-right font-mono whitespace-nowrap">[${cp.ci_low >= 0 ? "+" : ""}${Number(cp.ci_low).toFixed(3)}, ${cp.ci_high >= 0 ? "+" : ""}${Number(cp.ci_high).toFixed(3)}]</td>
+            <td class="py-2 px-2 text-right">${Number(cp.p_value).toFixed(4)}</td>
+            <td class="py-2 px-2 whitespace-nowrap">${sigBadge}</td>
+            <td class="py-2 pl-2 text-slate-500 dark:text-slate-400">${escapeHtml(cp.note || "")}</td>
+          </tr>`;
+        })
+        .join("");
+      const llmPairedSectionHtml = llmPaired.length
+        ? `<div id="llm-paired-table" class="space-y-2">
+            <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Statistical Significance (Paired Bootstrap, 95% CI)</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead class="text-left text-slate-500 dark:text-slate-400">
+                  <tr>
+                    <th class="pb-2 pr-2">Comparison</th>
+                    <th class="pb-2 px-2">Metric</th>
+                    <th class="pb-2 px-2 text-right">n</th>
+                    <th class="pb-2 px-2 text-right">Delta</th>
+                    <th class="pb-2 px-2 text-right">95% Paired CI</th>
+                    <th class="pb-2 px-2 text-right">p-val</th>
+                    <th class="pb-2 px-2">Significant?</th>
+                    <th class="pb-2 pl-2">Note</th>
+                  </tr>
+                </thead>
+                <tbody>${llmPairedRowsHtml}</tbody>
+              </table>
+            </div>
+          </div>`
+        : "";
 
       llmSectionHtml = `
       <section id="llm-eval-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-4">
@@ -932,6 +972,7 @@
           </div>
           <div id="llm-errors-wrap" class="overflow-x-auto"></div>
         </div>
+        ${llmPairedSectionHtml}
       </section>`;
     }
 
