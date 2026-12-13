@@ -106,7 +106,7 @@ def test_rag_norag_judge_resume_and_checkpoint(tmp_path, monkeypatch):
 
     judge_res = run_judge_stage(rag_res["rows"], client=c_ok, checkpoint_path=str(tmp_path / "judge_ckpt.jsonl"))
     assert len(judge_res["rows"]) == len(golden)
-    assert judge_res["agreement_status"] == "NOT YET VALIDATED"
+    assert judge_res["agreement_status"] == "NOT YET VALIDATED against human scores"
     assert all(r["rationale"] for r in judge_res["rows"])
 
     tpl_path = tmp_path / "hand_scores_template.csv"
@@ -228,7 +228,9 @@ def test_committed_llm_summary_and_ui_wiring():
     llm_eval = json.load(open("results/llm_eval.json", encoding="utf-8"))
     assert llm_eval["llm_run"]["model"] == "gemini-3.5-flash-lite"
     assert llm_eval["llm_run"]["total_calls_used"] == 370
-    assert llm_eval["judge_agreement_status"] == "NOT YET VALIDATED"
+    assert llm_eval["judge_agreement_status"] == "NOT YET VALIDATED against human scores"
+    judge_file = json.load(open("results/judge_results.json", encoding="utf-8"))
+    assert judge_file["agreement_status"] == "NOT YET VALIDATED against human scores"
     assert len(llm_eval.get("paired_comparisons", [])) > 0
     statuses = {r["system"]: r["status"] for r in llm_eval["comparison"]}
     assert statuses["LLM RAG (MiniLM + heuristic)"] == "REAL (measured)"
@@ -239,11 +241,13 @@ def test_committed_llm_summary_and_ui_wiring():
     assert ev.status_code == 200
     evb = ev.json()
     assert evb.get("llm_eval") is not None
-    assert evb["llm_eval"]["judge_agreement_status"] == "NOT YET VALIDATED"
+    assert evb["llm_eval"]["judge_agreement_status"] == "NOT YET VALIDATED against human scores"
+    headline_judge = [r for r in evb["headline"]["rows"] if "Judge" in r["system"]][0]
+    assert "NOT YET VALIDATED against human scores" in headline_judge["status"]
     assert len(evb["llm_eval"].get("paired_comparisons", [])) > 0
 
     js = client.get("/static/app.js").text
-    for token in ("llm-eval-section", "NOT YET VALIDATED", "llm-error-cause-select", "llm-errors-wrap", "llm-paired-table"):
+    for token in ("llm-eval-section", "NOT YET VALIDATED against human scores", "llm-error-cause-select", "llm-errors-wrap", "llm-paired-table"):
         assert token in js
 
 

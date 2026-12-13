@@ -1,10 +1,10 @@
 # FindSRM Live LLM Evaluation Report
 
-_Generated: 2026-12-13 05:11:07 UTC_
+_Generated: 2026-12-13 06:01:09 UTC_
 
-**LLM run note:** provider=`gemini`, model=`gemini-3.5-flash-lite`, date=`2026-12-13 05:11:07 UTC`, settings=`temperature=0.0, min_interval_s=4.5, max_retries=3`, calls_used=`370`, total_tokens=`369,518`, cost=`$0.000000`.
+**LLM run note:** provider=`gemini`, model=`gemini-3.5-flash-lite`, date=`2026-12-13 06:01:09 UTC`, settings=`temperature=0.0, min_interval_s=4.5, max_retries=3`, calls_used=`370`, total_tokens=`369,518`, cost=`$0.000000`.
 
-- **Judge Validation Status:** **NOT YET VALIDATED** — Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv.
+- **Judge Validation Status:** **NOT YET VALIDATED against human scores** — NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv).
 - **Rate Limits Hit:** None
 
 ## Headline Comparison (95% Bootstrap CIs)
@@ -22,7 +22,7 @@ _Generated: 2026-12-13 05:11:07 UTC_
 
 - **Faithfulness (1–5):** 4.67 [4.44, 4.91]
 - **Relevance (1–5):** 4.66 [4.42, 4.86]
-- **Human Agreement:** **NOT YET VALIDATED** (fill `data/hand_scores_template.csv`)
+- **Human Agreement:** **NOT YET VALIDATED against human scores** (template kept at `data/hand_scores_template.csv`)
 
 ## Statistical Significance (Paired Bootstrap, 95% CI)
 

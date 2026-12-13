@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 05:11:07 UTC",
+  "updated_at": "2026-12-13 06:01:09 UTC",
   "rows": [
     {
       "system": "No-RAG LLM Baseline (no documents)",
@@ -69,8 +69,8 @@
     },
     {
       "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
-      "status": "REAL (measured) \u2014 Agreement NOT YET VALIDATED",
-      "note": "Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv."
+      "status": "REAL (measured) \u2014 NOT YET VALIDATED against human scores",
+      "note": "NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv)."
     }
   ]
 }

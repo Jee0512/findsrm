@@ -7,8 +7,8 @@
   "calls_used": 86,
   "stopped_on_rate_limit": false,
   "rate_limit_error": null,
-  "agreement_status": "NOT YET VALIDATED",
-  "agreement_note": "Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv.",
+  "agreement_status": "NOT YET VALIDATED against human scores",
+  "agreement_note": "NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv).",
   "faithfulness_1_to_5": {
     "mean": 4.6744,
     "low": 4.4407,

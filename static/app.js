@@ -734,9 +734,12 @@
     const headlineRowsHtml = (headline && headline.rows ? headline.rows : [])
       .map((r) => {
         const unrun = r.status === "NOT YET RUN";
+        const notValidated = !unrun && String(r.status || "").includes("NOT YET VALIDATED");
         const badge = unrun
           ? '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">NOT YET RUN</span>'
-          : '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
+          : notValidated
+            ? `<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 border border-amber-200 dark:border-amber-800">${escapeHtml(r.status)}</span>`
+            : '<span class="inline-block whitespace-nowrap px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">REAL (measured)</span>';
         return `
           <tr class="border-t border-slate-100 dark:border-slate-800">
             <td class="py-2.5 pr-3 font-medium text-slate-900 dark:text-slate-100">${escapeHtml(r.system)}</td>
@@ -854,7 +857,7 @@
       const j = llmEval.judge || {};
       const jf = j.faithfulness_1_to_5 || {};
       const jr = j.relevance_1_to_5 || {};
-      const agreeStatus = j.agreement_status || llmEval.judge_agreement_status || "NOT YET VALIDATED";
+      const agreeStatus = j.agreement_status || llmEval.judge_agreement_status || "NOT YET VALIDATED against human scores";
       const ea = llmEval.error_analysis || {};
       const eaCounts = ea.counts_by_cause || {};
       const eaCauses = ["bad retrieval", "model ignored context", "wrong refusal", "answered out of scope", "rate limit / api error"];

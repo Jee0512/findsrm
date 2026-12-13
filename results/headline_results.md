@@ -1,6 +1,6 @@
 # FindSRM Headline Comparison
 
-_Generated: 2026-12-13 05:11:07 UTC | Model: `gemini-3.5-flash-lite`_
+_Generated: 2026-12-13 06:01:09 UTC | Model: `gemini-3.5-flash-lite`_
 
 | System | Status | recall_at_k | mrr | answer_acc | citation_acc | abstain_acc | hallucination | ms_per_q |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -10,4 +10,4 @@ _Generated: 2026-12-13 05:11:07 UTC | Model: `gemini-3.5-flash-lite`_
 | LLM RAG (Hybrid + heuristic) | REAL (measured) | 0.96 | 0.92 | 0.85 | 0.90 | 1.00 | 0.00 | 4322.6 |
 | LLM RAG (MiniLM + heuristic) | REAL (measured) | 0.85 | 0.85 | 0.76 | 0.80 | 1.00 | 0.00 | 2903.2 |
 | LLM RAG (MiniLM + CrossEncoder) | REAL (measured) | 0.79 | 0.79 | 0.73 | 0.77 | 1.00 | 0.00 | 6346.4 |
-| LLM-as-Judge (1-5 faithfulness & relevance + human agreement) | **REAL (measured) — Agreement NOT YET VALIDATED** | — | — | — | — | — | — | — |
+| LLM-as-Judge (1-5 faithfulness & relevance + human agreement) | **REAL (measured) — NOT YET VALIDATED against human scores** | — | — | — | — | — | — | — |

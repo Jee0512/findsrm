@@ -564,8 +564,8 @@ def run_judge_stage(rag_rows, client=None, checkpoint_path=None):
         "calls_used": calls_used,
         "stopped_on_rate_limit": stopped_on_rate_limit,
         "rate_limit_error": rate_limit_error,
-        "agreement_status": "NOT YET VALIDATED",
-        "agreement_note": "Judge agreement is NOT YET VALIDATED until human hand scores are returned in data/hand_scores_template.csv.",
+        "agreement_status": "NOT YET VALIDATED against human scores",
+        "agreement_note": "NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv).",
         "faithfulness_1_to_5": bootstrap_ci(faith_vals, seed=1) if faith_vals else None,
         "relevance_1_to_5": bootstrap_ci(rel_vals, seed=2) if rel_vals else None,
         "tokens": sum(int(x.get("tokens", 0)) for x in rows),
@@ -837,15 +837,15 @@ def build_llm_summary(
         "comparison": comparison_rows,
         "judge": {
             "status": "PARTIAL (rate limit)" if (judge_res and judge_res.get("stopped_on_rate_limit")) else ("REAL (measured)" if judge_res else "NOT YET RUN"),
-            "agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED"),
-            "agreement_note": (judge_res or {}).get("agreement_note", "NOT YET VALIDATED until human hand scores are returned."),
+            "agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED against human scores"),
+            "agreement_note": (judge_res or {}).get("agreement_note", "NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv)."),
             "faithfulness_1_to_5": (judge_res or {}).get("faithfulness_1_to_5"),
             "relevance_1_to_5": (judge_res or {}).get("relevance_1_to_5"),
             "tokens": (judge_res or {}).get("tokens", 0),
             "cost_usd": (judge_res or {}).get("cost_usd", 0.0),
             "calls_used": (judge_res or {}).get("calls_used", 0),
         },
-        "judge_agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED"),
+        "judge_agreement_status": (judge_res or {}).get("agreement_status", "NOT YET VALIDATED against human scores"),
         "error_analysis": error_analysis,
         "paired_comparisons": paired_comparisons,
     }
@@ -865,7 +865,7 @@ def build_llm_summary(
         f"date=`{llm_run_note['date']}`, settings=`temperature=0.0, min_interval_s={min_interval_s}, max_retries={max_retries}`, "
         f"calls_used=`{total_calls}`, total_tokens=`{total_tokens:,}`, cost=`${total_cost:.6f}`.",
         "",
-        f"- **Judge Validation Status:** **{(judge_res or {}).get('agreement_status', 'NOT YET VALIDATED')}** — {(judge_res or {}).get('agreement_note', '')}",
+        f"- **Judge Validation Status:** **{(judge_res or {}).get('agreement_status', 'NOT YET VALIDATED against human scores')}** — {(judge_res or {}).get('agreement_note', '')}",
         f"- **Rate Limits Hit:** {rate_limit_hits if rate_limit_hits else 'None'}",
         "",
         "## Headline Comparison (95% Bootstrap CIs)",
@@ -895,7 +895,7 @@ def build_llm_summary(
                 "",
                 f"- **Faithfulness (1–5):** {format_ci(jf) if jf else '—'}",
                 f"- **Relevance (1–5):** {format_ci(jr) if jr else '—'}",
-                f"- **Human Agreement:** **NOT YET VALIDATED** (fill `data/hand_scores_template.csv`)",
+                f"- **Human Agreement:** **{(judge_res or {}).get('agreement_status', 'NOT YET VALIDATED against human scores')}** (template kept at `data/hand_scores_template.csv`)",
             ]
         )
 
@@ -971,7 +971,7 @@ def _write_updated_headline(summary, out_dir="results"):
     headline_rows.append(
         {
             "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
-            "status": f"{j['status']} — Agreement {j['agreement_status']}",
+            "status": f"{j['status']} — {j['agreement_status']}",
             "note": j["agreement_note"],
         }
     )
