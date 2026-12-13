@@ -45,3 +45,16 @@
   background-color: rgba(234, 179, 8, 0.28);
   color: #fef08a;
 }
+
+.answer-highlight {
+  background-color: rgba(79, 70, 229, 0.12);
+  color: #312e81;
+  padding: 0.02rem 0.28rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+}
+
+.dark .answer-highlight {
+  background-color: rgba(99, 102, 241, 0.28);
+  color: #e0e7ff;
+}

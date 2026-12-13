@@ -14,13 +14,13 @@ from typing import Literal, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from src.guard import check_user_question
 from src.doc_gaps import compute_document_gaps
-from src.pipeline import RAG
+from src.pipeline import RAG, resolve_followup_query
 from src.review_feedback import load_feedback, summarize_feedback
 
 logging.basicConfig(
@@ -174,6 +174,7 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=500)
     topic: Optional[str] = Field(default=None, max_length=64)
     batch: Optional[str] = Field(default=None, max_length=32)
+    history: list[dict] = Field(default_factory=list)
 
 
 class SourceOut(BaseModel):
@@ -273,6 +274,9 @@ class AskResponse(BaseModel):
     freshness: FreshnessOut = Field(default_factory=FreshnessOut)
     confidence: ConfidenceOut = Field(default_factory=ConfidenceOut)
     calendar_events: list[dict] = Field(default_factory=list)
+    no_answer_help: Optional[dict] = None
+    followup_suggestions: list[str] = Field(default_factory=list)
+    resolved_query: Optional[str] = None
     context: list[ContextChunkOut]
     latency_ms: float
     request_id: str
@@ -288,8 +292,7 @@ class FeedbackRequest(BaseModel):
     abstained: Optional[bool] = None
 
 
-@app.post("/ask", response_model=AskResponse, dependencies=[Depends(enforce_rate_limit)])
-def ask(payload: AskRequest):
+def _run_ask_pipeline(payload: AskRequest) -> AskResponse:
     question = payload.question.strip()
     ok, reason = check_user_question(question)
     if not ok:
@@ -297,11 +300,16 @@ def ask(payload: AskRequest):
         status = 422 if reason == "Question must not be empty." else 400
         raise HTTPException(status_code=status, detail=reason)
 
+    last_turn = payload.history[-1] if payload.history and isinstance(payload.history[-1], dict) else {}
+    eff_topic = payload.topic if payload.topic is not None else last_turn.get("topic")
+    eff_batch = payload.batch if payload.batch is not None else last_turn.get("batch")
+    eff_query = resolve_followup_query(question, payload.history)
+
     out = rag.ask(
-        question,
-        topic=payload.topic,
-        batch=payload.batch,
-        require_batch_when_specific=(payload.batch is None),
+        eff_query,
+        topic=eff_topic,
+        batch=eff_batch,
+        require_batch_when_specific=(eff_batch is None),
     )
     request_id = out["request_id"]
     latency_ms = out["latency"]
@@ -338,8 +346,8 @@ def ask(payload: AskRequest):
     logger.info(
         "request_id=%s topic=%s batch=%s abstained=%s needs_batch=%s latency_ms=%.1f question=%r",
         request_id,
-        payload.topic or "All",
-        payload.batch or "None",
+        eff_topic or "All",
+        eff_batch or "None",
         out["abstained"],
         out.get("needs_batch", False),
         latency_ms,
@@ -364,9 +372,39 @@ def ask(payload: AskRequest):
         freshness=freshness,
         confidence=confidence,
         calendar_events=out.get("calendar_events", []),
+        no_answer_help=out.get("no_answer_help"),
+        followup_suggestions=out.get("followup_suggestions", []),
+        resolved_query=eff_query if eff_query != question else None,
         context=context,
         latency_ms=latency_ms,
         request_id=request_id,
+    )
+
+
+@app.post("/ask", response_model=AskResponse, dependencies=[Depends(enforce_rate_limit)])
+def ask(payload: AskRequest):
+    return _run_ask_pipeline(payload)
+
+
+@app.post("/ask/stream", dependencies=[Depends(enforce_rate_limit)])
+def ask_stream(payload: AskRequest):
+    resp = _run_ask_pipeline(payload)
+
+    def _event_stream():
+        yield f"event: status\ndata: {json.dumps({'status': 'retrieving'})}\n\n"
+        words = resp.answer.split(" ")
+        chunk_size = max(1, len(words) // 16)
+        for idx in range(0, len(words), chunk_size):
+            piece = " ".join(words[idx : idx + chunk_size])
+            if idx + chunk_size < len(words):
+                piece += " "
+            yield f"event: token\ndata: {json.dumps({'token': piece})}\n\n"
+        yield f"event: done\ndata: {json.dumps(resp.model_dump())}\n\n"
+
+    return StreamingResponse(
+        _event_stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 
@@ -396,6 +434,17 @@ def _read_json_if_exists(filename: str):
         return None
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+@app.get("/privacy")
+def privacy():
+    return {
+        "stores_personal_data": False,
+        "uses_cookies": False,
+        "offline_default": os.getenv("RAG_OFFLINE", "1").strip().lower() in ("1", "true", "yes"),
+        "feedback_policy": "Optional thumbs-up/down feedback stores question, topic, rating, and comment with no IP address, email, or user account.",
+        "disclaimer": "Unofficial student project. Not affiliated with SRMIST. Confirm critical rules with official SRMIST offices.",
+    }
 
 
 @app.get("/health")

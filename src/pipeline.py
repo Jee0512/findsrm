@@ -65,6 +65,95 @@ def query_mentions_batch(query):
     return m.group(1) if m else None
 
 
+FOLLOWUP_HINT_RE = re.compile(
+    r"^(?:and|what about|how about|for|in|also|what if)\b|\b(?:it|that|this|those|them|same)\b",
+    re.IGNORECASE,
+)
+
+
+def resolve_followup_query(question, history=None):
+    """Expand elliptical follow-up questions with key context from prior conversation turn."""
+    q = (question or "").strip()
+    if not q or not history:
+        return q
+    last = history[-1] if isinstance(history[-1], dict) else {}
+    prev_q = (last.get("question") or "").strip()
+    if not prev_q or prev_q.lower() == q.lower():
+        return q
+    words = q.split()
+    if len(words) <= 6 or FOLLOWUP_HINT_RE.search(q):
+        q_low = q.lower()
+        extras = [
+            w
+            for w in re.findall(r"[A-Za-z0-9-]+", prev_q)
+            if len(w) >= 4 and w.lower() not in q_low and w.lower() not in {"what", "when", "which", "where", "does", "about", "many", "from", "with", "that", "this", "according", "srmist"}
+        ]
+        if extras:
+            return f"{q} ({' '.join(extras[:6])})"
+    return q
+
+
+def build_no_answer_help(query, rag=None):
+    """Provide helpful nearest topics, suggested indexed questions, and office routing on abstention."""
+    q_low = (query or "").lower()
+    if any(w in q_low for w in ("hostel", "curfew", "mess", "room", "warden", "boarding")):
+        office = "Student Affairs / Hostel Administration Office (check official contacts at https://www.srmist.edu.in)"
+    elif any(w in q_low for w in ("fee", "tuition", "scholarship", "loan", "bank", "refund", "fine")):
+        office = "Admissions / Finance & Accounts Office (check official portal at https://www.srmist.edu.in)"
+    elif any(w in q_low for w in ("placement", "package", "recruit", "company", "career", "job")):
+        office = "Career Centre / Placement Cell (check https://www.srmist.edu.in/career-centre/)"
+    elif any(w in q_low for w in ("exam", "hall ticket", "revaluation", "retotal", "grade", "marks", "arrears", "supplementary")):
+        office = "Office of the Controller of Examinations (CoE) — verify via https://www.srmist.edu.in"
+    else:
+        office = "Faculty Dean / Department Academic Office (or Student Helpdesk at https://www.srmist.edu.in)"
+
+    topics = [t for t in (rag.topics() if rag else ["All", "Academics", "Exams"]) if t != "All"]
+    suggestions = [
+        ("Academics", "What is the minimum attendance required to write the end semester exam?"),
+        ("Exams", "Within how many days can students apply for Review, Revaluation, and Retotaling?"),
+        ("Academics", "When do Semester 1 classes and University Theory Exams commence in FSH Academic Calendar 2025-2026?"),
+        ("Exams", "What should a student do if they lost their examination hall ticket?"),
+    ]
+    if "exam" in q_low or "mark" in q_low or "grade" in q_low:
+        nearest = [t for t in ("Exams", "Academics") if t in topics] or topics
+        ranked_sugg = sorted(suggestions, key=lambda x: 0 if x[0] == "Exams" else 1)
+    else:
+        nearest = [t for t in ("Academics", "Exams") if t in topics] or topics
+        ranked_sugg = suggestions
+
+    return {
+        "nearest_topics": nearest,
+        "suggested_questions": [q for _, q in ranked_sugg[:3]],
+        "contact_office": office,
+    }
+
+
+def build_followup_suggestions(query, ctx):
+    """Suggest 2-3 natural follow-up questions based on retrieved topic/document."""
+    docs_text = " ".join((c.doc + " " + c.topic) for c in (ctx or [])).lower()
+    q_low = (query or "").lower()
+    pool = []
+    if "calendar" in docs_text or "semester" in q_low:
+        pool = [
+            "What is the Last Working Day for Semester 4?",
+            "When do Semester 3 classes commence for II Year PG?",
+            "What are the Internal Assessment dates in Semester 1?",
+        ]
+    elif "examination" in docs_text or "exam" in q_low or "hall ticket" in q_low:
+        pool = [
+            "What is the maximum condonation percentage allowed?",
+            "Within how many days can students apply for revaluation?",
+            "What is the punishment for malpractice in examinations?",
+        ]
+    else:
+        pool = [
+            "What is the summer internship duration requirement for MCA?",
+            "How are CLA-1 through CLA-4 internal assessments weighted?",
+            "What happens if a candidate is found ineligible before the exam?",
+        ]
+    return [s for s in pool if s.lower() != q_low][:3]
+
+
 class RAG:
     def __init__(self, docs_dir="data/docs", include_samples=False, sample_dir="data/sample_docs", llm_client=None, **cfg):
         self.docs_dir = docs_dir
@@ -280,6 +369,8 @@ class RAG:
                 freshness=assess_freshness([]),
                 confidence=conf,
                 calendar_events=[],
+                no_answer_help=build_no_answer_help(query, self),
+                followup_suggestions=[],
                 context=ctx,
                 retrieved_context=ctx,
                 latency=latency_ms,
@@ -325,6 +416,8 @@ class RAG:
                 freshness=assess_freshness([]),
                 confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
                 calendar_events=[],
+                no_answer_help=None,
+                followup_suggestions=[],
                 context=[],
                 retrieved_context=ctx,
                 latency=latency_ms,
@@ -374,6 +467,8 @@ class RAG:
                     freshness=assess_freshness([]),
                     confidence=calibrate_confidence(top_cov, top_rerank, has_conflict=False, abstained=True),
                     calendar_events=[],
+                    no_answer_help=build_no_answer_help(query, self),
+                    followup_suggestions=[],
                     context=ctx,
                     retrieved_context=ctx,
                     latency=latency_ms,
@@ -401,6 +496,8 @@ class RAG:
                 freshness=assess_freshness(used_ctx),
                 confidence=conf,
                 calendar_events=cal_events,
+                no_answer_help=None,
+                followup_suggestions=build_followup_suggestions(query, used_ctx),
                 context=used_ctx,
                 retrieved_context=ctx,
                 latency=latency_ms,
@@ -440,6 +537,8 @@ class RAG:
             freshness=assess_freshness(cited_ctx),
             confidence=conf,
             calendar_events=cal_events,
+            no_answer_help=None,
+            followup_suggestions=build_followup_suggestions(query, cited_ctx),
             context=out_ctx,
             retrieved_context=ctx,
             latency=latency_ms,

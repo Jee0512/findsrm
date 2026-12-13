@@ -38,6 +38,9 @@
   let selectedBatch = "";
   let lastQuestion = "";
   let isBusy = false;
+  let chatHistory = [];
+  let activeAbort = null;
+  let stopRequested = false;
   let activeTab = "chat";
   let evalLoaded = false;
   let evalCache = null;
@@ -56,6 +59,7 @@
   const formEl = document.getElementById("ask-form");
   const inputEl = document.getElementById("question-input");
   const sendBtnEl = document.getElementById("send-btn");
+  const stopBtnEl = document.getElementById("stop-btn");
   const newChatBtnEl = document.getElementById("new-chat-btn");
   const themeToggleEl = document.getElementById("theme-toggle");
   const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
@@ -152,7 +156,13 @@
   }
 
   function formatAnswerWithCitationBadges(text) {
-    return escapeHtml(text).replace(
+    let html = escapeHtml(text);
+    // Highlight concrete policy numbers, percentages, and calendar dates cleanly
+    html = html.replace(
+      /\b(\d{1,2}\/\d{1,2}\/\d{4}|\d+(?:\.\d+)?%|\d+\s+(?:days?|weeks?|months?|years?|semesters?|credits?|marks?|hours?|minutes?))\b/gi,
+      '<mark class="answer-highlight">$1</mark>'
+    );
+    return html.replace(
       /\[(\d+)\]/g,
       '<sup class="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200 text-[10px] font-bold">[$1]</sup>'
     );
@@ -165,10 +175,16 @@
   }
 
   function resetChat() {
+    if (activeAbort) activeAbort.abort();
+    stopRequested = true;
+    chatHistory = [];
     chatLogEl.innerHTML = "";
     chatLogEl.classList.add("hidden");
     landingEl.classList.remove("hidden");
     newChatBtnEl.classList.add("hidden");
+    if (stopBtnEl) stopBtnEl.classList.add("hidden");
+    isBusy = false;
+    sendBtnEl.disabled = false;
     inputEl.value = "";
     inputEl.focus();
   }
@@ -203,13 +219,19 @@
     const wrap = document.createElement("div");
     wrap.className = "flex justify-start";
     wrap.innerHTML = `
-      <div class="rounded-2xl rounded-bl-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-sm flex items-center gap-2.5">
-        <div class="flex items-center gap-1" aria-hidden="true">
+      <div role="status" aria-live="polite" aria-label="Searching public documents" class="skeleton-loader w-full sm:max-w-[80%] rounded-2xl rounded-bl-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-2.5 animate-pulse">
+        <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-indigo-500 dot-1"></span>
           <span class="w-2 h-2 rounded-full bg-indigo-500 dot-2"></span>
           <span class="w-2 h-2 rounded-full bg-indigo-500 dot-3"></span>
+          <span class="text-xs font-medium text-slate-600 dark:text-slate-300">Searching public SRMIST documents...</span>
         </div>
-        <span class="text-xs text-slate-500 dark:text-slate-400">Searching public documents...</span>
+        <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-11/12"></div>
+        <div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-3/4"></div>
+        <div class="flex gap-2 pt-1">
+          <div class="h-5 bg-slate-200 dark:bg-slate-800 rounded-md w-28"></div>
+          <div class="h-5 bg-slate-200 dark:bg-slate-800 rounded-md w-24"></div>
+        </div>
       </div>
     `;
     chatLogEl.appendChild(wrap);
@@ -225,24 +247,41 @@
       targetEl.textContent = "";
 
       const timer = setInterval(() => {
+        if (stopRequested) {
+          clearInterval(timer);
+          if (!targetEl.textContent.trim()) {
+            targetEl.textContent = fullText.slice(0, Math.min(80, fullText.length));
+          }
+          targetEl.textContent = `${targetEl.textContent.trim()} [stopped]`;
+          resolve(true);
+          return;
+        }
         const chunk = words.slice(idx, idx + step).join("");
         targetEl.textContent += chunk;
         idx += step;
         if (idx >= words.length) {
           clearInterval(timer);
           targetEl.textContent = fullText;
-          resolve();
+          resolve(false);
         }
       }, 22);
     });
   }
 
-  async function sendFeedback(requestId, rating, comment, statusEl) {
+  async function sendFeedback(requestId, rating, comment, statusEl, meta = {}) {
     try {
       const res = await fetch("/feedback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ request_id: requestId, rating, comment: comment || null }),
+        body: JSON.stringify({
+          request_id: requestId,
+          rating,
+          comment: comment || null,
+          question: meta.question || null,
+          topic: meta.topic || null,
+          batch: meta.batch || null,
+          abstained: typeof meta.abstained === "boolean" ? meta.abstained : null,
+        }),
       });
       if (!res.ok) throw new Error("Feedback failed");
       statusEl.textContent = rating === "up" ? "Thanks for the feedback!" : "Feedback recorded. Thank you!";
@@ -253,7 +292,8 @@
     }
   }
 
-  async function appendAssistantCard(data) {
+  async function appendAssistantCard(data, questionText = "", options = {}) {
+    const { alreadyStreamed = false, wasStopped = false } = options;
     const wrap = document.createElement("div");
     wrap.className = "flex justify-start";
 
@@ -269,6 +309,14 @@
       card.appendChild(badge);
     }
 
+    if (data.resolved_query) {
+      const ctxBadge = document.createElement("div");
+      ctxBadge.className =
+        "text-[11px] font-medium text-indigo-700 dark:text-indigo-300 bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-900/60 rounded-lg px-2.5 py-1";
+      ctxBadge.textContent = `Follow-up context applied: ${data.resolved_query}`;
+      card.appendChild(ctxBadge);
+    }
+
     if (data.needs_batch) {
       const badge = document.createElement("div");
       badge.className =
@@ -278,8 +326,58 @@
     }
 
     const answerP = document.createElement("p");
-    answerP.className = "text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line";
+    answerP.className = "answer-text text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line";
     card.appendChild(answerP);
+
+    if (data.abstained && data.no_answer_help) {
+      const nh = data.no_answer_help;
+      const helpBox = document.createElement("div");
+      helpBox.className =
+        "no-answer-help rounded-xl border border-amber-200 dark:border-amber-800/80 bg-amber-50/60 dark:bg-amber-950/30 p-3 space-y-2 text-xs";
+      const topicBtnsHtml = (nh.nearest_topics || [])
+        .map((t) => `<button type="button" data-help-topic="${escapeHtml(t)}" class="px-2.5 py-1 rounded-full bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-slate-800 dark:text-slate-100 font-medium hover:border-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">${escapeHtml(t)}</button>`)
+        .join("");
+      const suggBtnsHtml = (nh.suggested_questions || [])
+        .map((sq) => `<button type="button" data-help-q="${escapeHtml(sq)}" class="text-left w-full px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">${escapeHtml(sq)}</button>`)
+        .join("");
+      helpBox.innerHTML = `
+        <div class="font-semibold text-amber-950 dark:text-amber-200">Where to check next</div>
+        <p class="text-slate-700 dark:text-slate-200"><span class="font-medium">Official office:</span> ${escapeHtml(nh.contact_office || "")}</p>
+        ${topicBtnsHtml ? `<div class="flex flex-wrap items-center gap-1.5"><span class="font-medium text-slate-700 dark:text-slate-300">Nearest indexed topics:</span>${topicBtnsHtml}</div>` : ""}
+        ${suggBtnsHtml ? `<div class="space-y-1"><div class="font-medium text-slate-700 dark:text-slate-300">Try a related covered question:</div><div class="grid grid-cols-1 gap-1.5">${suggBtnsHtml}</div></div>` : ""}
+      `;
+      helpBox.querySelectorAll("[data-help-topic]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedTopic = btn.dataset.helpTopic;
+          renderTopics(DEFAULT_TOPICS);
+        });
+      });
+      helpBox.querySelectorAll("[data-help-q]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (!isBusy) submitQuestion(btn.dataset.helpQ);
+        });
+      });
+      card.appendChild(helpBox);
+    }
+
+    if (data.calendar_events && data.calendar_events.length > 0) {
+      const calBox = document.createElement("div");
+      calBox.className = "calendar-card rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/40 dark:bg-slate-950/60 p-3 overflow-x-auto";
+      const calRows = data.calendar_events
+        .map(
+          (ev) => `<tr class="border-t border-indigo-100 dark:border-slate-800">
+            <td class="py-1.5 pr-2 font-medium text-slate-800 dark:text-slate-100">${escapeHtml(ev.programs || "")} (Sem ${escapeHtml(ev.sem || "")})</td>
+            <td class="py-1.5 px-2 whitespace-nowrap">${escapeHtml(ev.classes_commencement || "—")}</td>
+            <td class="py-1.5 px-2 whitespace-nowrap">${escapeHtml(ev.model_exam || "—")}</td>
+            <td class="py-1.5 px-2 whitespace-nowrap">${escapeHtml(ev.last_working_day || "—")}</td>
+            <td class="py-1.5 pl-2 whitespace-nowrap font-semibold text-indigo-700 dark:text-indigo-300">${escapeHtml(ev.univ_theory_exam || "—")}</td>
+          </tr>`
+        )
+        .join("");
+      calBox.innerHTML = `<div class="text-[11px] font-semibold uppercase tracking-wide text-indigo-800 dark:text-indigo-300 mb-1.5">Structured Calendar Schedule</div>
+        <table class="w-full text-xs"><thead class="text-left text-slate-600 dark:text-slate-300"><tr><th class="pb-1 pr-2">Programme / Sem</th><th class="pb-1 px-2">Classes</th><th class="pb-1 px-2">Model Exam</th><th class="pb-1 px-2">Last Working Day</th><th class="pb-1 pl-2">Theory Exam</th></tr></thead><tbody>${calRows}</tbody></table>`;
+      card.appendChild(calBox);
+    }
 
     if (data.needs_batch) {
       const batchRow = document.createElement("div");
@@ -533,11 +631,18 @@
     downBox.appendChild(downInput);
     downBox.appendChild(downSubmit);
 
+    const fbMeta = {
+      question: questionText || lastQuestion,
+      topic: selectedTopic !== "All" ? selectedTopic : null,
+      batch: selectedBatch || null,
+      abstained: Boolean(data.abstained),
+    };
+
     upBtn.addEventListener("click", () => {
       upBtn.disabled = true;
       downBtn.disabled = true;
       downBox.classList.add("hidden");
-      sendFeedback(data.request_id, "up", null, fbStatus);
+      sendFeedback(data.request_id, "up", null, fbStatus, fbMeta);
     });
 
     downBtn.addEventListener("click", () => {
@@ -551,7 +656,7 @@
       downBtn.disabled = true;
       downSubmit.disabled = true;
       downBox.classList.add("hidden");
-      sendFeedback(data.request_id, "down", downInput.value.trim(), fbStatus);
+      sendFeedback(data.request_id, "down", downInput.value.trim(), fbStatus, fbMeta);
     });
 
     fbActions.appendChild(upBtn);
@@ -561,27 +666,75 @@
     fbBar.appendChild(downBox);
     detailsWrap.appendChild(fbBar);
 
+    if (!data.abstained && data.followup_suggestions && data.followup_suggestions.length > 0) {
+      const fupWrap = document.createElement("div");
+      fupWrap.className = "pt-1 flex flex-wrap items-center gap-1.5";
+      const lbl = document.createElement("span");
+      lbl.className = "text-[11px] font-medium text-slate-600 dark:text-slate-300";
+      lbl.textContent = "Follow up:";
+      fupWrap.appendChild(lbl);
+      data.followup_suggestions.forEach((sq) => {
+        const fBtn = document.createElement("button");
+        fBtn.type = "button";
+        fBtn.className =
+          "px-2.5 py-1 rounded-full text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition";
+        fBtn.textContent = sq;
+        fBtn.addEventListener("click", () => {
+          if (!isBusy) submitQuestion(sq);
+        });
+        fupWrap.appendChild(fBtn);
+      });
+      detailsWrap.appendChild(fupWrap);
+    }
+
     card.appendChild(detailsWrap);
     wrap.appendChild(card);
     chatLogEl.appendChild(wrap);
     scrollToBottom();
 
-    await streamReveal(answerP, data.answer);
-    answerP.innerHTML = formatAnswerWithCitationBadges(data.answer);
+    if (alreadyStreamed) {
+      answerP.innerHTML = wasStopped
+        ? `${formatAnswerWithCitationBadges(data.answer)} <span class="text-xs text-rose-600 dark:text-rose-400 font-medium">[stopped]</span>`
+        : formatAnswerWithCitationBadges(data.answer);
+    } else {
+      const stoppedEarly = await streamReveal(answerP, data.answer);
+      answerP.innerHTML = stoppedEarly
+        ? `${escapeHtml(answerP.textContent)}`
+        : formatAnswerWithCitationBadges(data.answer);
+    }
     detailsWrap.classList.remove("opacity-0");
     scrollToBottom();
   }
 
-  function appendErrorCard(message) {
+  function appendErrorCard(message, retryQuestion = "") {
     const wrap = document.createElement("div");
     wrap.className = "flex justify-start";
-    wrap.innerHTML = `
-      <div class="rounded-2xl rounded-bl-sm border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/60 px-4 py-3 text-sm text-rose-800 dark:text-rose-200">
-        ${escapeHtml(message)}
-      </div>
-    `;
+    const card = document.createElement("div");
+    card.className = "rounded-2xl rounded-bl-sm border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/60 px-4 py-3 text-sm text-rose-800 dark:text-rose-200 flex flex-wrap items-center gap-3";
+    const msgSpan = document.createElement("span");
+    msgSpan.textContent = message;
+    card.appendChild(msgSpan);
+    if (retryQuestion) {
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className =
+        "px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500";
+      retryBtn.textContent = "Retry";
+      retryBtn.addEventListener("click", () => {
+        if (!isBusy) submitQuestion(retryQuestion);
+      });
+      card.appendChild(retryBtn);
+    }
+    wrap.appendChild(card);
     chatLogEl.appendChild(wrap);
     scrollToBottom();
+  }
+
+  function stopGeneration() {
+    stopRequested = true;
+    if (activeAbort) {
+      activeAbort.abort();
+    }
   }
 
   async function submitQuestion(rawQuestion) {
@@ -590,38 +743,118 @@
 
     lastQuestion = question;
     isBusy = true;
+    stopRequested = false;
+    activeAbort = new AbortController();
     sendBtnEl.disabled = true;
+    if (stopBtnEl) stopBtnEl.classList.remove("hidden");
     inputEl.value = "";
     showChatMode();
     appendUserBubble(question);
     const typingEl = appendTypingIndicator();
 
+    const payload = {
+      question,
+      history: chatHistory.slice(-4),
+    };
+    if (selectedTopic && selectedTopic !== "All") {
+      payload.topic = selectedTopic;
+    }
+    if (selectedBatch) {
+      payload.batch = selectedBatch;
+    }
+
     try {
-      const payload = { question };
-      if (selectedTopic && selectedTopic !== "All") {
-        payload.topic = selectedTopic;
-      }
-      if (selectedBatch) {
-        payload.batch = selectedBatch;
-      }
-      const res = await fetch("/ask", {
+      const res = await fetch("/ask/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
+        signal: activeAbort.signal,
       });
-      const body = await res.json();
-      typingEl.remove();
+
       if (!res.ok) {
-        appendErrorCard(body.detail || "Something went wrong while fetching the answer.");
-      } else {
-        await appendAssistantCard(body);
+        const errBody = await res.json().catch(() => ({}));
+        typingEl.remove();
+        appendErrorCard(errBody.detail || "Something went wrong while fetching the answer.", question);
+        return;
       }
-    } catch {
+
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("text/event-stream") && res.body && res.body.getReader) {
+        typingEl.remove();
+        const streamWrap = document.createElement("div");
+        streamWrap.className = "flex justify-start";
+        const streamCard = document.createElement("article");
+        streamCard.className =
+          "w-full sm:max-w-[90%] rounded-2xl rounded-bl-sm border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm";
+        const liveP = document.createElement("p");
+        liveP.className = "answer-text text-sm sm:text-[15px] leading-relaxed text-slate-800 dark:text-slate-100 whitespace-pre-line";
+        streamCard.appendChild(liveP);
+        streamWrap.appendChild(streamCard);
+        chatLogEl.appendChild(streamWrap);
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let doneBody = null;
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() || "";
+          for (const frame of frames) {
+            const evMatch = frame.match(/^event:\s*(.+)$/m);
+            const dataMatch = frame.match(/^data:\s*(.+)$/m);
+            if (!dataMatch) continue;
+            const evType = evMatch ? evMatch[1].trim() : "message";
+            const parsed = JSON.parse(dataMatch[1]);
+            if (evType === "token" && parsed.token) {
+              liveP.textContent += parsed.token;
+              scrollToBottom();
+            } else if (evType === "done") {
+              doneBody = parsed;
+            }
+          }
+          if (stopRequested) {
+            reader.cancel().catch(() => {});
+            break;
+          }
+        }
+        streamWrap.remove();
+        if (doneBody) {
+          chatHistory.push({
+            question,
+            answer: doneBody.answer,
+            topic: selectedTopic !== "All" ? selectedTopic : null,
+            batch: doneBody.applied_batch || selectedBatch || null,
+          });
+          await appendAssistantCard(doneBody, question, { alreadyStreamed: true, wasStopped: stopRequested });
+        } else {
+          appendErrorCard("Generation stopped before completion.", question);
+        }
+      } else {
+        const body = await res.json();
+        typingEl.remove();
+        chatHistory.push({
+          question,
+          answer: body.answer,
+          topic: selectedTopic !== "All" ? selectedTopic : null,
+          batch: body.applied_batch || selectedBatch || null,
+        });
+        await appendAssistantCard(body, question);
+      }
+    } catch (err) {
       typingEl.remove();
-      appendErrorCard("Network error. Please make sure the FindSRM server is running.");
+      if (err && err.name === "AbortError") {
+        appendErrorCard("Answer generation stopped.", question);
+      } else {
+        appendErrorCard("Network error. Please make sure the FindSRM server is running.", question);
+      }
     } finally {
+      activeAbort = null;
       isBusy = false;
       sendBtnEl.disabled = false;
+      if (stopBtnEl) stopBtnEl.classList.add("hidden");
       inputEl.focus();
     }
   }
@@ -633,8 +866,40 @@
     });
   }
 
-  tabBtns.forEach((btn) => {
+  tabBtns.forEach((btn, idx) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = tabBtns[(idx + 1) % tabBtns.length];
+        switchTab(next.dataset.tab);
+        next.focus();
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = tabBtns[(idx - 1 + tabBtns.length) % tabBtns.length];
+        switchTab(prev.dataset.tab);
+        prev.focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        switchTab(tabBtns[0].dataset.tab);
+        tabBtns[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        const last = tabBtns[tabBtns.length - 1];
+        switchTab(last.dataset.tab);
+        last.focus();
+      }
+    });
+  });
+
+  if (stopBtnEl) {
+    stopBtnEl.addEventListener("click", stopGeneration);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && isBusy) {
+      stopGeneration();
+    }
   });
 
   formEl.addEventListener("submit", (e) => {
@@ -723,6 +988,10 @@
     const failures = data.failures;
     const robustness = data.robustness;
     const llmEval = data.llm_eval;
+    const tables = data.tables;
+    const feedbackSummary = data.feedback_summary;
+    const docGaps = data.doc_gaps;
+    const lighthouse = data.lighthouse;
 
     if (res && res.golden_counts) {
       const c = res.golden_counts;
@@ -979,6 +1248,74 @@
       </section>`;
     }
 
+    let tableExtractHtml = "";
+    if (tables && tables.row_counts_by_table) {
+      const tRows = Object.entries(tables.row_counts_by_table)
+        .map(([k, cnt]) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-1.5 pr-3 font-mono text-xs">${escapeHtml(k)}</td><td class="py-1.5 px-2 text-right">${cnt}</td></tr>`)
+        .join("");
+      tableExtractHtml = `
+      <section id="table-extract-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Structured Table Extraction (Downloaded PDFs)</h2>
+          <span class="text-xs font-medium text-emerald-800 dark:text-emerald-300">Row Acc: ${fmtMetric(tables.row_accuracy)} (${tables.total_samples} rows) &middot; Cell Acc: ${fmtMetric(tables.cell_accuracy)} (${tables.total_cells} cells)</span>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-slate-600 dark:text-slate-300"><tr><th class="pb-2 pr-3">Extracted Table</th><th class="pb-2 px-2 text-right">Rows</th></tr></thead><tbody>${tRows}</tbody></table></div>
+      </section>`;
+    }
+
+    let feedbackHtml = "";
+    if (feedbackSummary) {
+      const flagged = (feedbackSummary.flagged_items || []).slice(0, 10);
+      const flaggedRows = flagged.length
+        ? flagged
+            .map((it) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-1.5 pr-3 max-w-xs">${escapeHtml(it.question)}</td><td class="py-1.5 px-2">${escapeHtml(it.topic || "All")}</td><td class="py-1.5 px-2">${it.abstained ? "Abstained" : "Answered"}</td><td class="py-1.5 pl-2">${escapeHtml(it.comment || "—")}</td></tr>`)
+            .join("")
+        : '<tr><td colspan="4" class="py-2 text-slate-600 dark:text-slate-300">No downvoted responses logged yet.</td></tr>';
+      feedbackHtml = `
+      <section id="feedback-review-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Feedback-to-Evaluation Review (No Personal Data)</h2>
+          <span class="text-xs text-slate-600 dark:text-slate-300">Total: ${feedbackSummary.total || 0} &middot; Up: ${feedbackSummary.up || 0} &middot; Down: ${feedbackSummary.down || 0}</span>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-slate-600 dark:text-slate-300"><tr><th class="pb-2 pr-3">Flagged Question</th><th class="pb-2 px-2">Topic</th><th class="pb-2 px-2">Outcome</th><th class="pb-2 pl-2">Comment</th></tr></thead><tbody>${flaggedRows}</tbody></table></div>
+      </section>`;
+    }
+
+    let docGapsHtml = "";
+    if (docGaps) {
+      const gapRows = Object.entries(docGaps.coverage_by_topic || {})
+        .map(([topic, st]) => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-1.5 pr-3 font-medium">${escapeHtml(topic)}</td><td class="py-1.5 px-2 text-right">${st.indexed_docs}</td><td class="py-1.5 px-2 text-right">${st.missing_docs}</td><td class="py-1.5 pl-2 text-right">${st.chunks}</td></tr>`)
+        .join("");
+      const missingList = (docGaps.missing_official_docs || [])
+        .map((m) => `<li><strong>${escapeHtml(m.topic)}:</strong> <code>${escapeHtml(m.expected_file)}</code></li>`)
+        .join("");
+      docGapsHtml = `
+      <section id="doc-gaps-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Document Gap Dashboard (Manifest Coverage)</h2>
+          <span class="text-xs text-slate-600 dark:text-slate-300">Indexed: ${(docGaps.indexed_official_docs || []).length} &middot; Missing: ${(docGaps.missing_official_docs || []).length}</span>
+        </div>
+        <p class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(docGaps.privacy_note || "")}</p>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="text-left text-slate-600 dark:text-slate-300"><tr><th class="pb-2 pr-3">Topic</th><th class="pb-2 px-2 text-right">Indexed Docs</th><th class="pb-2 px-2 text-right">Missing Docs</th><th class="pb-2 pl-2 text-right">Chunks</th></tr></thead><tbody>${gapRows}</tbody></table></div>
+        ${missingList ? `<div class="text-xs text-amber-900 dark:text-amber-200 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg p-2.5"><div class="font-semibold mb-1">Awaiting Manual Download:</div><ul class="list-disc pl-5 space-y-0.5">${missingList}</ul></div>` : ""}
+      </section>`;
+    }
+
+    let lighthouseHtml = "";
+    if (lighthouse && lighthouse.categories) {
+      const catBadges = Object.entries(lighthouse.categories)
+        .map(([k, v]) => `<div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50 dark:bg-slate-950/60"><div class="text-[11px] uppercase text-slate-600 dark:text-slate-300">${escapeHtml(k)}</div><div class="text-lg font-bold text-slate-900 dark:text-white mt-0.5">${Math.round(Number(v) * 100)} / 100</div></div>`)
+        .join("");
+      lighthouseHtml = `
+      <section id="lighthouse-section" class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900 dark:text-white">Lighthouse Web Audit (${escapeHtml(lighthouse.form_factor || "mobile")})</h2>
+          <span class="text-xs text-slate-600 dark:text-slate-300">${escapeHtml(lighthouse.status || "")}</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${catBadges}</div>
+      </section>`;
+    }
+
     el.innerHTML = `
       <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1116,6 +1453,10 @@
         <div id="failures-table-wrap" class="overflow-x-auto"></div>
       </section>
       ${llmSectionHtml}
+      ${tableExtractHtml}
+      ${docGapsHtml}
+      ${feedbackHtml}
+      ${lighthouseHtml}
     `;
 
     // Render Chart.js charts
@@ -1345,7 +1686,7 @@
   async function loadEvaluationTab() {
     evalLoaded = true;
     const el = document.getElementById("eval-content");
-    el.innerHTML = '<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 text-sm text-slate-500">Loading evaluation metrics...</div>';
+    el.innerHTML = '<div role="status" aria-label="Loading evaluation metrics" class="skeleton-loader rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3 animate-pulse"><div class="h-4 bg-slate-200 dark:bg-slate-800 rounded w-1/3"></div><div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-full"></div><div class="h-3 bg-slate-200 dark:bg-slate-800 rounded w-5/6"></div></div>';
     try {
       const res = await fetch("/api/evaluation");
       if (!res.ok) throw new Error("Failed to load evaluation endpoint");
@@ -1442,7 +1783,7 @@
           <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5 list-disc pl-5">
             <li><span class="font-medium text-slate-900 dark:text-white">Document Coverage:</span> Production index currently contains verified public PDFs for MCA Academic Regulations 2020, FSH Academic Calendar 2025-2026, and the Ordinance for Examinations; Hostel, Fee, and Placement circulars await manual download.</li>
             <li><span class="font-medium text-slate-900 dark:text-white">Offline Extractive Mode:</span> By default (<code>RAG_OFFLINE=1</code>), answers extract exact sentences verbatim with zero hallucinated claims, rather than abstractive synthesis.</li>
-            <li><span class="font-medium text-slate-900 dark:text-white">LLM Evaluation Pending:</span> Strict-citation LLM answers, No-RAG baseline, and LLM-as-Judge comparisons remain marked <strong>NOT YET RUN</strong> until configured with a live API key or Ollama.</li>
+            <li><span class="font-medium text-slate-900 dark:text-white">LLM &amp; Judge Status:</span> Live <code>gemini-3.5-flash-lite</code> generation, No-RAG baseline, and 1–5 Judge scores are measured (370 calls); Judge human agreement remains marked <strong>NOT YET VALIDATED against human scores</strong>.</li>
             <li><span class="font-medium text-slate-900 dark:text-white">Unofficial Tooling:</span> Always confirm critical deadlines, fees, and eligibility rules directly with official SRMIST offices.</li>
           </ul>
         </section>
