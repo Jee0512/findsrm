@@ -15,7 +15,7 @@ from .ingest import build_chunks
 from .llm import LLMClient
 from .normalize import CorpusNormalizer
 from .rerank import cross_encoder_rerank, rerank_chunks, rerank_score
-from .retrieval import BM25, Dense, MiniLMDense, coverage, rrf
+from .retrieval import BM25, Dense, MiniLMDense, coverage, minmax_norm, rrf
 from .stats import calibrate_confidence
 
 DEFAULT = dict(
@@ -23,10 +23,14 @@ DEFAULT = dict(
     retriever="hybrid",
     rerank=True,
     top_k=3,
+    pool_size=10,
     min_coverage=0.5,
     min_score=0.2,
     seed=0,
     query_rewrite=False,
+    query_prefix="",
+    fusion_alpha=0.5,
+    include_prefix=True,
     typo_normalize=True,
     cache_dir="data/cache",
 )
@@ -170,7 +174,7 @@ class RAG:
         if docs_dir is not None:
             self.docs_dir = docs_dir
         chunk_kw = {}
-        for key in ("size", "overlap", "window", "max_words"):
+        for key in ("size", "overlap", "window", "max_words", "include_prefix"):
             if key in self.cfg and self.cfg[key] is not None:
                 chunk_kw[key] = self.cfg[key]
         self.chunks = build_chunks(
@@ -185,7 +189,7 @@ class RAG:
         self.normalizer = CorpusNormalizer(self.chunks) if self.chunks else None
         self.minilm = (
             MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
-            if self.chunks and self.cfg["retriever"] in ("minilm", "hybrid_minilm")
+            if self.chunks and self.cfg["retriever"] in ("minilm", "hybrid_minilm", "weighted_hybrid_minilm")
             else None
         )
 
@@ -207,9 +211,11 @@ class RAG:
         return sorted(years)
 
     # ---------- retrieval ----------
-    def _rank_candidates(self, query, allowed, pool=10):
+    def _rank_candidates(self, query, allowed, pool=None):
+        pool = pool or self.cfg.get("pool_size", 10)
         mode = self.cfg["retriever"]
         eff_query = rewrite_query(query) if self.cfg.get("query_rewrite") else query
+        neural_q = f"{self.cfg.get('query_prefix', '')}{eff_query}".strip()
         b = self.bm25.scores(eff_query)
         d = self.dense.scores(eff_query)
         rank = lambda s: sorted(allowed, key=lambda i: -s[i])[:pool]
@@ -220,12 +226,19 @@ class RAG:
         elif mode == "minilm":
             if self.minilm is None:
                 self.minilm = MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
-            ids = rank(self.minilm.scores(eff_query))
+            ids = rank(self.minilm.scores(neural_q))
         elif mode == "hybrid_minilm":
             if self.minilm is None:
                 self.minilm = MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
-            m = self.minilm.scores(eff_query)
+            m = self.minilm.scores(neural_q)
             ids = [i for i, _ in rrf([rank(b), rank(m)]).most_common(pool)]
+        elif mode == "weighted_hybrid_minilm":
+            if self.minilm is None:
+                self.minilm = MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
+            m = self.minilm.scores(neural_q)
+            alpha = float(self.cfg.get("fusion_alpha", 0.5))
+            blended = alpha * minmax_norm(b) + (1.0 - alpha) * minmax_norm(m)
+            ids = rank(blended)
         else:
             ids = [i for i, _ in rrf([rank(b), rank(d)]).most_common(pool)]
 
@@ -244,7 +257,7 @@ class RAG:
             eff_q, _ = self.normalizer.normalize_query(query)
         query = eff_q
         k = k or self.cfg["top_k"]
-        pool = 10
+        pool = int(self.cfg.get("pool_size", 10))
 
         if topic and topic.strip().lower() != "all":
             want = topic.strip().lower()

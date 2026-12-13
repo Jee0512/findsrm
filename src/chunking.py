@@ -111,8 +111,36 @@ def chunk_fixed(doc, text, size=60, overlap=15, meta=None, **_):
     return out
 
 
-def chunk_paragraph(doc, text, meta=None, **_):
-    """Paragraph-based chunking; tracks active heading and keeps title/section context."""
+def _pack_sentences_to_word_limit(text, max_words):
+    """Split a long paragraph into sentence-aligned segments capped near max_words."""
+    words = text.split()
+    if not max_words or len(words) <= max_words:
+        return [text]
+    segs = []
+    cur = []
+    cur_len = 0
+    for sent in sentences(text):
+        sw = sent.split()
+        if len(sw) > max_words:
+            if cur:
+                segs.append(" ".join(cur))
+                cur, cur_len = [], 0
+            for i in range(0, len(sw), max_words):
+                segs.append(" ".join(sw[i : i + max_words]))
+            continue
+        if cur and cur_len + len(sw) > max_words:
+            segs.append(" ".join(cur))
+            cur, cur_len = list(sw), len(sw)
+        else:
+            cur.extend(sw)
+            cur_len += len(sw)
+    if cur:
+        segs.append(" ".join(cur))
+    return segs or [text]
+
+
+def chunk_paragraph(doc, text, max_words=None, include_prefix=True, meta=None, **_):
+    """Paragraph-based chunking; optional max_words cap prevents dense-encoder truncation."""
     doc_title = _extract_doc_title(text, fallback=doc)
     fields = _meta_fields(doc, meta, fallback_title=doc_title)
     out, n = [], 0
@@ -128,19 +156,22 @@ def chunk_paragraph(doc, text, meta=None, **_):
             clean_body = strip_markdown_noise(b)
             if not clean_body:
                 continue
-            prefix = current_section or fields["title"]
-            chunk_text = f"{prefix}: {clean_body}" if prefix else clean_body
-            out.append(
-                Chunk(
-                    f"{doc}#{n}",
-                    doc,
-                    chunk_text,
-                    page=page_num,
-                    section_heading=prefix,
-                    **fields,
+            prefix = (current_section or fields["title"]) if include_prefix else ""
+            prefix_words = len(prefix.split()) + 1 if prefix else 0
+            body_budget = max(40, int(max_words) - prefix_words) if max_words else None
+            for part in _pack_sentences_to_word_limit(clean_body, body_budget):
+                chunk_text = f"{prefix}: {part}" if prefix else part
+                out.append(
+                    Chunk(
+                        f"{doc}#{n}",
+                        doc,
+                        chunk_text,
+                        page=page_num,
+                        section_heading=current_section or fields["title"],
+                        **fields,
+                    )
                 )
-            )
-            n += 1
+                n += 1
     return out
 
 

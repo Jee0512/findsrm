@@ -115,6 +115,17 @@ class MiniLMDense:
         return (self.M @ q.T).ravel()
 
 
+def minmax_norm(scores):
+    """Scale a score sequence linearly into [0.0, 1.0] without dividing by zero."""
+    arr = np.asarray(scores, dtype=float)
+    if len(arr) == 0:
+        return arr
+    lo, hi = float(arr.min()), float(arr.max())
+    if hi - lo <= 1e-12:
+        return np.zeros_like(arr, dtype=float)
+    return (arr - lo) / (hi - lo)
+
+
 def rrf(rankings, k=60):
     """Reciprocal Rank Fusion: merges several ranked lists into one."""
     fused = Counter()

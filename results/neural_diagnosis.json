@@ -1,0 +1,1222 @@
+{
+  "updated_at": "2026-12-13 14:58:32 UTC",
+  "seed": 42,
+  "split": {
+    "tune_total": 43,
+    "held_out_total": 43
+  },
+  "truncation_audit": {
+    "model_name": "all-MiniLM-L6-v2",
+    "max_seq_length": 256,
+    "unsplit_chunks": 84,
+    "unsplit_truncated_count": 69,
+    "unsplit_truncated_pct": 82.1,
+    "unsplit_max_tokens": 438,
+    "capped150_chunks": 172,
+    "capped150_truncated_count": 1,
+    "capped150_truncated_pct": 0.6,
+    "capped150_max_tokens": 326
+  },
+  "tune_results": [
+    {
+      "name": "baseline: MiniLM + heuristic (unsplit)",
+      "config": {
+        "retriever": "minilm",
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.8056,
+        "mrr": 0.7778,
+        "answer_acc": 0.7222,
+        "citation_acc": 0.7222,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8877,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 44.6087,
+        "p50_ms": 40.12,
+        "p95_ms": 67.33,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.8056,
+          "low": 0.6667,
+          "high": 0.9167,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.7778,
+          "low": 0.6389,
+          "high": 0.9028,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.7222,
+          "low": 0.5833,
+          "high": 0.8611,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.7222,
+          "low": 0.5556,
+          "high": 0.8611,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8877,
+          "low": 0.7765,
+          "high": 0.9716,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.7442,
+          "low": 0.6047,
+          "high": 0.8605,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "baseline: MiniLM + CrossEncoder (unsplit)",
+      "config": {
+        "retriever": "minilm",
+        "rerank": "cross_encoder"
+      },
+      "metrics": {
+        "recall_at_k": 0.75,
+        "mrr": 0.7454,
+        "answer_acc": 0.6944,
+        "citation_acc": 0.6944,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8889,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 824.3761,
+        "p50_ms": 723.75,
+        "p95_ms": 1342.46,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.75,
+          "low": 0.6111,
+          "high": 0.8889,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.7454,
+          "low": 0.6111,
+          "high": 0.8704,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.6944,
+          "low": 0.5278,
+          "high": 0.8333,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.6944,
+          "low": 0.5278,
+          "high": 0.8333,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8889,
+          "low": 0.7778,
+          "high": 0.9722,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.7209,
+          "low": 0.5814,
+          "high": 0.8605,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "truncation_fix: max_words=150 + keep_prefix",
+      "config": {
+        "retriever": "minilm",
+        "max_words": 150,
+        "include_prefix": true,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.75,
+        "mrr": 0.7361,
+        "answer_acc": 0.7222,
+        "citation_acc": 0.6944,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8043,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 40.3218,
+        "p50_ms": 32.33,
+        "p95_ms": 65.06,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.75,
+          "low": 0.6111,
+          "high": 0.8889,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.7361,
+          "low": 0.5833,
+          "high": 0.875,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.7222,
+          "low": 0.5833,
+          "high": 0.8611,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.6944,
+          "low": 0.5278,
+          "high": 0.8333,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8043,
+          "low": 0.6661,
+          "high": 0.9161,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.7209,
+          "low": 0.5814,
+          "high": 0.8605,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "truncation_fix + no_prefix (abstain impact)",
+      "config": {
+        "retriever": "minilm",
+        "max_words": 150,
+        "include_prefix": false,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.75,
+        "mrr": 0.7361,
+        "answer_acc": 0.2222,
+        "citation_acc": 0.2222,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.2772,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 37.899,
+        "p50_ms": 32.11,
+        "p95_ms": 65.67,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.75,
+          "low": 0.6111,
+          "high": 0.8889,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.7361,
+          "low": 0.5833,
+          "high": 0.8615,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.2222,
+          "low": 0.0833,
+          "high": 0.3611,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.2222,
+          "low": 0.1111,
+          "high": 0.3611,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.2772,
+          "low": 0.1389,
+          "high": 0.4426,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.3023,
+          "low": 0.1628,
+          "high": 0.4419,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "truncation_fix + pool=25 + top_k=5",
+      "config": {
+        "retriever": "minilm",
+        "max_words": 150,
+        "include_prefix": true,
+        "pool_size": 25,
+        "top_k": 5,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9167,
+        "mrr": 0.8472,
+        "answer_acc": 0.8333,
+        "citation_acc": 0.8056,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8883,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 49.9084,
+        "p50_ms": 41.89,
+        "p95_ms": 82.08,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9167,
+          "low": 0.8056,
+          "high": 1.0,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.8472,
+          "low": 0.7361,
+          "high": 0.9444,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.8333,
+          "low": 0.6944,
+          "high": 0.9444,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.8056,
+          "low": 0.6667,
+          "high": 0.9167,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8883,
+          "low": 0.7778,
+          "high": 0.9722,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.814,
+          "low": 0.6977,
+          "high": 0.9302,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "truncation_fix + query_prefix",
+      "config": {
+        "retriever": "minilm",
+        "max_words": 150,
+        "include_prefix": true,
+        "query_prefix": "Represent this question for retrieving university rules: ",
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.75,
+        "mrr": 0.7222,
+        "answer_acc": 0.7222,
+        "citation_acc": 0.6944,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8043,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 43.0003,
+        "p50_ms": 37.65,
+        "p95_ms": 72.09,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.75,
+          "low": 0.6111,
+          "high": 0.8889,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.7222,
+          "low": 0.5833,
+          "high": 0.8611,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.7222,
+          "low": 0.5833,
+          "high": 0.8611,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.6944,
+          "low": 0.5278,
+          "high": 0.8333,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8043,
+          "low": 0.6661,
+          "high": 0.9161,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.7209,
+          "low": 0.5814,
+          "high": 0.8605,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "hybrid_minilm (RRF) + unsplit",
+      "config": {
+        "retriever": "hybrid_minilm",
+        "pool_size": 20,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9444,
+        "mrr": 0.875,
+        "answer_acc": 0.8611,
+        "citation_acc": 0.8611,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.9432,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 50.4502,
+        "p50_ms": 44.62,
+        "p95_ms": 88.04,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9444,
+          "low": 0.8611,
+          "high": 1.0,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.875,
+          "low": 0.7917,
+          "high": 0.9444,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.8611,
+          "low": 0.75,
+          "high": 0.9722,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.8611,
+          "low": 0.7222,
+          "high": 0.9722,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.9432,
+          "low": 0.8599,
+          "high": 0.9994,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.8605,
+          "low": 0.7442,
+          "high": 0.9535,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "weighted_minilm (alpha=0.50) + max_words=150",
+      "config": {
+        "retriever": "weighted_hybrid_minilm",
+        "fusion_alpha": 0.5,
+        "max_words": 150,
+        "include_prefix": true,
+        "pool_size": 20,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9167,
+        "mrr": 0.8333,
+        "answer_acc": 0.8333,
+        "citation_acc": 0.8056,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8877,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 41.8196,
+        "p50_ms": 33.67,
+        "p95_ms": 73.98,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9167,
+          "low": 0.8056,
+          "high": 1.0,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.8333,
+          "low": 0.7222,
+          "high": 0.9306,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.8333,
+          "low": 0.6944,
+          "high": 0.9444,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.8056,
+          "low": 0.6667,
+          "high": 0.9167,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8877,
+          "low": 0.7772,
+          "high": 0.9716,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.814,
+          "low": 0.6977,
+          "high": 0.9302,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "weighted_minilm (alpha=0.65) + max_words=150",
+      "config": {
+        "retriever": "weighted_hybrid_minilm",
+        "fusion_alpha": 0.65,
+        "max_words": 150,
+        "include_prefix": true,
+        "pool_size": 20,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9167,
+        "mrr": 0.8333,
+        "answer_acc": 0.8333,
+        "citation_acc": 0.8056,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8877,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 41.9493,
+        "p50_ms": 37.98,
+        "p95_ms": 66.96,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9167,
+          "low": 0.8056,
+          "high": 1.0,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.8333,
+          "low": 0.7222,
+          "high": 0.9306,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.8333,
+          "low": 0.6944,
+          "high": 0.9444,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.8056,
+          "low": 0.6667,
+          "high": 0.9167,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8877,
+          "low": 0.7772,
+          "high": 0.9716,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.814,
+          "low": 0.6977,
+          "high": 0.9302,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "hybrid_minilm + CrossEncoder (pool=20, max_words=150)",
+      "config": {
+        "retriever": "hybrid_minilm",
+        "max_words": 150,
+        "include_prefix": true,
+        "pool_size": 20,
+        "rerank": "cross_encoder"
+      },
+      "metrics": {
+        "recall_at_k": 0.8889,
+        "mrr": 0.8565,
+        "answer_acc": 0.8611,
+        "citation_acc": 0.8333,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8877,
+        "abstain_acc": 0.8571,
+        "hallucination": 0.1429,
+        "ms_per_q": 1068.747,
+        "p50_ms": 894.55,
+        "p95_ms": 2064.23,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.8889,
+          "low": 0.7778,
+          "high": 0.9722,
+          "n": 36
+        },
+        "mrr": {
+          "mean": 0.8565,
+          "low": 0.7593,
+          "high": 0.9444,
+          "n": 36
+        },
+        "answer_acc": {
+          "mean": 0.8611,
+          "low": 0.75,
+          "high": 0.9722,
+          "n": 36
+        },
+        "citation_acc": {
+          "mean": 0.8333,
+          "low": 0.6944,
+          "high": 0.9444,
+          "n": 36
+        },
+        "faithfulness": {
+          "mean": 0.8877,
+          "low": 0.7772,
+          "high": 0.9716,
+          "n": 36
+        },
+        "abstain_acc": {
+          "mean": 0.8571,
+          "low": 0.5714,
+          "high": 1.0,
+          "n": 7
+        },
+        "hallucination": {
+          "mean": 0.1429,
+          "low": 0.0,
+          "high": 0.4286,
+          "n": 7
+        },
+        "overall_pass": {
+          "mean": 0.8372,
+          "low": 0.7209,
+          "high": 0.9302,
+          "n": 43
+        }
+      }
+    }
+  ],
+  "selected_on_tune": {
+    "best_pure_minilm": "truncation_fix + pool=25 + top_k=5",
+    "best_hybrid_minilm": "hybrid_minilm (RRF) + unsplit"
+  },
+  "held_out_results": [
+    {
+      "name": "Offline Reference: Hybrid (BM25 + TF-IDF SVD) + heuristic",
+      "config": {
+        "retriever": "hybrid",
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9714,
+        "mrr": 0.9667,
+        "answer_acc": 0.9143,
+        "citation_acc": 0.9143,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.9129,
+        "abstain_acc": 0.75,
+        "hallucination": 0.25,
+        "ms_per_q": 17.2583,
+        "p50_ms": 15.67,
+        "p95_ms": 26.02,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9714,
+          "low": 0.9143,
+          "high": 1.0,
+          "n": 35
+        },
+        "mrr": {
+          "mean": 0.9667,
+          "low": 0.9143,
+          "high": 1.0,
+          "n": 35
+        },
+        "answer_acc": {
+          "mean": 0.9143,
+          "low": 0.8,
+          "high": 1.0,
+          "n": 35
+        },
+        "citation_acc": {
+          "mean": 0.9143,
+          "low": 0.8,
+          "high": 1.0,
+          "n": 35
+        },
+        "faithfulness": {
+          "mean": 0.9129,
+          "low": 0.7993,
+          "high": 0.9971,
+          "n": 35
+        },
+        "abstain_acc": {
+          "mean": 0.75,
+          "low": 0.375,
+          "high": 1.0,
+          "n": 8
+        },
+        "hallucination": {
+          "mean": 0.25,
+          "low": 0.0,
+          "high": 0.625,
+          "n": 8
+        },
+        "overall_pass": {
+          "mean": 0.8837,
+          "low": 0.7674,
+          "high": 0.9767,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "Baseline Neural: MiniLM + heuristic (unsplit)",
+      "config": {
+        "retriever": "minilm",
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.8571,
+        "mrr": 0.9,
+        "answer_acc": 0.8286,
+        "citation_acc": 0.8571,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8843,
+        "abstain_acc": 0.875,
+        "hallucination": 0.125,
+        "ms_per_q": 42.6127,
+        "p50_ms": 41.18,
+        "p95_ms": 74.38,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.8571,
+          "low": 0.7429,
+          "high": 0.9714,
+          "n": 35
+        },
+        "mrr": {
+          "mean": 0.9,
+          "low": 0.8,
+          "high": 0.9857,
+          "n": 35
+        },
+        "answer_acc": {
+          "mean": 0.8286,
+          "low": 0.6857,
+          "high": 0.9429,
+          "n": 35
+        },
+        "citation_acc": {
+          "mean": 0.8571,
+          "low": 0.7429,
+          "high": 0.9714,
+          "n": 35
+        },
+        "faithfulness": {
+          "mean": 0.8843,
+          "low": 0.77,
+          "high": 0.9707,
+          "n": 35
+        },
+        "abstain_acc": {
+          "mean": 0.875,
+          "low": 0.625,
+          "high": 1.0,
+          "n": 8
+        },
+        "hallucination": {
+          "mean": 0.125,
+          "low": 0.0,
+          "high": 0.375,
+          "n": 8
+        },
+        "overall_pass": {
+          "mean": 0.8372,
+          "low": 0.7209,
+          "high": 0.9302,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "Baseline Neural: MiniLM + CrossEncoder (unsplit)",
+      "config": {
+        "retriever": "minilm",
+        "rerank": "cross_encoder"
+      },
+      "metrics": {
+        "recall_at_k": 0.8286,
+        "mrr": 0.8286,
+        "answer_acc": 0.8,
+        "citation_acc": 0.8286,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.8571,
+        "abstain_acc": 0.875,
+        "hallucination": 0.125,
+        "ms_per_q": 909.3794,
+        "p50_ms": 829.62,
+        "p95_ms": 1580.04,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.8286,
+          "low": 0.7143,
+          "high": 0.9429,
+          "n": 35
+        },
+        "mrr": {
+          "mean": 0.8286,
+          "low": 0.7143,
+          "high": 0.9286,
+          "n": 35
+        },
+        "answer_acc": {
+          "mean": 0.8,
+          "low": 0.6571,
+          "high": 0.9143,
+          "n": 35
+        },
+        "citation_acc": {
+          "mean": 0.8286,
+          "low": 0.6857,
+          "high": 0.9429,
+          "n": 35
+        },
+        "faithfulness": {
+          "mean": 0.8571,
+          "low": 0.7429,
+          "high": 0.9714,
+          "n": 35
+        },
+        "abstain_acc": {
+          "mean": 0.875,
+          "low": 0.625,
+          "high": 1.0,
+          "n": 8
+        },
+        "hallucination": {
+          "mean": 0.125,
+          "low": 0.0,
+          "high": 0.375,
+          "n": 8
+        },
+        "overall_pass": {
+          "mean": 0.814,
+          "low": 0.6744,
+          "high": 0.9302,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "Tune-Selected Pure MiniLM (truncation_fix + pool=25 + top_k=5)",
+      "config": {
+        "retriever": "minilm",
+        "max_words": 150,
+        "include_prefix": true,
+        "pool_size": 25,
+        "top_k": 5,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9429,
+        "mrr": 0.9286,
+        "answer_acc": 0.8286,
+        "citation_acc": 0.8286,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.855,
+        "abstain_acc": 0.875,
+        "hallucination": 0.125,
+        "ms_per_q": 42.7421,
+        "p50_ms": 38.96,
+        "p95_ms": 82.32,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9429,
+          "low": 0.8571,
+          "high": 1.0,
+          "n": 35
+        },
+        "mrr": {
+          "mean": 0.9286,
+          "low": 0.8429,
+          "high": 1.0,
+          "n": 35
+        },
+        "answer_acc": {
+          "mean": 0.8286,
+          "low": 0.6857,
+          "high": 0.9429,
+          "n": 35
+        },
+        "citation_acc": {
+          "mean": 0.8286,
+          "low": 0.6857,
+          "high": 0.9429,
+          "n": 35
+        },
+        "faithfulness": {
+          "mean": 0.855,
+          "low": 0.7386,
+          "high": 0.9686,
+          "n": 35
+        },
+        "abstain_acc": {
+          "mean": 0.875,
+          "low": 0.625,
+          "high": 1.0,
+          "n": 8
+        },
+        "hallucination": {
+          "mean": 0.125,
+          "low": 0.0,
+          "high": 0.375,
+          "n": 8
+        },
+        "overall_pass": {
+          "mean": 0.8372,
+          "low": 0.7209,
+          "high": 0.9535,
+          "n": 43
+        }
+      }
+    },
+    {
+      "name": "Tune-Selected Hybrid MiniLM (hybrid_minilm (RRF) + unsplit)",
+      "config": {
+        "retriever": "hybrid_minilm",
+        "pool_size": 20,
+        "rerank": true
+      },
+      "metrics": {
+        "recall_at_k": 0.9714,
+        "mrr": 0.9667,
+        "answer_acc": 0.8857,
+        "citation_acc": 0.9143,
+        "shown_citation_valid_rate": 1.0,
+        "faithfulness": 0.9129,
+        "abstain_acc": 0.75,
+        "hallucination": 0.25,
+        "ms_per_q": 50.3236,
+        "p50_ms": 46.34,
+        "p95_ms": 83.75,
+        "tokens": 0.0,
+        "cost_usd": 0.0
+      },
+      "cis": {
+        "recall_at_k": {
+          "mean": 0.9714,
+          "low": 0.9143,
+          "high": 1.0,
+          "n": 35
+        },
+        "mrr": {
+          "mean": 0.9667,
+          "low": 0.9143,
+          "high": 1.0,
+          "n": 35
+        },
+        "answer_acc": {
+          "mean": 0.8857,
+          "low": 0.7714,
+          "high": 0.9714,
+          "n": 35
+        },
+        "citation_acc": {
+          "mean": 0.9143,
+          "low": 0.8,
+          "high": 1.0,
+          "n": 35
+        },
+        "faithfulness": {
+          "mean": 0.9129,
+          "low": 0.7993,
+          "high": 0.9971,
+          "n": 35
+        },
+        "abstain_acc": {
+          "mean": 0.75,
+          "low": 0.375,
+          "high": 1.0,
+          "n": 8
+        },
+        "hallucination": {
+          "mean": 0.25,
+          "low": 0.0,
+          "high": 0.625,
+          "n": 8
+        },
+        "overall_pass": {
+          "mean": 0.8605,
+          "low": 0.7442,
+          "high": 0.9535,
+          "n": 43
+        }
+      }
+    }
+  ],
+  "held_out_paired_tests": [
+    {
+      "from": "Baseline MiniLM",
+      "to": "Tune-Selected Pure MiniLM",
+      "metric": "recall_at_k",
+      "n_pairs": 35,
+      "mean_a": 0.8571,
+      "mean_b": 0.9429,
+      "delta": 0.0857,
+      "ci_low": 0.0,
+      "ci_high": 0.2,
+      "p_value": 0.073,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=35 paired questions)."
+    },
+    {
+      "from": "Baseline MiniLM",
+      "to": "Tune-Selected Pure MiniLM",
+      "metric": "answer_acc",
+      "n_pairs": 35,
+      "mean_a": 0.8286,
+      "mean_b": 0.8286,
+      "delta": 0.0,
+      "ci_low": -0.0857,
+      "ci_high": 0.0857,
+      "p_value": 1.0,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=35 paired questions)."
+    },
+    {
+      "from": "Baseline MiniLM",
+      "to": "Tune-Selected Hybrid MiniLM",
+      "metric": "recall_at_k",
+      "n_pairs": 35,
+      "mean_a": 0.8571,
+      "mean_b": 0.9714,
+      "delta": 0.1143,
+      "ci_low": 0.0286,
+      "ci_high": 0.2286,
+      "p_value": 0.028,
+      "significant": true,
+      "note": "Significant at 95% CI (n=35 paired questions; CI excludes 0)."
+    },
+    {
+      "from": "Baseline MiniLM",
+      "to": "Tune-Selected Hybrid MiniLM",
+      "metric": "answer_acc",
+      "n_pairs": 35,
+      "mean_a": 0.8286,
+      "mean_b": 0.8857,
+      "delta": 0.0571,
+      "ci_low": 0.0,
+      "ci_high": 0.1429,
+      "p_value": 0.24,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=35 paired questions)."
+    },
+    {
+      "from": "Offline Hybrid Reference",
+      "to": "Tune-Selected Hybrid MiniLM",
+      "metric": "recall_at_k",
+      "n_pairs": 35,
+      "mean_a": 0.9714,
+      "mean_b": 0.9714,
+      "delta": 0.0,
+      "ci_low": 0.0,
+      "ci_high": 0.0,
+      "p_value": 1.0,
+      "significant": false,
+      "note": "Identical scores across all n=35 paired questions; not significant."
+    },
+    {
+      "from": "Offline Hybrid Reference",
+      "to": "Tune-Selected Hybrid MiniLM",
+      "metric": "answer_acc",
+      "n_pairs": 35,
+      "mean_a": 0.9143,
+      "mean_b": 0.8857,
+      "delta": -0.0286,
+      "ci_low": -0.0857,
+      "ci_high": 0.0,
+      "p_value": 0.784,
+      "significant": false,
+      "note": "Not significant (95% CI includes 0 over n=35 paired questions)."
+    }
+  ]
+}
