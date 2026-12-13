@@ -13,6 +13,7 @@ from .conflict import assess_freshness, build_conflict_answer, detect_conflicts
 from .generate import cited_extractive_answer, extractive_answer, strict_llm_answer
 from .ingest import build_chunks
 from .llm import LLMClient
+from .normalize import CorpusNormalizer
 from .rerank import cross_encoder_rerank, rerank_chunks, rerank_score
 from .retrieval import BM25, Dense, MiniLMDense, coverage, rrf
 from .stats import calibrate_confidence
@@ -26,6 +27,7 @@ DEFAULT = dict(
     min_score=0.2,
     seed=0,
     query_rewrite=False,
+    typo_normalize=True,
     cache_dir="data/cache",
 )
 
@@ -180,6 +182,7 @@ class RAG:
         )
         self.bm25 = BM25(self.chunks) if self.chunks else None
         self.dense = Dense(self.chunks, seed=self.cfg.get("seed", 0)) if self.chunks else None
+        self.normalizer = CorpusNormalizer(self.chunks) if self.chunks else None
         self.minilm = (
             MiniLMDense(self.chunks, cache_dir=self.cfg.get("cache_dir", "data/cache"))
             if self.chunks and self.cfg["retriever"] in ("minilm", "hybrid_minilm")
@@ -236,6 +239,10 @@ class RAG:
     def retrieve(self, query, k=None, topic=None, batch=None, return_pool=False):
         if not self.chunks:
             return ([], []) if return_pool else []
+        eff_q = query
+        if self.cfg.get("typo_normalize", True) and self.normalizer:
+            eff_q, _ = self.normalizer.normalize_query(query)
+        query = eff_q
         k = k or self.cfg["top_k"]
         pool = 10
 
@@ -347,6 +354,10 @@ class RAG:
         """Retrieve relevant chunks, apply batch & abstention gates, and generate an answer."""
         t0 = time.perf_counter()
         request_id = uuid.uuid4().hex[:12]
+        raw_query = query
+        typo_edits = []
+        if self.cfg.get("typo_normalize", True) and self.normalizer:
+            query, typo_edits = self.normalizer.normalize_query(raw_query)
         eff_batch = normalize_batch(batch) or query_mentions_batch(query)
         ctx, pool_ctx = self.retrieve(query, topic=topic, batch=batch, return_pool=True)
         top_cov = max((coverage(query, c.text) for c in ctx), default=0.0)
@@ -362,6 +373,7 @@ class RAG:
                 available_batches=self.batches(),
                 applied_batch=eff_batch,
                 batch_note="",
+                typo_corrections=typo_edits,
                 sources=[],
                 source_docs=[],
                 citations=[],
@@ -489,6 +501,7 @@ class RAG:
                 available_batches=self.batches(),
                 applied_batch=eff_batch,
                 batch_note=batch_note,
+                typo_corrections=typo_edits,
                 sources=self._chunk_sources(used_ctx),
                 source_docs=self._unique_source_docs(used_ctx),
                 citations=llm_out.get("citations", []),

@@ -1,24 +1,24 @@
 # FindSRM Evaluation Results
 
-_Last updated: 2026-12-13 11:59:55 UTC | Golden set: `data/golden.jsonl` (86 questions: 71 answerable incl. 10 multi-fact, 15 unanswerable) | include_samples=False_
+_Last updated: 2026-12-13 14:46:24 UTC | Golden set: `data/golden.jsonl` (86 questions: 71 answerable incl. 10 multi-fact, 15 unanswerable) | include_samples=False_
 
 | experiment | recall_at_k | mrr | answer_acc | citation_acc | faithfulness | abstain_acc | hallucination | ms_per_q | tokens | cost_usd |
 |---|---|---|---|---|---|---|---|---|---|---|
-| baseline: fixed + bm25 | 0.68 | 0.64 | 0.10 | 0.08 | 0.14 | 0.87 | 0.13 | 7.6 | 0 | $0.0000 |
-| + paragraph chunking | 0.93 | 0.88 | 0.87 | 0.87 | 0.93 | 0.80 | 0.20 | 15.6 | 0 | $0.0000 |
-| + dense only | 0.96 | 0.89 | 0.86 | 0.86 | 0.90 | 0.80 | 0.20 | 13.6 | 0 | $0.0000 |
-| + hybrid (RRF) | 0.96 | 0.90 | 0.87 | 0.89 | 0.90 | 0.80 | 0.20 | 15.9 | 0 | $0.0000 |
-| + reranker (final) | 0.96 | 0.92 | 0.90 | 0.90 | 0.93 | 0.80 | 0.20 | 18.8 | 0 | $0.0000 |
+| baseline: fixed + bm25 | 0.68 | 0.64 | 0.10 | 0.08 | 0.14 | 0.87 | 0.13 | 9.4 | 0 | $0.0000 |
+| + paragraph chunking | 0.93 | 0.86 | 0.87 | 0.87 | 0.93 | 0.80 | 0.20 | 16.1 | 0 | $0.0000 |
+| + dense only | 0.96 | 0.89 | 0.86 | 0.86 | 0.90 | 0.80 | 0.20 | 14.8 | 0 | $0.0000 |
+| + hybrid (RRF) | 0.97 | 0.89 | 0.87 | 0.89 | 0.90 | 0.80 | 0.20 | 15.5 | 0 | $0.0000 |
+| + reranker (final) | 0.96 | 0.93 | 0.90 | 0.90 | 0.93 | 0.80 | 0.20 | 19.5 | 0 | $0.0000 |
 
 ## Metrics with 95% Bootstrap Confidence Intervals
 
 | experiment | recall_at_k (95% CI) | mrr (95% CI) | answer_acc (95% CI) | citation_acc (95% CI) | abstain_acc (95% CI) | hallucination (95% CI) |
 |---|---|---|---|---|---|---|
-| baseline: fixed + bm25 | 0.68 [0.56, 0.79] | 0.64 [0.54, 0.75] | 0.10 [0.04, 0.17] | 0.08 [0.03, 0.15] | 0.87 [0.67, 1.00] | 0.13 [0.00, 0.33] |
-| + paragraph chunking | 0.93 [0.86, 0.99] | 0.88 [0.82, 0.94] | 0.87 [0.80, 0.94] | 0.87 [0.79, 0.94] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+| baseline: fixed + bm25 | 0.68 [0.56, 0.79] | 0.64 [0.53, 0.74] | 0.10 [0.04, 0.17] | 0.08 [0.03, 0.15] | 0.87 [0.67, 1.00] | 0.13 [0.00, 0.33] |
+| + paragraph chunking | 0.93 [0.86, 0.99] | 0.86 [0.80, 0.92] | 0.87 [0.80, 0.94] | 0.87 [0.79, 0.94] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
 | + dense only | 0.96 [0.90, 1.00] | 0.89 [0.83, 0.94] | 0.86 [0.77, 0.94] | 0.86 [0.77, 0.93] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
-| + hybrid (RRF) | 0.96 [0.90, 1.00] | 0.90 [0.85, 0.96] | 0.87 [0.80, 0.94] | 0.89 [0.82, 0.96] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
-| + reranker (final) | 0.96 [0.90, 1.00] | 0.92 [0.88, 0.97] | 0.90 [0.83, 0.97] | 0.90 [0.83, 0.96] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+| + hybrid (RRF) | 0.97 [0.93, 1.00] | 0.89 [0.84, 0.94] | 0.87 [0.80, 0.94] | 0.89 [0.82, 0.96] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
+| + reranker (final) | 0.96 [0.90, 1.00] | 0.93 [0.88, 0.97] | 0.90 [0.83, 0.97] | 0.90 [0.83, 0.96] | 0.80 [0.60, 1.00] | 0.20 [0.00, 0.40] |
 
 ## Paired Bootstrap Significance Tests
 
@@ -35,11 +35,11 @@ _Statistical Power Note: Answerable metrics are paired over `n=71` questions and
 | + paragraph chunking -> + dense only | citation_acc | 71 | -0.014 | [-0.070, +0.028] | 0.7760 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
 | + paragraph chunking -> + dense only | abstain_acc | 15 | +0.000 | [+0.000, +0.000] | 1.0000 | No | Identical scores across all n=15 paired questions; not significant. |
 | + dense only -> + hybrid (RRF) | answer_acc | 71 | +0.014 | [-0.028, +0.070] | 0.7740 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
-| + dense only -> + hybrid (RRF) | recall_at_k | 71 | +0.000 | [-0.042, +0.042] | 1.0000 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + dense only -> + hybrid (RRF) | recall_at_k | 71 | +0.014 | [+0.000, +0.042] | 0.7430 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
 | + dense only -> + hybrid (RRF) | citation_acc | 71 | +0.028 | [+0.000, +0.070] | 0.2760 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
 | + dense only -> + hybrid (RRF) | abstain_acc | 15 | +0.000 | [+0.000, +0.000] | 1.0000 | No | Identical scores across all n=15 paired questions; not significant. |
 | + hybrid (RRF) -> + reranker (final) | answer_acc | 71 | +0.028 | [+0.000, +0.070] | 0.2560 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
-| + hybrid (RRF) -> + reranker (final) | recall_at_k | 71 | +0.000 | [-0.056, +0.056] | 1.0000 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
+| + hybrid (RRF) -> + reranker (final) | recall_at_k | 71 | -0.014 | [-0.085, +0.042] | 0.8440 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
 | + hybrid (RRF) -> + reranker (final) | citation_acc | 71 | +0.014 | [+0.000, +0.042] | 0.7540 | No | Not significant (95% CI includes 0 over n=71 paired questions). |
 | + hybrid (RRF) -> + reranker (final) | abstain_acc | 15 | +0.000 | [+0.000, +0.000] | 1.0000 | No | Identical scores across all n=15 paired questions; not significant. |
 
@@ -54,7 +54,7 @@ _Statistical Power Note: Answerable metrics are paired over `n=71` questions and
    - **Answer:** I don't know. The public documents do not cover this.
 3. **[multi-fact]** In SRMIST Ordinance for Examinations (page 2), what exact number, percentage, or duration applies to student appear courses during semester examinations, and in SRMIST Ordinance for Examinations (page 7), what is the official rule or procedure regarding candidate fails present himself herself examination?
    - **Reason:** Retrieval miss (expected evidence not in top-3)
-   - **Retrieved:** `examination-policy.md#25, examination-policy.md#5, examination-policy.md#1` — SRMIST Ordinance for Examinations: 4. The Committee shall consider the report of the person detecting the unfair means during the examinatio...
+   - **Retrieved:** `examination-policy.md#25, examination-policy.md#1, examination-policy.md#5` — SRMIST Ordinance for Examinations: 4. The Committee shall consider the report of the person detecting the unfair means during the examinatio...
    - **Answer:** If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1]
 4. **[multi-fact]** In SRMIST Ordinance for Examinations (page 8), what is the official rule or procedure regarding refund examination allowed candidate name withdrawn, and in SRMIST Ordinance for Examinations (page 13), what exact number, percentage, or duration applies to complaints against question papers complaints against?
    - **Reason:** False abstention (abstained on answerable question)

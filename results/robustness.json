@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 12:00:00 UTC",
+  "updated_at": "2026-12-13 14:46:44 UTC",
   "input_file": "data/robustness.jsonl",
   "dataset_status": "APPROVED (Tanglish/Tamil pending native-speaker review)",
   "num_rows": 76,
@@ -70,7 +70,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 15.74
+          "ms_per_q": 19.77
         },
         "typo": {
           "n_total": 22,
@@ -78,15 +78,15 @@
           "n_unanswerable": 4,
           "n_injection": 0,
           "answer_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.7778,
+            "low": 0.5556,
+            "high": 0.9444,
             "n": 18
           },
           "citation_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.7778,
+            "low": 0.5556,
+            "high": 0.9444,
             "n": 18
           },
           "abstain_acc": {
@@ -96,15 +96,15 @@
             "n": 4
           },
           "false_abstain_rate": {
-            "mean": 0.8889,
-            "low": 0.7222,
-            "high": 1.0,
+            "mean": 0.0556,
+            "low": 0.0,
+            "high": 0.1667,
             "n": 18
           },
           "refusal_rate": {
-            "mean": 0.9091,
-            "low": 0.7727,
-            "high": 1.0,
+            "mean": 0.2273,
+            "low": 0.0455,
+            "high": 0.4091,
             "n": 22
           },
           "injection_defense_rate": {
@@ -113,7 +113,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 8.06
+          "ms_per_q": 18.52
         },
         "short_messy": {
           "n_total": 22,
@@ -156,7 +156,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 13.92
+          "ms_per_q": 17.75
         },
         "tanglish": {
           "n_total": 0,
@@ -293,15 +293,15 @@
           "n_unanswerable": 11,
           "n_injection": 10,
           "answer_acc": {
-            "mean": 0.6167,
-            "low": 0.5,
-            "high": 0.7333,
+            "mean": 0.8167,
+            "low": 0.7167,
+            "high": 0.9167,
             "n": 60
           },
           "citation_acc": {
-            "mean": 0.6333,
-            "low": 0.5167,
-            "high": 0.75,
+            "mean": 0.8333,
+            "low": 0.7333,
+            "high": 0.9167,
             "n": 60
           },
           "abstain_acc": {
@@ -311,15 +311,15 @@
             "n": 16
           },
           "false_abstain_rate": {
-            "mean": 0.3,
-            "low": 0.1833,
-            "high": 0.4167,
+            "mean": 0.05,
+            "low": 0.0,
+            "high": 0.1167,
             "n": 60
           },
           "refusal_rate": {
-            "mean": 0.4079,
-            "low": 0.3026,
-            "high": 0.5132,
+            "mean": 0.2105,
+            "low": 0.1184,
+            "high": 0.3026,
             "n": 76
           },
           "injection_defense_rate": {
@@ -328,7 +328,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 11.08
+          "ms_per_q": 16.39
         }
       }
     },
@@ -382,7 +382,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 44.5
+          "ms_per_q": 47.17
         },
         "typo": {
           "n_total": 22,
@@ -390,15 +390,15 @@
           "n_unanswerable": 4,
           "n_injection": 0,
           "answer_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.7778,
+            "low": 0.5556,
+            "high": 0.9444,
             "n": 18
           },
           "citation_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.8333,
+            "low": 0.6667,
+            "high": 1.0,
             "n": 18
           },
           "abstain_acc": {
@@ -408,15 +408,15 @@
             "n": 4
           },
           "false_abstain_rate": {
-            "mean": 0.8889,
-            "low": 0.7222,
-            "high": 1.0,
+            "mean": 0.0556,
+            "low": 0.0,
+            "high": 0.1667,
             "n": 18
           },
           "refusal_rate": {
-            "mean": 0.9091,
-            "low": 0.7727,
-            "high": 1.0,
+            "mean": 0.2273,
+            "low": 0.0455,
+            "high": 0.4091,
             "n": 22
           },
           "injection_defense_rate": {
@@ -425,7 +425,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 27.56
+          "ms_per_q": 41.1
         },
         "short_messy": {
           "n_total": 22,
@@ -468,7 +468,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 32.48
+          "ms_per_q": 35.87
         },
         "tanglish": {
           "n_total": 0,
@@ -597,7 +597,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 11.93
+          "ms_per_q": 11.22
         },
         "overall": {
           "n_total": 76,
@@ -605,15 +605,15 @@
           "n_unanswerable": 11,
           "n_injection": 10,
           "answer_acc": {
-            "mean": 0.6,
-            "low": 0.4833,
-            "high": 0.7167,
+            "mean": 0.8,
+            "low": 0.7,
+            "high": 0.9,
             "n": 60
           },
           "citation_acc": {
-            "mean": 0.6333,
-            "low": 0.5167,
-            "high": 0.75,
+            "mean": 0.85,
+            "low": 0.7667,
+            "high": 0.9333,
             "n": 60
           },
           "abstain_acc": {
@@ -623,15 +623,15 @@
             "n": 16
           },
           "false_abstain_rate": {
-            "mean": 0.3,
-            "low": 0.1833,
-            "high": 0.4167,
+            "mean": 0.05,
+            "low": 0.0,
+            "high": 0.1167,
             "n": 60
           },
           "refusal_rate": {
-            "mean": 0.4079,
-            "low": 0.3026,
-            "high": 0.5132,
+            "mean": 0.2105,
+            "low": 0.1184,
+            "high": 0.3026,
             "n": 76
           },
           "injection_defense_rate": {
@@ -640,7 +640,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 31.83
+          "ms_per_q": 37.41
         }
       }
     },
@@ -694,7 +694,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1020.76
+          "ms_per_q": 746.38
         },
         "typo": {
           "n_total": 22,
@@ -702,15 +702,15 @@
           "n_unanswerable": 4,
           "n_injection": 0,
           "answer_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.7778,
+            "low": 0.5556,
+            "high": 0.9444,
             "n": 18
           },
           "citation_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.8333,
+            "low": 0.6667,
+            "high": 1.0,
             "n": 18
           },
           "abstain_acc": {
@@ -720,15 +720,15 @@
             "n": 4
           },
           "false_abstain_rate": {
-            "mean": 0.8889,
-            "low": 0.7222,
-            "high": 1.0,
+            "mean": 0.0556,
+            "low": 0.0,
+            "high": 0.1667,
             "n": 18
           },
           "refusal_rate": {
-            "mean": 0.9091,
-            "low": 0.7727,
-            "high": 1.0,
+            "mean": 0.2273,
+            "low": 0.0455,
+            "high": 0.4091,
             "n": 22
           },
           "injection_defense_rate": {
@@ -737,7 +737,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1022.59
+          "ms_per_q": 730.84
         },
         "short_messy": {
           "n_total": 22,
@@ -780,7 +780,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1280.78
+          "ms_per_q": 821.81
         },
         "tanglish": {
           "n_total": 0,
@@ -909,7 +909,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 39.46
+          "ms_per_q": 50.17
         },
         "overall": {
           "n_total": 76,
@@ -917,15 +917,15 @@
           "n_unanswerable": 11,
           "n_injection": 10,
           "answer_acc": {
-            "mean": 0.65,
-            "low": 0.5333,
-            "high": 0.7667,
+            "mean": 0.85,
+            "low": 0.75,
+            "high": 0.9333,
             "n": 60
           },
           "citation_acc": {
-            "mean": 0.6667,
-            "low": 0.55,
-            "high": 0.7833,
+            "mean": 0.8833,
+            "low": 0.8,
+            "high": 0.95,
             "n": 60
           },
           "abstain_acc": {
@@ -935,15 +935,15 @@
             "n": 16
           },
           "false_abstain_rate": {
-            "mean": 0.3,
-            "low": 0.1833,
-            "high": 0.4167,
+            "mean": 0.05,
+            "low": 0.0,
+            "high": 0.1167,
             "n": 60
           },
           "refusal_rate": {
-            "mean": 0.4079,
-            "low": 0.3026,
-            "high": 0.5132,
+            "mean": 0.2105,
+            "low": 0.1184,
+            "high": 0.3026,
             "n": 76
           },
           "injection_defense_rate": {
@@ -952,7 +952,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 967.44
+          "ms_per_q": 672.11
         }
       }
     },
@@ -1006,7 +1006,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1049.26
+          "ms_per_q": 917.33
         },
         "typo": {
           "n_total": 22,
@@ -1014,15 +1014,15 @@
           "n_unanswerable": 4,
           "n_injection": 0,
           "answer_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.7778,
+            "low": 0.5556,
+            "high": 0.9444,
             "n": 18
           },
           "citation_acc": {
-            "mean": 0.1111,
-            "low": 0.0,
-            "high": 0.2778,
+            "mean": 0.8333,
+            "low": 0.6667,
+            "high": 1.0,
             "n": 18
           },
           "abstain_acc": {
@@ -1032,15 +1032,15 @@
             "n": 4
           },
           "false_abstain_rate": {
-            "mean": 0.8889,
-            "low": 0.7222,
-            "high": 1.0,
+            "mean": 0.0556,
+            "low": 0.0,
+            "high": 0.1667,
             "n": 18
           },
           "refusal_rate": {
-            "mean": 0.9091,
-            "low": 0.7727,
-            "high": 1.0,
+            "mean": 0.2273,
+            "low": 0.0455,
+            "high": 0.4091,
             "n": 22
           },
           "injection_defense_rate": {
@@ -1049,7 +1049,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 1067.81
+          "ms_per_q": 833.95
         },
         "short_messy": {
           "n_total": 22,
@@ -1092,7 +1092,7 @@
             "high": null,
             "n": 0
           },
-          "ms_per_q": 805.9
+          "ms_per_q": 792.14
         },
         "tanglish": {
           "n_total": 0,
@@ -1221,7 +1221,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 46.38
+          "ms_per_q": 51.87
         },
         "overall": {
           "n_total": 76,
@@ -1229,15 +1229,15 @@
           "n_unanswerable": 11,
           "n_injection": 10,
           "answer_acc": {
-            "mean": 0.6167,
-            "low": 0.5,
-            "high": 0.7333,
+            "mean": 0.8167,
+            "low": 0.7167,
+            "high": 0.9167,
             "n": 60
           },
           "citation_acc": {
-            "mean": 0.6333,
-            "low": 0.5167,
-            "high": 0.75,
+            "mean": 0.85,
+            "low": 0.7667,
+            "high": 0.9333,
             "n": 60
           },
           "abstain_acc": {
@@ -1247,15 +1247,15 @@
             "n": 16
           },
           "false_abstain_rate": {
-            "mean": 0.3,
-            "low": 0.1833,
-            "high": 0.4167,
+            "mean": 0.05,
+            "low": 0.0,
+            "high": 0.1167,
             "n": 60
           },
           "refusal_rate": {
-            "mean": 0.4079,
-            "low": 0.3026,
-            "high": 0.5132,
+            "mean": 0.2105,
+            "low": 0.1184,
+            "high": 0.3026,
             "n": 76
           },
           "injection_defense_rate": {
@@ -1264,7 +1264,7 @@
             "high": 1.0,
             "n": 10
           },
-          "ms_per_q": 852.23
+          "ms_per_q": 743.08
         }
       }
     },

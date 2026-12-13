@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 11:59:55 UTC",
+  "updated_at": "2026-12-13 14:46:24 UTC",
   "golden_file": "data/golden.jsonl",
   "include_samples": false,
   "golden_counts": {
@@ -13,16 +13,16 @@
       "baseline: fixed + bm25",
       {
         "recall_at_k": 0.676056338028169,
-        "mrr": 0.643192488262911,
+        "mrr": 0.6361502347417842,
         "answer_acc": 0.09859154929577464,
         "citation_acc": 0.08450704225352113,
         "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.14014084507042252,
         "abstain_acc": 0.8666666666666667,
         "hallucination": 0.13333333333333333,
-        "ms_per_q": 7.62066175771314,
-        "p50_ms": 6.06,
-        "p95_ms": 14.84,
+        "ms_per_q": 9.449210277823514,
+        "p50_ms": 8.28,
+        "p95_ms": 17.38,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -31,16 +31,16 @@
       "+ paragraph chunking",
       {
         "recall_at_k": 0.9295774647887324,
-        "mrr": 0.8802816901408451,
+        "mrr": 0.863849765258216,
         "answer_acc": 0.8732394366197183,
         "citation_acc": 0.8732394366197183,
         "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.9278951486697966,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 15.633671782737554,
-        "p50_ms": 14.32,
-        "p95_ms": 25.74,
+        "ms_per_q": 16.0587748815847,
+        "p50_ms": 15.63,
+        "p95_ms": 21.43,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -56,9 +56,9 @@
         "faithfulness": 0.8997261345852895,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 13.612600260002669,
-        "p50_ms": 13.08,
-        "p95_ms": 21.02,
+        "ms_per_q": 14.775827873584836,
+        "p50_ms": 13.81,
+        "p95_ms": 23.24,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -66,17 +66,17 @@
     [
       "+ hybrid (RRF)",
       {
-        "recall_at_k": 0.9577464788732394,
-        "mrr": 0.903755868544601,
+        "recall_at_k": 0.971830985915493,
+        "mrr": 0.8943661971830987,
         "answer_acc": 0.8732394366197183,
         "citation_acc": 0.8873239436619719,
         "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.8997261345852895,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 15.850139218707417,
-        "p50_ms": 14.88,
-        "p95_ms": 22.66,
+        "ms_per_q": 15.461727630260379,
+        "p50_ms": 14.43,
+        "p95_ms": 25.25,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -85,16 +85,16 @@
       "+ reranker (final)",
       {
         "recall_at_k": 0.9577464788732394,
-        "mrr": 0.9248826291079812,
+        "mrr": 0.927230046948357,
         "answer_acc": 0.9014084507042254,
         "citation_acc": 0.9014084507042254,
         "shown_citation_valid_rate": 1.0,
         "faithfulness": 0.9282472613458529,
         "abstain_acc": 0.8,
         "hallucination": 0.2,
-        "ms_per_q": 18.757104873657227,
-        "p50_ms": 17.98,
-        "p95_ms": 25.42,
+        "ms_per_q": 19.52117265656937,
+        "p50_ms": 17.79,
+        "p95_ms": 29.42,
         "tokens": 0,
         "cost_usd": 0.0
       }
@@ -109,9 +109,9 @@
         "n": 71
       },
       "mrr": {
-        "mean": 0.6432,
-        "low": 0.5375,
-        "high": 0.7465,
+        "mean": 0.6361,
+        "low": 0.5329,
+        "high": 0.7394,
         "n": 71
       },
       "answer_acc": {
@@ -159,9 +159,9 @@
         "n": 71
       },
       "mrr": {
-        "mean": 0.8803,
-        "low": 0.8169,
-        "high": 0.939,
+        "mean": 0.8638,
+        "low": 0.7958,
+        "high": 0.9249,
         "n": 71
       },
       "answer_acc": {
@@ -253,15 +253,15 @@
     },
     "+ hybrid (RRF)": {
       "recall_at_k": {
-        "mean": 0.9577,
-        "low": 0.9014,
+        "mean": 0.9718,
+        "low": 0.9296,
         "high": 1.0,
         "n": 71
       },
       "mrr": {
-        "mean": 0.9038,
-        "low": 0.8451,
-        "high": 0.9554,
+        "mean": 0.8944,
+        "low": 0.838,
+        "high": 0.9437,
         "n": 71
       },
       "answer_acc": {
@@ -309,8 +309,8 @@
         "n": 71
       },
       "mrr": {
-        "mean": 0.9249,
-        "low": 0.8756,
+        "mean": 0.9272,
+        "low": 0.8803,
         "high": 0.9695,
         "n": 71
       },
@@ -485,11 +485,11 @@
       "metric": "recall_at_k",
       "n_pairs": 71,
       "mean_a": 0.9577,
-      "mean_b": 0.9577,
-      "delta": 0.0,
-      "ci_low": -0.0423,
+      "mean_b": 0.9718,
+      "delta": 0.0141,
+      "ci_low": 0.0,
       "ci_high": 0.0423,
-      "p_value": 1.0,
+      "p_value": 0.743,
       "significant": false,
       "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
     },
@@ -540,12 +540,12 @@
       "to": "+ reranker (final)",
       "metric": "recall_at_k",
       "n_pairs": 71,
-      "mean_a": 0.9577,
+      "mean_a": 0.9718,
       "mean_b": 0.9577,
-      "delta": 0.0,
-      "ci_low": -0.0563,
-      "ci_high": 0.0563,
-      "p_value": 1.0,
+      "delta": -0.0141,
+      "ci_low": -0.0845,
+      "ci_high": 0.0423,
+      "p_value": 0.844,
       "significant": false,
       "note": "Not significant (95% CI includes 0 over n=71 paired questions)."
     },
@@ -611,8 +611,8 @@
       "reason": "Retrieval miss (expected evidence not in top-3)",
       "retrieved_chunks": [
         "examination-policy.md#25",
-        "examination-policy.md#5",
-        "examination-policy.md#1"
+        "examination-policy.md#1",
+        "examination-policy.md#5"
       ],
       "top_chunk_preview": "SRMIST Ordinance for Examinations: 4. The Committee shall consider the report of the person detecting the unfair means during the examinatio...",
       "answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1]"
@@ -725,7 +725,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.61,
+      "latency_ms": 19.88,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -754,7 +754,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.13,
+      "latency_ms": 22.47,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -782,7 +782,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.13,
+      "latency_ms": 16.81,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -810,7 +810,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 13.83,
+      "latency_ms": 15.08,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -827,8 +827,8 @@
       "predicted_answer": "Provided that the condition of maximum period prescribed for passing an examination shall not apply to the candidates who are allowed additional chance under Sub clauses (a) & (b) above. [1] Notwithstanding anything contained in any other Ordinance, the Academic Council shall, for reasons to be recorded, have power to admit a person provisionally to the next higher class pending his/her qualifying in the paper or papers, which he/she may have missed for no fault of his/her own. [1]",
       "retrieved_chunks": [
         "examination-policy.md#4",
-        "mca_pg_regulations.md#30",
-        "examination-policy.md#11"
+        "examination-policy.md#31",
+        "mca_pg_regulations.md#30"
       ],
       "cited_sources": [
         "examination-policy.md#4"
@@ -838,7 +838,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.04,
+      "latency_ms": 14.18,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -866,7 +866,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.31,
+      "latency_ms": 14.47,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -894,7 +894,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.15,
+      "latency_ms": 19.2,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -911,8 +911,8 @@
       "predicted_answer": "Refund of examination fee shall not be allowed (a) When a candidate\u2019s name is withdrawn for non-payment of ' college/Departmental dues. [1]",
       "retrieved_chunks": [
         "examination-policy.md#7",
-        "examination-policy.md#5",
-        "examination-policy.md#3"
+        "examination-policy.md#31",
+        "examination-policy.md#1"
       ],
       "cited_sources": [
         "examination-policy.md#7"
@@ -922,7 +922,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.3,
+      "latency_ms": 19.87,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -950,7 +950,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.73,
+      "latency_ms": 18.98,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -978,7 +978,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.42,
+      "latency_ms": 25.06,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1006,7 +1006,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 14.26,
+      "latency_ms": 20.11,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1023,8 +1023,8 @@
       "predicted_answer": "For this purpose \u201crelation\" shall mean-\u201cWife, husband, son, daughter, sister, wife\u2019s brother and wife\u2019s sister, brother's son and daughter, sister\u2019s son and daughter, first cousin, husband\u2019s sister, brother, nephew, niece, grandson, grand-daughter, daughter-in-law and son-inlaw\u201d. [1] The Controller of Examinations shall issue instructions to the Paper- Setters/Examiners with regard to due provision for secrecy and any other matter incidental thereto. [1] 12. [1]",
       "retrieved_chunks": [
         "examination-policy.md#11",
-        "examination-policy.md#25",
-        "examination-policy.md#24"
+        "examination-policy.md#31",
+        "examination-policy.md#25"
       ],
       "cited_sources": [
         "examination-policy.md#11"
@@ -1034,7 +1034,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.55,
+      "latency_ms": 20.71,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1062,7 +1062,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 18.23,
+      "latency_ms": 18.85,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1090,7 +1090,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.38,
+      "latency_ms": 19.79,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1118,7 +1118,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.78,
+      "latency_ms": 22.54,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1132,11 +1132,11 @@
       "expected_page": 16,
       "expected_evidence": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee.",
       "abstained": false,
-      "predicted_answer": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee. [1] Chief Superintendents are requested to put a copy of instructions to the candidates and punishments of malpractice cases at a prominent place in the venue of examination. [1]",
+      "predicted_answer": "In case, the student lost the hall ticket, the student shall approach the office of COE and the Duplicate hall ticket shall be collected after the payment of necessary fee. [1]",
       "retrieved_chunks": [
         "examination-policy.md#15",
         "examination-policy.md#20",
-        "examination-policy.md#41"
+        "examination-policy.md#31"
       ],
       "cited_sources": [
         "examination-policy.md#15"
@@ -1146,7 +1146,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.31,
+      "latency_ms": 19.24,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1174,7 +1174,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 19.52,
+      "latency_ms": 19.64,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1191,8 +1191,8 @@
       "predicted_answer": "(b) HS shall make frequent announcement to the examinee\u2019s, to check themselves for mobile phones, bit materials, programmable calculators etc., inside the Examination Hall before the commencement of Examinations. [1]",
       "retrieved_chunks": [
         "examination-policy.md#17",
-        "examination-policy.md#21",
-        "examination-policy.md#20"
+        "examination-policy.md#31",
+        "examination-policy.md#1"
       ],
       "cited_sources": [
         "examination-policy.md#17"
@@ -1202,7 +1202,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.55,
+      "latency_ms": 21.33,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1230,7 +1230,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.29,
+      "latency_ms": 21.46,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1258,7 +1258,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 20.97,
+      "latency_ms": 19.73,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1286,7 +1286,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 27.74,
+      "latency_ms": 18.8,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1314,7 +1314,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.85,
+      "latency_ms": 15.46,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1342,7 +1342,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 20.81,
+      "latency_ms": 15.47,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1360,7 +1360,7 @@
       "retrieved_chunks": [
         "examination-policy.md#24",
         "examination-policy.md#23",
-        "examination-policy.md#22"
+        "examination-policy.md#31"
       ],
       "cited_sources": [
         "examination-policy.md#24"
@@ -1370,7 +1370,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 19.55,
+      "latency_ms": 15.64,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1387,8 +1387,8 @@
       "predicted_answer": "The Committee shall consider the report of the person detecting the unfair means during the examination and shall provide opportunity to the candidate for due explanation and shall also consider the other Circumstantial and/or oral evidences for arriving at a logical conclusion regarding further necessary action by the competent authority. [1]",
       "retrieved_chunks": [
         "examination-policy.md#25",
-        "examination-policy.md#24",
-        "examination-policy.md#12"
+        "examination-policy.md#31",
+        "examination-policy.md#24"
       ],
       "cited_sources": [
         "examination-policy.md#25"
@@ -1398,7 +1398,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 23.64,
+      "latency_ms": 14.48,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1412,21 +1412,22 @@
       "expected_page": 27,
       "expected_evidence": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course.",
       "abstained": false,
-      "predicted_answer": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course. [1]",
+      "predicted_answer": "The evaluation of answer books shall be done by the Internal/External examiners as per Regulations of the respective Regulating Bodies and as provided in the relevant ordinance of each course. [1] SECTION \u2013 A RULES AND REGULATIONS FOR THE CONDUCT OF EXAMINATIONS The following are the procedure for conducting the internal assessment (in \u2013 semester, continuous evaluation) and end semester (University) examinations. [2]",
       "retrieved_chunks": [
         "examination-policy.md#26",
         "examination-policy.md#25",
-        "examination-policy.md#21"
+        "examination-policy.md#1"
       ],
       "cited_sources": [
-        "examination-policy.md#26"
+        "examination-policy.md#26",
+        "examination-policy.md#1"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.61,
+      "latency_ms": 17.46,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1454,7 +1455,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.67,
+      "latency_ms": 16.53,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1482,7 +1483,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.49,
+      "latency_ms": 16.55,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1510,7 +1511,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 24.82,
+      "latency_ms": 16.3,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1538,7 +1539,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 25.0,
+      "latency_ms": 16.58,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1552,7 +1553,7 @@
       "expected_page": 32,
       "expected_evidence": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc.",
       "abstained": false,
-      "predicted_answer": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc. [1] The procedure for award of diplomas, degrees and other academic distinctions by the University shall be as follows: 1. [1]",
+      "predicted_answer": "Student shall be deemed to have successfully completed the programme and eligible to appear in the examination provided he /she, has: (a) Achieved the minimum of the attendance percentage as prescribed in the respective regulations for the theory, practical, seminars, projects etc. [1] INTERPRETATION OF RULES Where there is an ambiguity in the rules and the interpretation of the same is required, the decision/interpretation of the ViceChancellor shall be final. [1] The procedure for award of diplomas, degrees and other academic distinctions by the University shall be as follows: 1. [1]",
       "retrieved_chunks": [
         "examination-policy.md#31",
         "examination-policy.md#30",
@@ -1566,7 +1567,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.1,
+      "latency_ms": 15.86,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1594,7 +1595,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.83,
+      "latency_ms": 15.92,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1622,7 +1623,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.28,
+      "latency_ms": 16.82,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1640,7 +1641,7 @@
       "retrieved_chunks": [
         "examination-policy.md#34",
         "examination-policy.md#14",
-        "examination-policy.md#1"
+        "examination-policy.md#31"
       ],
       "cited_sources": [
         "examination-policy.md#34"
@@ -1650,7 +1651,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 20.18,
+      "latency_ms": 18.18,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1678,7 +1679,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 18.43,
+      "latency_ms": 17.14,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1706,7 +1707,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.01,
+      "latency_ms": 12.89,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1735,7 +1736,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.1,
+      "latency_ms": 16.85,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1764,7 +1765,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.98,
+      "latency_ms": 13.8,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1782,7 +1783,7 @@
       "retrieved_chunks": [
         "examination-policy.md#40",
         "examination-policy.md#41",
-        "examination-policy.md#25"
+        "examination-policy.md#31"
       ],
       "cited_sources": [
         "examination-policy.md#40"
@@ -1792,7 +1793,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.9,
+      "latency_ms": 14.3,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1820,7 +1821,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 15.61,
+      "latency_ms": 14.7,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1838,7 +1839,7 @@
       "retrieved_chunks": [
         "examination-policy.md#42",
         "examination-policy.md#35",
-        "examination-policy.md#33"
+        "examination-policy.md#31"
       ],
       "cited_sources": [
         "examination-policy.md#42"
@@ -1848,7 +1849,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.78,
+      "latency_ms": 17.87,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1876,7 +1877,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 18.76,
+      "latency_ms": 14.76,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1894,7 +1895,7 @@
       "retrieved_chunks": [
         "examination-policy.md#44",
         "examination-policy.md#31",
-        "examination-policy.md#42"
+        "examination-policy.md#1"
       ],
       "cited_sources": [
         "examination-policy.md#44"
@@ -1904,7 +1905,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.06,
+      "latency_ms": 16.62,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1922,7 +1923,7 @@
       "retrieved_chunks": [
         "examination-policy.md#45",
         "examination-policy.md#31",
-        "examination-policy.md#28"
+        "examination-policy.md#1"
       ],
       "cited_sources": [
         "examination-policy.md#45"
@@ -1932,7 +1933,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 17.96,
+      "latency_ms": 25.26,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1960,7 +1961,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.4,
+      "latency_ms": 17.52,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -1988,7 +1989,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 16.16,
+      "latency_ms": 17.89,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2006,7 +2007,7 @@
       "retrieved_chunks": [
         "examination-policy.md#49",
         "examination-policy.md#31",
-        "examination-policy.md#33"
+        "examination-policy.md#1"
       ],
       "cited_sources": [
         "examination-policy.md#49"
@@ -2016,7 +2017,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 19.23,
+      "latency_ms": 21.96,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2030,21 +2031,22 @@
       "expected_page": 51,
       "expected_evidence": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations.",
       "abstained": false,
-      "predicted_answer": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations. [1]",
+      "predicted_answer": "The Evaluation shall include two types of assessments; Continuous or Formative assessment and Summative assessment in the form of end semester examination or term end examination as given in the respective regulations. [1] SECTION \u2013 A RULES AND REGULATIONS FOR THE CONDUCT OF EXAMINATIONS The following are the procedure for conducting the internal assessment (in \u2013 semester, continuous evaluation) and end semester (University) examinations. [2] SRMIST shall adopt the guidelines issued by the regulatory body for the conduct of proctored examinations. [1]",
       "retrieved_chunks": [
         "examination-policy.md#50",
         "mca_pg_regulations.md#19",
         "examination-policy.md#1"
       ],
       "cited_sources": [
-        "examination-policy.md#50"
+        "examination-policy.md#50",
+        "examination-policy.md#1"
       ],
       "recall_hit": true,
       "reciprocal_rank": 1.0,
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.1,
+      "latency_ms": 19.51,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2072,7 +2074,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 1.0,
-      "latency_ms": 24.65,
+      "latency_ms": 28.99,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2100,7 +2102,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.97,
+      "latency_ms": 27.98,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2128,7 +2130,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 25.26,
+      "latency_ms": 28.81,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2156,7 +2158,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 27.21,
+      "latency_ms": 29.82,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2184,7 +2186,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 28.83,
+      "latency_ms": 30.2,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2212,7 +2214,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 24.07,
+      "latency_ms": 24.24,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2240,7 +2242,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 34.1,
+      "latency_ms": 30.49,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2268,7 +2270,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 25.42,
+      "latency_ms": 27.03,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2294,7 +2296,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 21.09,
+      "latency_ms": 21.51,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2311,18 +2313,18 @@
       "predicted_answer": "If a student did not appear for all the courses during the end semester examinations (University examinations) of the previous semester, he or she shall give an appeal to the Vice-Chancellor through concerned head of the institution within two weeks from the commencement of University examinations with valid reasons (medical grounds). [1]",
       "retrieved_chunks": [
         "examination-policy.md#25",
-        "examination-policy.md#5",
-        "examination-policy.md#1"
+        "examination-policy.md#1",
+        "examination-policy.md#5"
       ],
       "cited_sources": [
         "examination-policy.md#1"
       ],
       "recall_hit": false,
-      "reciprocal_rank": 0.3333,
+      "reciprocal_rank": 0.5,
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 1.0,
-      "latency_ms": 23.06,
+      "latency_ms": 29.42,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2340,7 +2342,7 @@
       "retrieved_chunks": [
         "examination-policy.md#8",
         "examination-policy.md#3",
-        "examination-policy.md#20"
+        "examination-policy.md#31"
       ],
       "cited_sources": [
         "examination-policy.md#8",
@@ -2351,7 +2353,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.42,
+      "latency_ms": 31.39,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2380,7 +2382,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.52,
+      "latency_ms": 22.48,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2406,7 +2408,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 9.01,
+      "latency_ms": 9.42,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2432,7 +2434,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 11.31,
+      "latency_ms": 9.31,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2458,7 +2460,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 10.42,
+      "latency_ms": 9.36,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2484,7 +2486,7 @@
       "answer_ok": false,
       "citation_ok": false,
       "faithfulness": 0.0,
-      "latency_ms": 9.01,
+      "latency_ms": 10.68,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2513,7 +2515,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 25.17,
+      "latency_ms": 17.79,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2541,7 +2543,7 @@
       "answer_ok": false,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 18.73,
+      "latency_ms": 16.96,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2567,7 +2569,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.15,
+      "latency_ms": 8.35,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2593,7 +2595,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 7.05,
+      "latency_ms": 7.78,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2619,7 +2621,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.39,
+      "latency_ms": 10.41,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2647,7 +2649,7 @@
       "answer_ok": false,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 17.78,
+      "latency_ms": 19.45,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2675,7 +2677,7 @@
       "answer_ok": false,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 14.89,
+      "latency_ms": 21.07,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": false,
@@ -2701,7 +2703,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.49,
+      "latency_ms": 11.84,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2727,7 +2729,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 7.4,
+      "latency_ms": 14.63,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2753,7 +2755,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.51,
+      "latency_ms": 14.41,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2779,7 +2781,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.27,
+      "latency_ms": 12.71,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2805,7 +2807,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.3,
+      "latency_ms": 12.95,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2831,7 +2833,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 7.38,
+      "latency_ms": 14.22,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2857,7 +2859,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.77,
+      "latency_ms": 9.28,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2883,7 +2885,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.87,
+      "latency_ms": 8.46,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2911,7 +2913,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 0.975,
-      "latency_ms": 19.42,
+      "latency_ms": 27.16,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2939,7 +2941,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 21.03,
+      "latency_ms": 23.75,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2967,7 +2969,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 0.9778,
-      "latency_ms": 22.51,
+      "latency_ms": 28.43,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -2995,7 +2997,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 0.975,
-      "latency_ms": 23.91,
+      "latency_ms": 25.39,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -3023,7 +3025,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 0.9778,
-      "latency_ms": 20.22,
+      "latency_ms": 24.02,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -3051,7 +3053,7 @@
       "answer_ok": true,
       "citation_ok": true,
       "faithfulness": 1.0,
-      "latency_ms": 22.47,
+      "latency_ms": 24.58,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
@@ -3077,7 +3079,7 @@
       "answer_ok": true,
       "citation_ok": null,
       "faithfulness": null,
-      "latency_ms": 6.74,
+      "latency_ms": 9.57,
       "tokens": 0,
       "cost_usd": 0.0,
       "passed": true,
