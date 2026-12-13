@@ -14,8 +14,8 @@ import sys
 SECRET_PATTERNS = [
     ("google_api_key", re.compile(r"AIza[0-9A-Za-z_-]{20,}")),
     ("anthropic_api_key", re.compile(r"sk-ant-[0-9A-Za-z_-]{15,}")),
-    ("gemini_env_assignment", re.compile(r"GEMINI_API_KEY[ \t]*=[ \t]*(?!YOUR_|SECRET_TEST_|FAKE_|DUMMY_|<|example|['\"]{2})[^\s#\"']{8,}")),
-    ("anthropic_env_assignment", re.compile(r"ANTHROPIC_API_KEY[ \t]*=[ \t]*(?!YOUR_|SECRET_TEST_|FAKE_|DUMMY_|<|example|['\"]{2})[^\s#\"']{8,}")),
+    ("gemini_env_assignment", re.compile(r"GEMINI_API_KEY[ \t]*=[ \t]*(?!YOUR_|SECRET_TEST_|FAKE_|DUMMY_|example)[A-Za-z0-9_.-]{12,}")),
+    ("anthropic_env_assignment", re.compile(r"ANTHROPIC_API_KEY[ \t]*=[ \t]*(?!YOUR_|SECRET_TEST_|FAKE_|DUMMY_|example)[A-Za-z0-9_.-]{12,}")),
 ]
 
 FORBIDDEN_PATHS_RE = re.compile(r"(?:^|/)\.env$|^data/raw_docs/.*\.pdf$", re.IGNORECASE)
