@@ -1,0 +1,76 @@
+{
+  "updated_at": "2026-12-13 12:02:47 UTC",
+  "rows": [
+    {
+      "system": "No-RAG LLM Baseline (no documents)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "answer_acc": 0.0,
+      "citation_acc": 0.0,
+      "abstain_acc": 0.9333,
+      "hallucination": 0.0667,
+      "ms_per_q": 5057.09
+    },
+    {
+      "system": "Offline Extractive RAG (+ reranker (final))",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.9577,
+      "mrr": 0.9249,
+      "answer_acc": 0.9014,
+      "citation_acc": 0.9014,
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "ms_per_q": 18.76
+    },
+    {
+      "system": "Best Offline Neural RAG (TF-IDF+SVD + CrossEncoder)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.8873,
+      "mrr": 0.8545,
+      "answer_acc": 0.831,
+      "citation_acc": 0.831,
+      "abstain_acc": 0.8,
+      "hallucination": 0.2,
+      "ms_per_q": 1128.13
+    },
+    {
+      "system": "LLM RAG (Hybrid + heuristic)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.9577,
+      "mrr": 0.9249,
+      "answer_acc": 0.8451,
+      "citation_acc": 0.9014,
+      "abstain_acc": 1.0,
+      "hallucination": 0.0,
+      "ms_per_q": 4322.63
+    },
+    {
+      "system": "LLM RAG (MiniLM + heuristic)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.8451,
+      "mrr": 0.8451,
+      "answer_acc": 0.7606,
+      "citation_acc": 0.8028,
+      "abstain_acc": 1.0,
+      "hallucination": 0.0,
+      "ms_per_q": 2903.21
+    },
+    {
+      "system": "LLM RAG (MiniLM + CrossEncoder)",
+      "status": "REAL (measured)",
+      "recall_at_k": 0.7887,
+      "mrr": 0.7934,
+      "answer_acc": 0.7324,
+      "citation_acc": 0.7746,
+      "abstain_acc": 1.0,
+      "hallucination": 0.0,
+      "ms_per_q": 6346.37
+    },
+    {
+      "system": "LLM-as-Judge (1-5 faithfulness & relevance + human agreement)",
+      "status": "REAL (measured) \u2014 NOT YET VALIDATED against human scores",
+      "note": "NOT YET VALIDATED against human scores (hand-score template kept at data/hand_scores_template.csv)."
+    }
+  ]
+}

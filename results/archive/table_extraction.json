@@ -1,0 +1,301 @@
+{
+  "updated_at": "2026-12-13 12:02:42 UTC",
+  "downloaded_pdfs_scanned": [
+    "academic-calendar-2025-2026-fsh.pdf",
+    "examination-policy.pdf",
+    "mca_pg_regulations.pdf"
+  ],
+  "tables_detected": [
+    "fsh_calendar",
+    "mca_cla_weightages",
+    "exam_robes",
+    "exam_malpractices"
+  ],
+  "row_counts_by_table": {
+    "fsh_calendar": 4,
+    "mca_cla_weightages": 4,
+    "exam_robes": 8,
+    "exam_malpractices": 13
+  },
+  "total_samples": 8,
+  "total_cells": 14,
+  "row_accuracy": 1.0,
+  "row_accuracy_ci": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "n": 8
+  },
+  "cell_accuracy": 1.0,
+  "cell_accuracy_ci": {
+    "mean": 1.0,
+    "low": 1.0,
+    "high": 1.0,
+    "n": 14
+  },
+  "sample_details": [
+    {
+      "table": "fsh_calendar",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 3,
+      "cells_total": 3
+    },
+    {
+      "table": "fsh_calendar",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 3,
+      "cells_total": 3
+    },
+    {
+      "table": "fsh_calendar",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 3,
+      "cells_total": 3
+    },
+    {
+      "table": "mca_cla_weightages",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 1,
+      "cells_total": 1
+    },
+    {
+      "table": "mca_cla_weightages",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 1,
+      "cells_total": 1
+    },
+    {
+      "table": "exam_robes",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 1,
+      "cells_total": 1
+    },
+    {
+      "table": "exam_malpractices",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 1,
+      "cells_total": 1
+    },
+    {
+      "table": "exam_malpractices",
+      "matched": true,
+      "all_cells_correct": true,
+      "cells_correct": 1,
+      "cells_total": 1
+    }
+  ],
+  "tables": {
+    "fsh_calendar": [
+      {
+        "doc": "academic-calendar-2025-2026-fsh.md",
+        "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
+        "programs": "I Year UG and PG",
+        "year": "1",
+        "sem": "1",
+        "course_enrolment": "25/06/2025",
+        "classes_commencement": "09/07/2025",
+        "ia_1": "06/08/2025",
+        "ia_2": "17/09/2025",
+        "ia_3": "-",
+        "model_exam": "22/10/2025",
+        "univ_practical_exam": "30/10/2025",
+        "last_working_day": "29/10/2025",
+        "univ_theory_exam": "12/11/2025"
+      },
+      {
+        "doc": "academic-calendar-2025-2026-fsh.md",
+        "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
+        "programs": "II & III Year UG and II Year PG",
+        "year": "2 & 3",
+        "sem": "3",
+        "course_enrolment": "16/06/2025",
+        "classes_commencement": "23/06/2025",
+        "ia_1": "28/07/2025",
+        "ia_2": "08/09/2025",
+        "ia_3": "-",
+        "model_exam": "08/10/2025",
+        "univ_practical_exam": "21/10/2025",
+        "last_working_day": "15/10/2025",
+        "univ_theory_exam": "06/11/2025"
+      },
+      {
+        "doc": "academic-calendar-2025-2026-fsh.md",
+        "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
+        "programs": "I Year UG and PG",
+        "year": "1",
+        "sem": "2",
+        "course_enrolment": "26/11/2025",
+        "classes_commencement": "01/12/2025",
+        "ia_1": "21/01/2026",
+        "ia_2": "02/03/2026",
+        "ia_3": "-",
+        "model_exam": "26/03/2026",
+        "univ_practical_exam": "06/04/2026",
+        "last_working_day": "02/04/2026",
+        "univ_theory_exam": "22/04/2026"
+      },
+      {
+        "doc": "academic-calendar-2025-2026-fsh.md",
+        "title": "SRMIST Academic Calendar 2025-2026 (Faculty of Science & Humanities)",
+        "programs": "II & III Year UG and II Year PG",
+        "year": "2 & 3",
+        "sem": "4",
+        "course_enrolment": "26/11/2025",
+        "classes_commencement": "01/12/2025",
+        "ia_1": "21/01/2026",
+        "ia_2": "02/03/2026",
+        "ia_3": "-",
+        "model_exam": "26/03/2026",
+        "univ_practical_exam": "06/04/2026",
+        "last_working_day": "02/04/2026",
+        "univ_theory_exam": "22/04/2026"
+      }
+    ],
+    "mca_cla_weightages": [
+      {
+        "component": "CLA-1",
+        "weightage": "20%",
+        "page": 24
+      },
+      {
+        "component": "CLA-2",
+        "weightage": "20%",
+        "page": 24
+      },
+      {
+        "component": "CLA-3",
+        "weightage": "30%",
+        "page": 24
+      },
+      {
+        "component": "CLA-4",
+        "weightage": "30%",
+        "page": 24
+      }
+    ],
+    "exam_robes": [
+      {
+        "faculty": "General / Engineering & Science",
+        "degree": "UG",
+        "robe": "Lavender with blue facings",
+        "page": 38
+      },
+      {
+        "faculty": "General / Engineering & Science",
+        "degree": "PG",
+        "robe": "Lavender with blue facings",
+        "page": 38
+      },
+      {
+        "faculty": "Faculty of Management",
+        "degree": "UG",
+        "robe": "Orange with red hood",
+        "page": 38
+      },
+      {
+        "faculty": "Faculty of Management",
+        "degree": "PG",
+        "robe": "Orange with red hood",
+        "page": 38
+      },
+      {
+        "faculty": "Faculty of LAW",
+        "degree": "UG",
+        "robe": "Orange with red hood",
+        "page": 38
+      },
+      {
+        "faculty": "Faculty of LAW",
+        "degree": "PG",
+        "robe": "Orange with red hood",
+        "page": 38
+      },
+      {
+        "faculty": "Faculty of Agriculture",
+        "degree": "UG",
+        "robe": "Orange with red hood",
+        "page": 38
+      },
+      {
+        "faculty": "Faculty of Agriculture",
+        "degree": "PG",
+        "robe": "Orange with red hood",
+        "page": 38
+      }
+    ],
+    "exam_malpractices": [
+      {
+        "nature": "Appeal/ threats/ bribe offers to the Examiner, Use of abusive, obscene language or threatening remarks in the answer book etc.",
+        "punishment": "Particular Subject will be cancelled.",
+        "page": 41
+      },
+      {
+        "nature": "Writing of Candidate's Name / Register Number in papers other than in the earmarked spaces / any other special marking, using colour pencils or sketch pens or shades / tearing off or spoiling the stationary supplied by the University.",
+        "punishment": "Particular Subject will be cancelled.",
+        "page": 41
+      },
+      {
+        "nature": "Carrying or possession of material relating to the examination / writing on the desk / any part of the body /writings on scale, calculator, handkerchief, hall ticket or any other electronic storing devices like electronic watches with memory calculators, walkie-talkie sets, mobile phones etc., into the examination hall.",
+        "punishment": "Material(s) relevant to the examinations: All Examinations taken up in the session will be cancelled. Material (s) not relevant to the examination: Particular subject will be cancelled.",
+        "page": 41
+      },
+      {
+        "nature": "Helping others to copy or getting help from others in the examination hall in the form of writing on question paper or passing question paper / answer book to other candidates with anything written on it.",
+        "punishment": "Particular subject will be cancelled.",
+        "page": 41
+      },
+      {
+        "nature": "Taking away the answer script.",
+        "punishment": "All examinations taken up in the session will be cancelled.",
+        "page": 41
+      },
+      {
+        "nature": "Manhandling / injuring personnel connected with examination",
+        "punishment": "1. All examinations taken up in the session will be cancelled.",
+        "page": 41
+      },
+      {
+        "nature": "Impersonation -Students on the roll",
+        "punishment": "1. All examinations taken up in the session will be cancelled.",
+        "page": 42
+      },
+      {
+        "nature": "2. Debarred for three years (both impersonator and beneficiary). Impersonation in the case of past students or outsiders",
+        "punishment": "1. All examinations taken up in the session will be cancelled.",
+        "page": 42
+      },
+      {
+        "nature": "2. Debarred for three years. Tampering with Hall Tickets / Certificates",
+        "punishment": "1. All examinations taken up in the session will be cancelled 2. Debarred for three years.",
+        "page": 42
+      },
+      {
+        "nature": "Insertion of additional sheets, graph sheets, drawing sheets, use of answer books which is not issued at the examination hall.",
+        "punishment": "1. All examinations taken up in the session will be cancelled.",
+        "page": 42
+      },
+      {
+        "nature": "2. Debarred for one year. Possession of mobile phones, digital diaries, programmable calculators etc., in the examination hall.",
+        "punishment": "1. The particular examination will be cancelled. 2. Question of returning the confiscated mobile phone or any electronic gadget will be decided on case to case basis.",
+        "page": 42
+      },
+      {
+        "nature": "Destroying or attempting to destroy evidence pertaining to the malpractice.",
+        "punishment": "1. All examinations taken up in the session will be cancelled.",
+        "page": 42
+      },
+      {
+        "nature": "If reported case of malpractice already exists against the candidate and again indulges in malpractice. (Not a first case).",
+        "punishment": "1. All examinations taken up in the session will be cancelled.",
+        "page": 42
+      }
+    ]
+  }
+}
