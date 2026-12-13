@@ -33,3 +33,45 @@ def test_architecture_ux_contributions_viva_and_summary_docs():
     summary = open("docs/PROJECT_SUMMARY.md", encoding="utf-8").read()
     assert "Research Question" in summary
     assert "NOT YET VALIDATED against human scores" in summary
+
+
+def test_mca_report_and_polished_readme():
+    assert os.path.isfile("docs/REPORT.md")
+    rep = open("docs/REPORT.md", encoding="utf-8").read()
+    for section in (
+        "Abstract",
+        "Introduction",
+        "Problem Statement",
+        "Objectives",
+        "Scope",
+        "Literature Survey",
+        "VERIFY CITATION",
+        "System Requirements",
+        "Architecture",
+        "Data Description",
+        "Methodology",
+        "Implementation",
+        "Test Plan",
+        "Experiments and Results",
+        "Failure Analysis",
+        "UX Design and Evaluation",
+        "Robustness Findings",
+        "Limitations",
+        "Ethics and Privacy",
+        "Conclusion",
+        "Future Work",
+        "References",
+        "[TO FILL:",
+    ):
+        assert section in rep, f"Missing section/marker in REPORT.md: {section}"
+
+    readme = open("README.md", encoding="utf-8").read()
+    for term in (
+        "--port 8001",
+        "docs/screenshots/desktop_chat.png",
+        "Metric Definitions",
+        "NOT YET VALIDATED against human scores",
+        "gemini-3.5-flash-lite",
+        "ci.yml/badge.svg",
+    ):
+        assert term in readme, f"Missing term in README.md: {term}"
