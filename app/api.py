@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from src.guard import check_user_question
 from src.pipeline import RAG
+from src.review_feedback import load_feedback, summarize_feedback
 
 logging.basicConfig(
     level=os.getenv("LOG_LEVEL", "INFO"),
@@ -279,6 +280,10 @@ class FeedbackRequest(BaseModel):
     request_id: str = Field(..., min_length=1, max_length=100)
     rating: Literal["up", "down"]
     comment: Optional[str] = Field(default=None, max_length=1000)
+    question: Optional[str] = Field(default=None, max_length=500)
+    topic: Optional[str] = Field(default=None, max_length=64)
+    batch: Optional[str] = Field(default=None, max_length=32)
+    abstained: Optional[bool] = None
 
 
 @app.post("/ask", response_model=AskResponse, dependencies=[Depends(enforce_rate_limit)])
@@ -369,6 +374,10 @@ def feedback(payload: FeedbackRequest):
         "request_id": payload.request_id,
         "rating": payload.rating,
         "comment": (payload.comment or "").strip() or None,
+        "question": (payload.question or "").strip()[:500] or None,
+        "topic": (payload.topic or "").strip() or "All",
+        "batch": (payload.batch or "").strip() or None,
+        "abstained": payload.abstained,
     }
     os.makedirs(os.path.dirname(FEEDBACK_PATH) or ".", exist_ok=True)
     with open(FEEDBACK_PATH, "a", encoding="utf-8") as f:
@@ -420,6 +429,11 @@ def metrics():
     return runtime_metrics.snapshot()
 
 
+@app.get("/api/feedback/summary")
+def feedback_summary():
+    return summarize_feedback(load_feedback(FEEDBACK_PATH))
+
+
 @app.get("/api/evaluation")
 def evaluation():
     return {
@@ -430,6 +444,7 @@ def evaluation():
         "failures": _read_json_if_exists("failure_report.json"),
         "robustness": _read_json_if_exists("robustness.json"),
         "llm_eval": _read_json_if_exists("llm_eval.json"),
+        "feedback_summary": summarize_feedback(load_feedback(FEEDBACK_PATH)),
     }
 
 
