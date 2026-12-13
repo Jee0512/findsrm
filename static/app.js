@@ -157,9 +157,12 @@
 
   function formatAnswerWithCitationBadges(text) {
     let html = escapeHtml(text);
+    // Format bold markdown and clean bullet markers when rendered in prose
+    html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/(^|\n)\*\s+/g, "$1• ");
     // Highlight concrete policy numbers, percentages, and calendar dates cleanly
     html = html.replace(
-      /\b(\d{1,2}\/\d{1,2}\/\d{4}|\d+(?:\.\d+)?%|\d+\s+(?:days?|weeks?|months?|years?|semesters?|credits?|marks?|hours?|minutes?))\b/gi,
+      /\b(\d{1,2}\/\d{1,2}\/\d{4}|\d+(?:\.\d+)?%|\d+\s+(?:days?|weeks?|months?|years?|semesters?|credits?|marks?|hours?|minutes?)\b)/gi,
       '<mark class="answer-highlight">$1</mark>'
     );
     return html.replace(

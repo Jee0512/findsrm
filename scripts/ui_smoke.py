@@ -264,10 +264,16 @@ async def run_smoke(base_url: str, out_dir: str, port: int = 9225):
             await cdp.screenshot(os.path.join(out_dir, "phone_chat.png"))
 
             await cdp.eval_js('document.getElementById("tab-btn-eval").click()')
-            await asyncio.sleep(0.5)
+            await asyncio.sleep(0.6)
             phone_eval_overflow = await cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth + 2")
             assert not phone_eval_overflow, "Phone eval horizontal overflow"
             await cdp.screenshot(os.path.join(out_dir, "phone_eval.png"))
+
+            await cdp.eval_js('document.getElementById("tab-btn-design").click()')
+            await asyncio.sleep(0.8)
+            phone_design_overflow = await cdp.eval_js("document.documentElement.scrollWidth > window.innerWidth + 2")
+            assert not phone_design_overflow, "Phone design horizontal overflow"
+            await cdp.screenshot(os.path.join(out_dir, "phone_design.png"))
 
             await cdp.close()
             assert not cdp.exceptions, f"JS runtime exceptions: {cdp.exceptions}"
@@ -351,8 +357,8 @@ async def capture_stale_demo(base_url: str, out_path: str, port: int = 9226):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="http://127.0.0.1:8000")
-    ap.add_argument("--out-dir", default="results/screenshots")
+    ap.add_argument("--url", default="http://127.0.0.1:8001")
+    ap.add_argument("--out-dir", default="docs/screenshots")
     ap.add_argument("--port", type=int, default=9225)
     ap.add_argument("--start-server", action="store_true", help="Spawn temporary uvicorn server during the smoke run")
     ap.add_argument("--stale-shot", default="", help="Optional path to capture a STALE_DOC_DAYS=0 stale-source warning screenshot")
@@ -362,11 +368,13 @@ def main():
         if args.start_server:
             host_port = args.url.split("//", 1)[-1].split("/", 1)[0]
             host, _, srv_port = host_port.partition(":")
-            srv_port = srv_port or "8000"
+            srv_port = srv_port or "8001"
+            srv_env = {**os.environ, "RAG_OFFLINE": "1"}
             srv = subprocess.Popen(
                 [sys.executable, "-m", "uvicorn", "app.api:app", "--host", host, "--port", srv_port],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
+                env=srv_env,
             )
             for _ in range(60):
                 try:
